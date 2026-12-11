@@ -1,0 +1,5 @@
+# Prevent executing any script files uploaded to this directory
+<FilesMatch "\.(php|php\d|phtml|phar|cgi|pl|py|rb|sh|exe)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

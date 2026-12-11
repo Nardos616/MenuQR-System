@@ -1,0 +1,5 @@
+# Allow SVG files to be served; block all script execution
+<FilesMatch "\.(php|php\d|phtml|phar|cgi|pl|py|rb|sh|exe)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

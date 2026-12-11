@@ -1,0 +1,199 @@
+/* ============================================================
+   MenuQR – Authentication Pages (Login & Register)
+   ============================================================ */
+
+/* --- Reset & base ----------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+/* --- Card -------------------------------------------------- */
+.auth-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    width: 100%;
+    max-width: 460px;
+    padding: 2.5rem 2.5rem 2rem;
+    animation: slideUp 0.4s ease both;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* --- Logo / header ---------------------------------------- */
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #e94560, #0f3460);
+    border-radius: 16px;
+    margin-bottom: 1rem;
+}
+
+.auth-logo svg {
+    width: 32px;
+    height: 32px;
+    fill: #ffffff;
+}
+
+.auth-header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: -0.5px;
+}
+
+.auth-header p {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-top: 0.3rem;
+}
+
+/* --- Alerts ----------------------------------------------- */
+.alert {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.5;
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.alert-success {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert-warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.alert ul {
+    padding-left: 1.1rem;
+    margin: 0;
+}
+
+.alert ul li + li {
+    margin-top: 0.2rem;
+}
+
+/* --- Form -------------------------------------------------- */
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.4rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #111827;
+    background: #f9fafb;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #0f3460;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(15, 52, 96, 0.12);
+}
+
+.form-group input.input-error {
+    border-color: #e94560;
+    background: #fff5f5;
+}
+
+.field-error {
+    font-size: 0.78rem;
+    color: #e94560;
+    margin-top: 0.3rem;
+    display: block;
+}
+
+/* --- Submit button ---------------------------------------- */
+.btn-primary {
+    display: block;
+    width: 100%;
+    padding: 0.8rem;
+    background: linear-gradient(135deg, #e94560, #c73652);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 1.4rem;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.3px;
+}
+
+.btn-primary:hover  { opacity: 0.92; transform: translateY(-1px); }
+.btn-primary:active { opacity: 1;    transform: translateY(0);    }
+
+/* --- Footer link ------------------------------------------ */
+.auth-footer {
+    text-align: center;
+    margin-top: 1.4rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.auth-footer a {
+    color: #0f3460;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* --- Responsive ------------------------------------------- */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 2rem 1.4rem 1.6rem;
+    }
+}

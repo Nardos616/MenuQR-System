@@ -1,0 +1,34 @@
+<?php
+// ============================================================
+// MenuQR - Reusable Topbar
+// $topbarTitle must be set before including this file.
+// ============================================================
+
+$topbarTitle   = $topbarTitle ?? 'Admin Panel';
+$adminUsername = $_SESSION['admin_username'] ?? 'Admin';
+$avatarInitial = strtoupper(mb_substr($adminUsername, 0, 1));
+$currentDate   = date('l, F j, Y');
+?>
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6"  x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <span class="topbar-title"><?= htmlspecialchars($topbarTitle, ENT_QUOTES, 'UTF-8') ?></span>
+    </div>
+
+    <div class="topbar-right">
+        <div class="topbar-date">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+            <?= htmlspecialchars($currentDate, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+        <div class="topbar-admin">
+            <div class="avatar"><?= htmlspecialchars($avatarInitial, ENT_QUOTES, 'UTF-8') ?></div>
+            <?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    </div>
+</header>
