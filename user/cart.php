@@ -139,6 +139,7 @@ var ITEM_PRICES = <?= json_encode(array_combine(
     array_column($cartItems, 'item_id'),
     array_column($cartItems, 'price')
 )) ?>;
+var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
 
 function updateQty(id, qty) {
     if (qty < 1) { removeItem(id); return; }
@@ -146,7 +147,7 @@ function updateQty(id, qty) {
     fetch('/user/cart_update.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'action=update&menu_item_id=' + id + '&quantity=' + qty
+        body: 'action=update&menu_item_id=' + id + '&quantity=' + qty + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
@@ -164,7 +165,7 @@ function removeItem(id) {
     fetch('/user/cart_update.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'action=remove&menu_item_id=' + id
+        body: 'action=remove&menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {

@@ -209,6 +209,7 @@ var ITEMS_DATA = <?= json_encode(array_map(function($it) use ($userFavs) {
 }, $items)) ?>;
 
 var LOGGED_IN = <?= $loggedIn ? 'true' : 'false' ?>;
+var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
 
 (function() {
     'use strict';
@@ -321,7 +322,7 @@ function addToCart(id) {
     fetch('/user/cart_update.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'action=add&menu_item_id=' + id
+        body: 'action=add&menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
@@ -342,7 +343,7 @@ function toggleFav(btn, id) {
     fetch('/user/favorites_toggle.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'menu_item_id=' + id
+        body: 'menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {

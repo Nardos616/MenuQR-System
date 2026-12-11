@@ -107,11 +107,13 @@ $favorites = $stmt->fetchAll();
 </div>
 
 <script>
+var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
+
 function addToCart(id) {
     fetch('/user/cart_update.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'action=add&menu_item_id=' + id
+        body: 'action=add&menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
@@ -126,7 +128,7 @@ function removeFav(id) {
     fetch('/user/favorites_toggle.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'menu_item_id=' + id
+        body: 'menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {

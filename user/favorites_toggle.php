@@ -25,6 +25,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// CSRF check
+$submittedToken = $_POST['csrf_token'] ?? '';
+$storedToken    = $_SESSION['csrf_token'] ?? '';
+if (!$submittedToken || !hash_equals($storedToken, $submittedToken)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'csrf_invalid']);
+    exit;
+}
+
 $userId     = (int)$_SESSION['user_id'];
 $menuItemId = (int)($_POST['menu_item_id'] ?? 0);
 

@@ -1,0 +1,12 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "file": "user/cart_update.php, user/favorites_toggle.php",
+      "description": "No CSRF protection on either state-changing POST endpoint. Neither file calls verifyCsrf() or checks a csrf_token parameter. The X-Requested-With check in cart_update.php is not an effective CSRF defence. An attacker page can trigger add/remove cart operations and favorites toggles on behalf of any logged-in user. The task requirement 'CSRF protection on all POST forms' is unmet.",
+      "correction": "Add csrf_token to the fetch() body in every JS caller (menu.php, cart.php, favorites.php). Read csrfToken() where needed and include the value. In both handlers, call verifyCsrf() after the session and method checks."
+    }
+  ],
+  "reviewDoc": "C:\\Users\\user\\OneDrive\\Desktop\\Projects\\MenuQR\\.agents\\tasks\\menuqr-customer\\review.md"
+}

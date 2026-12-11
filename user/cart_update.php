@@ -38,6 +38,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// CSRF check — applies to both XHR and regular POST
+$submittedToken = $_POST['csrf_token'] ?? '';
+$storedToken    = $_SESSION['csrf_token'] ?? '';
+if (!$submittedToken || !hash_equals($storedToken, $submittedToken)) {
+    if ($isXhr) {
+        http_response_code(403);
+        echo json_encode(['error' => 'csrf_invalid']);
+        exit;
+    }
+    http_response_code(403);
+    die('Invalid or missing CSRF token.');
+}
+
 $userId     = (int)$_SESSION['user_id'];
 $action     = $_POST['action']       ?? '';
 $menuItemId = (int)($_POST['menu_item_id'] ?? 0);
