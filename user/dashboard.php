@@ -1,19 +1,48 @@
 <?php
-
 // ============================================================
-// MenuQR - User Dashboard
-// Full implementation coming in the next phase.
+// MenuQR - Customer Dashboard
 // ============================================================
 
-require_once __DIR__ . '/../config/auth.php';
+if (!defined('MENUQR_AUTH_LOADED')) {
+    require_once __DIR__ . '/../config/auth.php';
+    define('MENUQR_AUTH_LOADED', true);
+}
+if (!defined('MENUQR_DB_LOADED')) {
+    require_once __DIR__ . '/../config/database.php';
+    define('MENUQR_DB_LOADED', true);
+}
 
-// Block unauthenticated access
 if (empty($_SESSION['user_id'])) {
     header('Location: /admin/login.php');
     exit;
 }
 
+$userId   = (int)$_SESSION['user_id'];
 $userName = $_SESSION['user_name'] ?? 'User';
+
+// Stats
+$cartStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
+$cartStmt->execute([$userId]);
+$cartCount = (int)$cartStmt->fetchColumn();
+
+$favStmt = $pdo->prepare("SELECT COUNT(*) FROM favorites WHERE user_id = ?");
+$favStmt->execute([$userId]);
+$favCount = (int)$favStmt->fetchColumn();
+
+$ordStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
+$ordStmt->execute([$userId]);
+$ordCount = (int)$ordStmt->fetchColumn();
+
+// Last 3 orders
+$recentStmt = $pdo->prepare(
+    "SELECT id, order_number, created_at, order_type, total_amount, status
+     FROM orders
+     WHERE user_id = ?
+     ORDER BY created_at DESC
+     LIMIT 3"
+);
+$recentStmt->execute([$userId]);
+$recentOrders = $recentStmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,142 +50,119 @@ $userName = $_SESSION['user_name'] ?? 'User';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard – MenuQR</title>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 3rem 2.5rem;
-            text-align: center;
-            box-shadow: 0 24px 60px rgba(0,0,0,.35);
-            width: 100%;
-            max-width: 480px;
-            animation: up .4s ease both;
-        }
-
-        @keyframes up {
-            from { opacity:0; transform:translateY(20px); }
-            to   { opacity:1; transform:translateY(0); }
-        }
-
-        .logo {
-            width: 64px; height: 64px;
-            background: linear-gradient(135deg, #e94560, #0f3460);
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.25rem;
-        }
-        .logo svg { width: 32px; height: 32px; fill: #fff; }
-
-        h1 { font-size: 1.5rem; font-weight: 800; color: #1a1a2e; margin-bottom: .4rem; }
-        .sub { font-size: .95rem; color: #64748b; margin-bottom: 2rem; line-height: 1.6; }
-
-        .coming-soon-badge {
-            display: inline-block;
-            background: #fff7ed;
-            color: #c2410c;
-            border: 1px solid #fed7aa;
-            border-radius: 999px;
-            padding: .35rem 1rem;
-            font-size: .78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .8px;
-            margin-bottom: 1.5rem;
-        }
-
-        .illustration {
-            font-size: 4rem;
-            line-height: 1;
-            margin-bottom: 1.5rem;
-        }
-
-        .info {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 1rem 1.25rem;
-            font-size: .85rem;
-            color: #64748b;
-            line-height: 1.6;
-            margin-bottom: 1.75rem;
-            text-align: left;
-        }
-        .info strong { color: #1e293b; }
-
-        .btn-logout {
-            display: inline-flex;
-            align-items: center;
-            gap: .45rem;
-            padding: .65rem 1.4rem;
-            background: #e94560;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: .9rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            transition: opacity .2s;
-        }
-        .btn-logout:hover { opacity: .88; }
-        .btn-logout svg { width: 16px; height: 16px; fill: #fff; }
-
-        .menu-link {
-            display: block;
-            margin-top: 1rem;
-            font-size: .85rem;
-            color: #0f3460;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .menu-link:hover { text-decoration: underline; }
-    </style>
 </head>
 <body>
 
-<div class="card">
+<?php require_once __DIR__ . '/../customer/includes/header.php'; ?>
 
-    <div class="logo">
-        <svg viewBox="0 0 24 24">
-            <path d="M3 3h7v7H3V3zm1 1v5h5V4H4zm1 1h3v3H5V5zM13 3h7v7h-7V3zm1 1v5h5V4h-5zm1 1h3v3h-3V5zM3 13h7v7H3v-7zm1 1v5h5v-5H4zm1 1h3v3H5v-3zm8 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm-4 4h2v2h-2v-2zm2 0h2v2h-2v-2zm2 0h2v2h-2v-2z"/>
-        </svg>
+<div class="page-header">
+    <h1>Welcome back, <?= e($userName) ?>!</h1>
+    <p>Manage your orders, favorites, and profile.</p>
+</div>
+
+<div class="section">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="/index.php">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Dashboard</span>
     </div>
 
-    <div class="coming-soon-badge">Coming Soon</div>
-
-    <div class="illustration">🍽️</div>
-
-    <h1>Hey, <?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?>!</h1>
-    <p class="sub">Your personal MenuQR dashboard is on its way.<br>We're building something great for you.</p>
-
-    <div class="info">
-        <strong>What's coming in your dashboard:</strong><br>
-        Browse the full menu · Save your favourite dishes ·
-        View order history · Manage your profile and preferences.
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary">🛒</div>
+            <div class="stat-value"><?= $cartCount ?></div>
+            <div class="stat-label">Items in Cart</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary">❤️</div>
+            <div class="stat-value"><?= $favCount ?></div>
+            <div class="stat-label">Favorites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">📦</div>
+            <div class="stat-value"><?= $ordCount ?></div>
+            <div class="stat-label">Total Orders</div>
+        </div>
     </div>
 
-    <a href="/user/logout.php" class="btn-logout">
-        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-        Sign Out
-    </a>
+    <!-- Quick actions -->
+    <div class="quick-actions">
+        <a href="/menu.php"           class="btn btn-primary">🍽️ View Menu</a>
+        <a href="/user/favorites.php" class="btn btn-secondary">❤️ Favorites</a>
+        <a href="/user/orders.php"    class="btn btn-secondary">📦 My Orders</a>
+        <a href="/user/cart.php"      class="btn btn-secondary">🛒 Cart</a>
+        <a href="/user/profile.php"   class="btn btn-secondary">👤 Profile</a>
+    </div>
 
-    <a href="/menu.php" class="menu-link">← Browse the menu</a>
+    <!-- Recent orders -->
+    <h2 style="font-size:1.1rem;font-weight:800;color:var(--dark);margin-bottom:1rem;">Recent Orders</h2>
+
+    <?php if (empty($recentOrders)): ?>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center;color:var(--text-sec);">
+        <p style="font-size:2rem;margin-bottom:.75rem;">📭</p>
+        <p style="font-weight:600;">No orders yet.</p>
+        <p style="font-size:.875rem;margin-top:.35rem;margin-bottom:1rem;">Go browse our menu and place your first order!</p>
+        <a href="/menu.php" class="btn btn-primary btn-sm">View Menu</a>
+    </div>
+    <?php else: ?>
+    <div class="data-table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($recentOrders as $ord): ?>
+                <tr>
+                    <td><strong><?= e($ord['order_number']) ?></strong></td>
+                    <td><?= e(date('M j, Y', strtotime($ord['created_at']))) ?></td>
+                    <td><?= $ord['order_type'] === 'dine_in' ? '🪑 Dine-in' : '🥡 Takeaway' ?></td>
+                    <td><strong>$<?= number_format((float)$ord['total_amount'], 2) ?></strong></td>
+                    <td><span class="badge badge-<?= e($ord['status']) ?>"><?= e(ucfirst($ord['status'])) ?></span></td>
+                    <td><a href="/user/order_track.php?id=<?= (int)$ord['id'] ?>" class="btn btn-secondary btn-sm">Track</a></td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <p style="margin-top:.75rem;"><a href="/user/orders.php" style="font-size:.88rem;color:var(--primary);font-weight:600;">View all orders →</a></p>
+    <?php endif; ?>
+
+    <!-- Logout -->
+    <div style="margin-top:2.5rem;">
+        <button type="button" class="btn btn-secondary" style="color:#e94560;border-color:#fecaca;"
+                onclick="document.getElementById('logoutModal').classList.add('active')">
+            Sign Out
+        </button>
+    </div>
 
 </div>
 
+<!-- Logout modal -->
+<div class="modal-backdrop" id="logoutModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="modal modal-sm">
+        <div class="modal-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        </div>
+        <h3>Sign out?</h3>
+        <p>Are you sure you want to sign out of your MenuQR account?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary"
+                    onclick="document.getElementById('logoutModal').classList.remove('active')">Cancel</button>
+            <a href="/user/logout.php" class="btn btn-primary">Yes, Sign Out</a>
+        </div>
+    </div>
+</div>
+
+<?php require_once __DIR__ . '/../customer/includes/footer.php'; ?>
 </body>
 </html>

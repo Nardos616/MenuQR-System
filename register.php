@@ -1,13 +1,17 @@
 <?php
-
 // ============================================================
-// MenuQR - User Registration (public)
-// This page is for customers / end-users only.
-// Admin accounts are managed separately.
+// MenuQR - Customer Registration (public)
+// Admin accounts are managed separately via admin/register.php
 // ============================================================
 
-require_once __DIR__ . '/config/auth.php';
-require_once __DIR__ . '/config/database.php';
+if (!defined('MENUQR_AUTH_LOADED')) {
+    require_once __DIR__ . '/config/auth.php';
+    define('MENUQR_AUTH_LOADED', true);
+}
+if (!defined('MENUQR_DB_LOADED')) {
+    require_once __DIR__ . '/config/database.php';
+    define('MENUQR_DB_LOADED', true);
+}
 
 // Already logged in — go to the right place
 if (!empty($_SESSION['user_id'])) {
@@ -24,6 +28,7 @@ $success = '';
 
 $formName  = '';
 $formEmail = '';
+$formPhone = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -31,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $formName        = trim($_POST['full_name']       ?? '');
     $formEmail       = trim($_POST['email']           ?? '');
+    $formPhone       = trim($_POST['phone']           ?? '');
     $password        = $_POST['password']             ?? '';
     $confirmPassword = $_POST['confirm_password']     ?? '';
 
@@ -48,11 +54,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['email'] = 'Please enter a valid email address.';
     }
 
+    // Validate phone
+    if ($formPhone === '') {
+        $errors['phone'] = 'Phone number is required.';
+    } elseif (strlen($formPhone) > 20) {
+        $errors['phone'] = 'Phone number is too long.';
+    }
+
     // Validate password
     if ($password === '') {
         $errors['password'] = 'Password is required.';
-    } elseif (strlen($password) < 8) {
-        $errors['password'] = 'Password must be at least 8 characters.';
+    } elseif (strlen($password) < 6) {
+        $errors['password'] = 'Password must be at least 6 characters.';
     }
 
     // Confirm password
@@ -75,13 +88,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $hashed = password_hash($password, PASSWORD_BCRYPT);
         $stmt   = $pdo->prepare(
-            "INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)"
+            "INSERT INTO users (full_name, email, phone, password) VALUES (?, ?, ?, ?)"
         );
-        $stmt->execute([$formName, $formEmail, $hashed]);
+        $stmt->execute([$formName, $formEmail, $formPhone, $hashed]);
 
-        $success   = 'Account created successfully! You can now sign in.';
-        $formName  = '';
-        $formEmail = '';
+        header('Location: /admin/login.php?registered=1');
+        exit;
     }
 }
 
@@ -109,13 +121,6 @@ $csrfToken = csrfToken();
         <p>Create your account</p>
     </div>
 
-    <?php if ($success): ?>
-        <div class="alert alert-success">
-            <?= e($success) ?>
-            &nbsp;<a href="/admin/login.php">Sign in →</a>
-        </div>
-    <?php endif; ?>
-
     <?php if (!empty($errors)): ?>
         <div class="alert alert-error">
             <ul>
@@ -126,7 +131,6 @@ $csrfToken = csrfToken();
         </div>
     <?php endif; ?>
 
-    <?php if (!$success): ?>
     <form method="POST" action="/register.php" novalidate>
         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
@@ -159,11 +163,25 @@ $csrfToken = csrfToken();
         </div>
 
         <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   value="<?= e($formPhone) ?>"
+                   placeholder="+1 555 000 0000"
+                   autocomplete="tel"
+                   class="<?= isset($errors['phone']) ? 'input-error' : '' ?>">
+            <?php if (isset($errors['phone'])): ?>
+                <span class="field-error"><?= e($errors['phone']) ?></span>
+            <?php endif; ?>
+        </div>
+
+        <div class="form-group">
             <label for="password">Password</label>
             <input type="password"
                    id="password"
                    name="password"
-                   placeholder="Minimum 8 characters"
+                   placeholder="Minimum 6 characters"
                    autocomplete="new-password"
                    class="<?= isset($errors['password']) ? 'input-error' : '' ?>">
             <?php if (isset($errors['password'])): ?>
@@ -186,7 +204,6 @@ $csrfToken = csrfToken();
 
         <button type="submit" class="btn-primary">Create Account</button>
     </form>
-    <?php endif; ?>
 
     <div class="auth-footer">
         Already have an account? <a href="/admin/login.php">Sign in</a>
