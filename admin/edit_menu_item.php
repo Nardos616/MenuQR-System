@@ -197,10 +197,10 @@ $topbarTitle = 'Edit Menu Item';
                     <div class="field">
                         <label for="price">Price <span style="color:var(--brand-accent)">*</span></label>
                         <div class="input-prefix-wrap">
-                            <span class="input-prefix">$</span>
+                            <span class="input-prefix">Birr</span>
                             <input type="number" id="price" name="price"
                                    value="<?= e($formData['price']) ?>"
-                                   step="0.01" min="0"
+                                   step="1" min="0"
                                    class="<?= isset($errors['price']) ? 'input-error' : '' ?>">
                         </div>
                         <?php if (isset($errors['price'])): ?>

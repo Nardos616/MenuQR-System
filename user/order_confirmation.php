@@ -114,15 +114,15 @@ $orderItems = $itemsStmt->fetchAll();
                 <tr>
                     <td><?= e($oi['item_name']) ?></td>
                     <td><?= (int)$oi['quantity'] ?></td>
-                    <td>$<?= number_format((float)$oi['unit_price'], 2) ?></td>
-                    <td><strong>$<?= number_format((float)$oi['subtotal'], 2) ?></strong></td>
+                    <td>Birr <?= number_format((float)$oi['unit_price'], 2) ?></td>
+                    <td><strong>Birr <?= number_format((float)$oi['subtotal'], 2) ?></strong></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
             <tfoot>
                 <tr>
                     <td colspan="3" style="text-align:right;font-weight:700;">Total</td>
-                    <td><strong>$<?= number_format((float)$order['total_amount'], 2) ?></strong></td>
+                    <td><strong>Birr <?= number_format((float)$order['total_amount'], 2) ?></strong></td>
                 </tr>
             </tfoot>
         </table>

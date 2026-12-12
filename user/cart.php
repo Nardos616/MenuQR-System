@@ -83,7 +83,7 @@ unset($ci);
 
                 <div class="cart-item-info">
                     <div class="cart-item-name"><?= e($ci['food_name']) ?></div>
-                    <div class="cart-item-price">$<?= number_format((float)$ci['price'], 2) ?> each</div>
+                    <div class="cart-item-price">Birr <?= number_format((float)$ci['price'], 2) ?> each</div>
                     <div class="qty-controls">
                         <button type="button" class="qty-btn"
                                 onclick="updateQty(<?= (int)$ci['item_id'] ?>, <?= (int)$ci['quantity'] - 1 ?>)">−</button>
@@ -95,7 +95,7 @@ unset($ci);
 
                 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;">
                     <span class="cart-item-subtotal" id="sub-<?= (int)$ci['item_id'] ?>">
-                        $<?= number_format($ci['subtotal'], 2) ?>
+                        Birr <?= number_format($ci['subtotal'], 2) ?>
                     </span>
                     <button type="button" class="cart-item-remove"
                             onclick="removeItem(<?= (int)$ci['item_id'] ?>)">
@@ -112,12 +112,12 @@ unset($ci);
             <?php foreach ($cartItems as $ci): ?>
             <div class="summary-row">
                 <span><?= e($ci['food_name']) ?> × <?= (int)$ci['quantity'] ?></span>
-                <span>$<?= number_format($ci['subtotal'], 2) ?></span>
+                <span>Birr <?= number_format($ci['subtotal'], 2) ?></span>
             </div>
             <?php endforeach; ?>
             <div class="summary-total">
                 <span>Total</span>
-                <span id="cartTotal">$<?= number_format($total, 2) ?></span>
+                <span id="cartTotal">Birr <?= number_format($total, 2) ?></span>
             </div>
             <div style="margin-top:1.25rem;">
                 <a href="/user/checkout.php" class="btn btn-primary" style="width:100%;justify-content:center;">
@@ -156,7 +156,7 @@ function updateQty(id, qty) {
             var sEl = document.getElementById('sub-' + id);
             if (qEl) qEl.textContent = qty;
             var price = parseFloat(ITEM_PRICES[id]) || 0;
-            if (sEl) sEl.textContent = '$' + (price * qty).toFixed(2);
+            if (sEl) sEl.textContent = 'Birr ' + (price * qty).toFixed(2);
         }
     });
 }

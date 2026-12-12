@@ -187,7 +187,7 @@ $topbarTitle = 'Menu Items';
                     <!-- Footer: price + availability + actions -->
                     <div class="item-card-footer">
                         <div>
-                            <div class="item-price">$<?= number_format((float) $item['price'], 2) ?></div>
+                            <div class="item-price">Birr <?= number_format((float) $item['price'], 2) ?></div>
                             <?php if ($item['availability']): ?>
                                 <span class="badge badge-available" style="margin-top:.3rem;">
                                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>

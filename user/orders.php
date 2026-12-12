@@ -76,7 +76,7 @@ $orders = $stmt->fetchAll();
                     <td><strong><?= e($ord['order_number']) ?></strong></td>
                     <td><?= e(date('M j, Y g:i A', strtotime($ord['created_at']))) ?></td>
                     <td><?= $ord['order_type'] === 'dine_in' ? '🪑 Dine-In' : '🥡 Takeaway' ?></td>
-                    <td><strong>$<?= number_format((float)$ord['total_amount'], 2) ?></strong></td>
+                    <td><strong>Birr <?= number_format((float)$ord['total_amount'], 2) ?></strong></td>
                     <td><span class="badge badge-<?= e($ord['status']) ?>"><?= e(ucfirst($ord['status'])) ?></span></td>
                     <td>
                         <a href="/user/order_track.php?id=<?= (int)$ord['id'] ?>" class="btn btn-secondary btn-sm">

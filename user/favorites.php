@@ -81,7 +81,7 @@ $favorites = $stmt->fetchAll();
                 <div class="food-card-desc"><?= $item['description'] ? e($item['description']) : '<em>No description.</em>' ?></div>
             </div>
             <div class="food-card-footer">
-                <span class="food-price">$<?= number_format((float)$item['price'], 2) ?></span>
+                <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
                 <?php if ($item['availability']): ?>
                     <span class="badge badge-available">Available</span>
                 <?php else: ?>

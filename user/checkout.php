@@ -266,12 +266,12 @@ $csrfToken = csrfToken();
                 <?php foreach ($cartItems as $ci): ?>
                 <div class="summary-row">
                     <span><?= e($ci['food_name']) ?> × <?= (int)$ci['quantity'] ?></span>
-                    <span>$<?= number_format((float)$ci['price'] * (int)$ci['quantity'], 2) ?></span>
+                    <span>Birr <?= number_format((float)$ci['price'] * (int)$ci['quantity'], 2) ?></span>
                 </div>
                 <?php endforeach; ?>
                 <div class="summary-total">
                     <span>Total</span>
-                    <span>$<?= number_format($serverTotal, 2) ?></span>
+                    <span>Birr <?= number_format($serverTotal, 2) ?></span>
                 </div>
                 <div style="margin-top:1.5rem;">
                     <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">

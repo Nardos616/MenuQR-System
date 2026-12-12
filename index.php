@@ -144,7 +144,7 @@ $catIcons = ['🍔','🍕','🌮','🍜','🥗','🍣','🥩','🍰','🥤','☕
                 <div class="food-card-desc"><?= $item['description'] ? e($item['description']) : '<em>No description.</em>' ?></div>
             </div>
             <div class="food-card-footer">
-                <span class="food-price">$<?= number_format((float)$item['price'], 2) ?></span>
+                <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
                 <a href="/menu.php" class="btn-add-cart" onclick="event.stopPropagation()">
                     <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
                     Add
@@ -185,7 +185,7 @@ $catIcons = ['🍔','🍕','🌮','🍜','🥗','🍣','🥩','🍰','🥤','☕
                 <div class="food-card-desc"><?= $item['description'] ? e($item['description']) : '<em>No description.</em>' ?></div>
             </div>
             <div class="food-card-footer">
-                <span class="food-price">$<?= number_format((float)$item['price'], 2) ?></span>
+                <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
                 <a href="/menu.php" class="btn-add-cart" onclick="event.stopPropagation()">
                     <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
                     Add

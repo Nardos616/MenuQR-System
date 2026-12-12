@@ -1109,6 +1109,8 @@ a { text-decoration: none; color: inherit; }
     color: var(--text-secondary);
     font-weight: 600;
     white-space: nowrap;
+    min-width: 52px;
+    text-align: center;
 }
 .input-prefix-wrap input {
     border-radius: 0 8px 8px 0 !important;
