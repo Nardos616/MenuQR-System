@@ -124,9 +124,9 @@ $csrfToken = csrfToken();
         <button type="submit" class="btn-primary">Sign In</button>
     </form>
 
-    <!-- Create account is for new users only -->
+    <!-- No registration link — single-admin system -->
     <div class="auth-footer">
-        New to MenuQR? <a href="/register.php">Create an account</a>
+        <a href="/admin/login.php" style="color:var(--text-muted); font-size:.8rem; text-decoration:none;">MenuQR Admin Panel</a>
     </div>
 
 </div>
