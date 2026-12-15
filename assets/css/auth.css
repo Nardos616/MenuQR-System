@@ -197,3 +197,30 @@ body {
         padding: 2rem 1.4rem 1.6rem;
     }
 }
+
+/* ===== Dark mode overrides — auth pages ===== */
+[data-theme="dark"] .auth-card {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+[data-theme="dark"] .form-group input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+[data-theme="dark"] .form-group input::placeholder { color: #64748b; }
+[data-theme="dark"] .alert-error {
+  background: rgba(239,68,68,.15);
+  border-color: rgba(239,68,68,.3);
+  color: #fca5a5;
+}
+[data-theme="dark"] .alert-success {
+  background: rgba(34,197,94,.15);
+  border-color: rgba(34,197,94,.3);
+  color: #86efac;
+}
+[data-theme="dark"] .alert-warning {
+  background: rgba(234,179,8,.15);
+  border-color: rgba(234,179,8,.3);
+  color: #fde047;
+}

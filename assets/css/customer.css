@@ -1652,3 +1652,66 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 @media (max-width: 340px) {
     .cards-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Smooth theme transitions (exclude flash-prone elements) ===== */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+}
+.food-card-img, .food-card, .btn, .nav-link, .dropdown-menu,
+[class*="animate"], [class*="fade"], [class*="slide"] {
+  transition: none !important;
+}
+
+/* ===== Dark mode overrides — customer ===== */
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --white: #1e293b;
+  --text: #f1f5f9;
+  --text-sec: #94a3b8;
+  --text-muted: #64748b;
+  --border: #334155;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
+  --shadow-md: 0 6px 24px rgba(0,0,0,.4);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,.6);
+}
+
+[data-theme="dark"] .hero-search input {
+  background: #0f172a;
+  color: var(--text);
+  border-color: var(--border);
+}
+[data-theme="dark"] .filter-search {
+  background: #1e293b;
+  color: var(--text);
+}
+[data-theme="dark"] .form-control {
+  background: #0f172a;
+  color: var(--text);
+  border-color: var(--border);
+}
+[data-theme="dark"] .form-control::placeholder { color: var(--text-muted); }
+[data-theme="dark"] .data-table th {
+  background: var(--bg);
+  color: var(--text-sec);
+}
+[data-theme="dark"] .data-table td { color: var(--text); }
+[data-theme="dark"] .profile-panel,
+[data-theme="dark"] .checkout-form-card,
+[data-theme="dark"] .checkout-summary-card,
+[data-theme="dark"] .cart-summary {
+  background: var(--white);
+}
+[data-theme="dark"] input::placeholder { color: var(--text-muted); }
+
+/* ===== Theme toggle button — customer nav ===== */
+.theme-toggle {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.1);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  transition: background 0.2s;
+}
+.theme-toggle:hover { background: rgba(255,255,255,.18); }
+.theme-toggle svg { width: 18px; height: 18px; fill: currentColor; }

@@ -1,3 +1,4 @@
+<script src="/assets/js/theme.js"></script>
 <?php
 // ============================================================
 // MenuQR - Reusable Topbar
@@ -26,6 +27,9 @@ $currentDate   = date('l, F j, Y');
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
             <?= htmlspecialchars($currentDate, ENT_QUOTES, 'UTF-8') ?>
         </div>
+        <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+        </button>
         <div class="topbar-admin">
             <div class="avatar"><?= htmlspecialchars($avatarInitial, ENT_QUOTES, 'UTF-8') ?></div>
             <?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?>
