@@ -20,6 +20,8 @@ if (empty($_SESSION['user_id'])) {
 $userId   = (int)$_SESSION['user_id'];
 $userName = $_SESSION['user_name'] ?? 'User';
 
+require_once __DIR__ . '/../config/recommendations.php';
+
 // Stats
 $cartStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
 $cartStmt->execute([$userId]);
@@ -43,6 +45,9 @@ $recentStmt = $pdo->prepare(
 );
 $recentStmt->execute([$userId]);
 $recentOrders = $recentStmt->fetchAll();
+
+// Personalised recommendations (4 items for the dashboard widget)
+$dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -137,8 +142,53 @@ $recentOrders = $recentStmt->fetchAll();
     <p style="margin-top:.75rem;"><a href="/user/orders.php" style="font-size:.88rem;color:var(--primary);font-weight:600;">View all orders →</a></p>
     <?php endif; ?>
 
+    <!-- Recommendations widget -->
+    <?php if (!empty($dashRecommendations)): ?>
+    <h2 style="font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:1rem;margin-top:2rem;">
+        🍽️ Recommended for You
+    </h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;">
+        <?php foreach ($dashRecommendations as $rec): ?>
+        <?php
+            $imgFile = $rec['image'] ?? '';
+            $hasImg  = $imgFile && file_exists(__DIR__ . '/../uploads/menu/' . $imgFile);
+        ?>
+        <div style="background:var(--white,#fff);border:1px solid var(--border,#e2e8f0);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);display:flex;flex-direction:column;">
+            <?php if ($hasImg): ?>
+                <img src="/uploads/menu/<?= e($imgFile) ?>"
+                     alt="<?= e($rec['food_name']) ?>"
+                     style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;">
+            <?php else: ?>
+                <div style="width:100%;aspect-ratio:4/3;background:#f1f5f9;display:flex;align-items:center;justify-content:center;">
+                    <svg viewBox="0 0 24 24" style="width:40px;height:40px;fill:#94a3b8;opacity:.4"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+            <?php endif; ?>
+            <div style="padding:.85rem;flex:1;">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#e94560;margin-bottom:.25rem;">
+                    <?= e($rec['category_name']) ?>
+                </div>
+                <div style="font-size:.92rem;font-weight:700;color:var(--text,#1e293b);margin-bottom:.2rem;">
+                    <?= e($rec['food_name']) ?>
+                </div>
+                <div style="font-size:.78rem;color:var(--text-sec,#64748b);">
+                    <?= recReasonLabel($rec['rec_reason'] ?? 'popular') ?>
+                </div>
+            </div>
+            <div style="padding:.6rem .85rem;border-top:1px solid var(--border,#e2e8f0);display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:.95rem;font-weight:800;color:var(--text,#1e293b);">
+                    Birr <?= number_format((float)$rec['price'], 2) ?>
+                </span>
+                <a href="/menu.php" style="font-size:.78rem;font-weight:700;color:#e94560;text-decoration:none;">
+                    View →
+                </a>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
     <!-- Logout -->
-    <div style="margin-top:2.5rem;">
+    <div style="margin-top:1.5rem;">
         <button type="button" class="btn btn-secondary" style="color:#e94560;border-color:#fecaca;"
                 onclick="document.getElementById('logoutModal').classList.add('active')">
             Sign Out

@@ -607,6 +607,21 @@ img { display: block; max-width: 100%; }
 }
 .food-card-placeholder svg { width: 48px; height: 48px; fill: var(--text-muted); opacity: .35; }
 
+/* Recommendation reason badge (shown on personalised cards) */
+.rec-reason-badge {
+    position: absolute;
+    bottom: .5rem; left: .5rem;
+    background: rgba(26,26,46,.82);
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 700;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
 .food-card-cat {
     position: absolute;
     top: .6rem; left: .6rem;
