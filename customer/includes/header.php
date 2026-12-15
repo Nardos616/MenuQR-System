@@ -38,6 +38,7 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
             <a href="/menu.php"            class="nav-link">Menu</a>
             <a href="/user/favorites.php"  class="nav-link">Favorites</a>
             <a href="/user/orders.php"     class="nav-link">My Orders</a>
+            <a href="/user/reviews.php"    class="nav-link">My Reviews</a>
             <a href="/about.php"           class="nav-link">About</a>
             <a href="/contact.php"         class="nav-link">Contact</a>
         </div>
@@ -99,6 +100,7 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
         <a href="/menu.php"            class="nav-link">Menu</a>
         <a href="/user/favorites.php"  class="nav-link">Favorites</a>
         <a href="/user/orders.php"     class="nav-link">My Orders</a>
+        <a href="/user/reviews.php"    class="nav-link">My Reviews</a>
         <a href="/about.php"           class="nav-link">About</a>
         <a href="/contact.php"         class="nav-link">Contact</a>
         <?php if ($_navLoggedIn): ?>

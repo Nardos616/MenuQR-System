@@ -59,6 +59,30 @@ if ($loggedIn) {
     $userFavs = array_column($favStmt->fetchAll(), 'menu_item_id');
 }
 
+// Logged-in user's own reviews (for pre-filling the form) — private to this user only
+$userReviews = [];
+if ($loggedIn) {
+    $revStmt = $pdo->prepare("SELECT menu_item_id, rating, comment FROM reviews WHERE user_id = ?");
+    $revStmt->execute([(int)$_SESSION['user_id']]);
+    foreach ($revStmt->fetchAll() as $r) {
+        $userReviews[(int)$r['menu_item_id']] = $r;
+    }
+}
+
+// Average ratings per item (from all visible/non-hidden reviews — no personal data exposed)
+$avgStmt = $pdo->query(
+    "SELECT menu_item_id,
+            ROUND(AVG(rating), 1) AS avg_rating,
+            COUNT(*)              AS review_count
+     FROM reviews
+     WHERE is_hidden = 0
+     GROUP BY menu_item_id"
+);
+$itemRatings = [];
+foreach ($avgStmt->fetchAll() as $r) {
+    $itemRatings[(int)$r['menu_item_id']] = $r;
+}
+
 $totalItems = count($items);
 ?>
 <!DOCTYPE html>
@@ -166,7 +190,25 @@ $totalItems = count($items);
             </div>
 
             <div class="food-card-footer">
-                <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
+                <div>
+                    <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
+                    <?php
+                    $rData = $itemRatings[(int)$item['id']] ?? null;
+                    if ($rData && (float)$rData['avg_rating'] > 0):
+                    ?>
+                    <div class="card-rating">
+                        <span class="card-stars">
+                            <?php
+                            $avg = (float)$rData['avg_rating'];
+                            for ($s = 1; $s <= 5; $s++) {
+                                echo $s <= round($avg) ? '<span class="cs-filled">★</span>' : '<span class="cs-empty">★</span>';
+                            }
+                            ?>
+                        </span>
+                        <span class="card-rating-num"><?= number_format($avg, 1) ?></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
                 <button type="button" class="btn-add-cart"
                         onclick="addToCart(<?= (int)$item['id'] ?>)">
                     <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
@@ -196,19 +238,25 @@ $totalItems = count($items);
 
 <!-- Items data for JS -->
 <script>
-var ITEMS_DATA = <?= json_encode(array_map(function($it) use ($userFavs) {
+var ITEMS_DATA = <?= json_encode(array_map(function($it) use ($userFavs, $itemRatings, $userReviews) {
+    $rData     = $itemRatings[(int)$it['id']] ?? null;
+    $myReview  = $userReviews[(int)$it['id']] ?? null;
     return [
-        'id'       => (int)$it['id'],
-        'name'     => $it['food_name'],
-        'desc'     => $it['description'] ?? '',
-        'price'    => number_format((float)$it['price'], 2),
-        'cat'      => $it['category_name'],
-        'img'      => $it['image'] ?? '',
-        'isFav'    => in_array($it['id'], $userFavs),
+        'id'           => (int)$it['id'],
+        'name'         => $it['food_name'],
+        'desc'         => $it['description'] ?? '',
+        'price'        => number_format((float)$it['price'], 2),
+        'cat'          => $it['category_name'],
+        'img'          => $it['image'] ?? '',
+        'isFav'        => in_array($it['id'], $userFavs),
+        'avgRating'    => $rData ? (float)$rData['avg_rating'] : 0,
+        'reviewCount'  => $rData ? (int)$rData['review_count'] : 0,
+        'myRating'     => $myReview ? (int)$myReview['rating'] : 0,
+        'myComment'    => $myReview ? ($myReview['comment'] ?? '') : '',
     ];
 }, $items)) ?>;
 
-var LOGGED_IN = <?= $loggedIn ? 'true' : 'false' ?>;
+var LOGGED_IN  = <?= $loggedIn ? 'true' : 'false' ?>;
 var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
 
 (function() {
@@ -285,11 +333,56 @@ function openModal(id) {
         ? '<div class="modal-img-wrap"><img class="modal-img" src="/uploads/menu/' + escHtml(item.img) + '" alt="' + escHtml(item.name) + '"></div>'
         : '<div class="modal-placeholder"><svg viewBox="0 0 24 24" style="width:64px;height:64px;fill:#94a3b8;opacity:.35"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>';
 
+    // Build star display for average rating
+    var ratingHtml = '';
+    if (item.avgRating > 0) {
+        var stars = '';
+        for (var s = 1; s <= 5; s++) {
+            stars += '<span style="color:' + (s <= Math.round(item.avgRating) ? '#f59e0b' : '#d1d5db') + ';font-size:1.1rem;">★</span>';
+        }
+        ratingHtml = '<div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.6rem;">'
+            + stars
+            + '<span style="font-size:.82rem;color:var(--text-sec,#64748b);">'
+            + item.avgRating + ' (' + item.reviewCount + ' review' + (item.reviewCount !== 1 ? 's' : '') + ')'
+            + '</span></div>';
+    }
+
+    // Build review section (private — only the logged-in user's own review)
+    var reviewHtml = '';
+    if (LOGGED_IN) {
+        var starPicker = '';
+        for (var p = 1; p <= 5; p++) {
+            starPicker += '<span class="mpick" data-val="' + p + '" '
+                + 'style="font-size:1.8rem;cursor:pointer;color:' + (p <= item.myRating ? '#f59e0b' : '#d1d5db') + ';" '
+                + 'onclick="mPickStar(' + id + ',' + p + ')"'
+                + ' onmouseover="mHoverStar(' + p + ')" onmouseout="mUnhoverStar(' + id + ')">★</span>';
+        }
+        reviewHtml = '<div class="modal-review-section">'
+            + '<div class="modal-review-title">' + (item.myRating > 0 ? '✏️ Your Review' : '⭐ Rate this item') + '</div>'
+            + '<div style="display:flex;gap:.2rem;margin-bottom:.5rem;" id="mStarRow-' + id + '">' + starPicker + '</div>'
+            + '<input type="hidden" id="mRating-' + id + '" value="' + item.myRating + '">'
+            + '<textarea id="mComment-' + id + '" class="form-control" rows="2" '
+            + 'placeholder="Share your thoughts (optional)…" maxlength="1000" style="font-size:.85rem;">'
+            + escHtml(item.myComment) + '</textarea>'
+            + '<div id="mErr-' + id + '" style="color:#e94560;font-size:.78rem;margin-top:.3rem;display:none;"></div>'
+            + '<button type="button" class="btn btn-primary" style="margin-top:.6rem;font-size:.85rem;" '
+            + 'onclick="submitModalReview(' + id + ')">Save Review</button>'
+            + (item.myRating > 0
+                ? ' <a href="/user/reviews.php" style="font-size:.78rem;color:var(--text-sec,#64748b);margin-left:.5rem;">My Reviews →</a>'
+                : '')
+            + '</div>';
+    } else {
+        reviewHtml = '<div class="modal-review-section">'
+            + '<a href="/admin/login.php" style="font-size:.85rem;color:#e94560;font-weight:600;">Sign in to rate this item</a>'
+            + '</div>';
+    }
+
     document.getElementById('modalContent').innerHTML =
         imgHtml +
         '<div class="modal-body">' +
             '<div class="modal-cat">' + escHtml(item.cat) + '</div>' +
             '<div class="modal-title">' + escHtml(item.name) + '</div>' +
+            ratingHtml +
             '<div class="modal-desc">' + escHtml(item.desc || 'No description available.') + '</div>' +
             '<div class="modal-price">Birr ' + item.price + '</div>' +
             '<div class="modal-footer">' +
@@ -298,6 +391,7 @@ function openModal(id) {
                 '</button>' +
                 '<button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>' +
             '</div>' +
+            reviewHtml +
         '</div>';
 
     document.getElementById('detailModal').classList.add('active');
@@ -312,6 +406,79 @@ function closeModal() {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeModal();
 });
+
+// Star picker inside modal
+function mPickStar(itemId, val) {
+    document.getElementById('mRating-' + itemId).value = val;
+    var spans = document.querySelectorAll('#mStarRow-' + itemId + ' .mpick');
+    spans.forEach(function(s) {
+        s.style.color = parseInt(s.dataset.val) <= val ? '#f59e0b' : '#d1d5db';
+    });
+}
+function mHoverStar(val) {
+    document.querySelectorAll('.mpick').forEach(function(s) {
+        s.style.color = parseInt(s.dataset.val) <= val ? '#fbbf24' : '#d1d5db';
+    });
+}
+function mUnhoverStar(itemId) {
+    var saved = parseInt(document.getElementById('mRating-' + itemId)?.value || '0');
+    document.querySelectorAll('.mpick').forEach(function(s) {
+        s.style.color = parseInt(s.dataset.val) <= saved ? '#f59e0b' : '#d1d5db';
+    });
+}
+
+// Submit review from the detail modal
+function submitModalReview(itemId) {
+    var rating  = parseInt(document.getElementById('mRating-' + itemId).value || '0');
+    var comment = (document.getElementById('mComment-' + itemId)?.value || '').trim();
+    var errEl   = document.getElementById('mErr-' + itemId);
+
+    if (!rating || rating < 1 || rating > 5) {
+        errEl.textContent = 'Please select a star rating.';
+        errEl.style.display = 'block';
+        return;
+    }
+    errEl.style.display = 'none';
+
+    fetch('/user/review_save.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            csrf_token:   CSRF_TOKEN,
+            menu_item_id: itemId,
+            rating:       rating,
+            comment:      comment,
+        }).toString()
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) {
+            errEl.textContent = data.error;
+            errEl.style.display = 'block';
+        } else {
+            // Update local data so re-opening the modal shows updated values
+            var item = ITEMS_DATA.find(function(i) { return i.id === itemId; });
+            if (item) {
+                item.myRating    = rating;
+                item.myComment   = comment;
+                item.avgRating   = data.avg_rating;
+                item.reviewCount = data.total_reviews;
+            }
+            closeModal();
+            // Show brief confirmation
+            var flash = document.createElement('div');
+            flash.className = 'flash flash-success';
+            flash.style.cssText = 'position:fixed;top:80px;right:1.5rem;z-index:999;max-width:300px;animation:fadeIn .3s ease both;';
+            flash.innerHTML = '✓ Review saved!';
+            document.body.appendChild(flash);
+            setTimeout(function() { flash.remove(); }, 2500);
+        }
+    })
+    .catch(function() {
+        errEl.textContent = 'Could not save review. Please try again.';
+        errEl.style.display = 'block';
+    });
+}
 
 // --- Add to cart ---
 function addToCart(id) {
