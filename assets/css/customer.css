@@ -1662,46 +1662,342 @@ textarea.form-control { resize: vertical; min-height: 90px; }
   transition: none !important;
 }
 
-/* ===== Dark mode overrides — customer ===== */
+/* ============================================================
+   DARK MODE — CUSTOMER
+   ============================================================ */
+
+/* -- Core palette overrides -------------------------------- */
 [data-theme="dark"] {
-  --bg: #0f172a;
-  --white: #1e293b;
-  --text: #f1f5f9;
-  --text-sec: #94a3b8;
-  --text-muted: #64748b;
-  --border: #334155;
-  --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
-  --shadow-md: 0 6px 24px rgba(0,0,0,.4);
-  --shadow-lg: 0 20px 50px rgba(0,0,0,.6);
+  --bg:         #0d1117;   /* page background — deepest navy */
+  --white:      #161b22;   /* card / surface background */
+  --text:       #e6edf3;   /* primary text — near white */
+  --text-sec:   #8b949e;   /* secondary text */
+  --text-muted: #6e7681;   /* muted / placeholder text */
+  --border:     #30363d;   /* borders */
+  --shadow-sm:  0 1px 4px rgba(0,0,0,.4);
+  --shadow-md:  0 6px 24px rgba(0,0,0,.55);
+  --shadow-lg:  0 20px 50px rgba(0,0,0,.7);
 }
 
+/* -- Body background --------------------------------------- */
+[data-theme="dark"] body { background: var(--bg); }
+
+/* -- Navigation (already dark, just ensure logo is visible) */
+[data-theme="dark"] .nav-logo { color: #fff; }
+[data-theme="dark"] .nav-logo svg { fill: var(--primary); }
+
+/* -- Hero section ------------------------------------------ */
+/* Keep gradient background; fix any text that inherits wrong color */
+[data-theme="dark"] .hero-section h1,
+[data-theme="dark"] .hero-section .tagline { color: #fff; }
+
+[data-theme="dark"] .hero-search {
+  background: #161b22;
+  box-shadow: 0 4px 24px rgba(0,0,0,.5);
+}
 [data-theme="dark"] .hero-search input {
-  background: #0f172a;
-  color: var(--text);
-  border-color: var(--border);
+  background: #161b22;
+  color: #e6edf3;
+  border: none;
+}
+[data-theme="dark"] .hero-search input::placeholder { color: #6e7681; }
+[data-theme="dark"] .hero-search button { background: var(--primary); color: #fff; }
+
+/* -- Page header (inner pages) ----------------------------- */
+/* Gradient already dark — ensure text stays white */
+[data-theme="dark"] .page-header h1,
+[data-theme="dark"] .page-header p { color: #fff; }
+
+/* -- Section headings & subtitles -------------------------- */
+[data-theme="dark"] .section-title        { color: #e6edf3; }
+[data-theme="dark"] .section-title span   { color: var(--primary); }
+[data-theme="dark"] .section-subtitle     { color: #8b949e; }
+[data-theme="dark"] .section-link         { color: var(--primary); }
+
+/* -- Category cards ---------------------------------------- */
+[data-theme="dark"] .cat-card {
+  background: #161b22;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+[data-theme="dark"] .cat-card:hover {
+  border-color: var(--primary);
+  background: #1c2128;
+}
+[data-theme="dark"] .cat-card-name  { color: #e6edf3; }
+[data-theme="dark"] .cat-card-count { color: #8b949e; }
+
+/* -- Food cards -------------------------------------------- */
+[data-theme="dark"] .food-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+[data-theme="dark"] .food-card-name  { color: #e6edf3; }
+[data-theme="dark"] .food-card-desc  { color: #8b949e; }
+[data-theme="dark"] .food-price      { color: #e6edf3; }
+[data-theme="dark"] .food-card-footer {
+  background: #161b22;
+  border-top-color: #30363d;
+}
+[data-theme="dark"] .food-card-placeholder {
+  background: #1c2128;
+}
+
+/* Fav button on dark card */
+[data-theme="dark"] .fav-btn {
+  background: rgba(22,27,34,.85);
+}
+[data-theme="dark"] .fav-btn:hover { background: #1c2128; }
+
+/* -- Buttons ----------------------------------------------- */
+/* Primary button — keep pink, ensure white text */
+[data-theme="dark"] .btn-primary { color: #fff; }
+
+/* Outline / secondary buttons */
+[data-theme="dark"] .btn-secondary {
+  background: #1c2128;
+  color: #e6edf3;
+  border-color: #30363d;
+}
+[data-theme="dark"] .btn-secondary:hover {
+  background: #21262d;
+  border-color: #8b949e;
+}
+
+/* "Order Now" outline-white button on hero */
+[data-theme="dark"] .btn-outline-white {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  border-color: rgba(255,255,255,.35);
+}
+[data-theme="dark"] .btn-outline-white:hover {
+  background: rgba(255,255,255,.18);
+}
+
+/* Add-to-cart button */
+[data-theme="dark"] .btn-add-cart { color: #fff; }
+
+/* -- Filter bar & search ----------------------------------- */
+[data-theme="dark"] .filter-bar {
+  background: #161b22;
+  border-bottom-color: #30363d;
 }
 [data-theme="dark"] .filter-search {
-  background: #1e293b;
-  color: var(--text);
+  background: #0d1117;
+  color: #e6edf3;
+  border-color: #30363d;
 }
-[data-theme="dark"] .form-control {
-  background: #0f172a;
-  color: var(--text);
-  border-color: var(--border);
+[data-theme="dark"] .filter-search:focus {
+  border-color: var(--primary);
+  background: #161b22;
 }
-[data-theme="dark"] .form-control::placeholder { color: var(--text-muted); }
-[data-theme="dark"] .data-table th {
-  background: var(--bg);
-  color: var(--text-sec);
+[data-theme="dark"] .filter-search::placeholder { color: #6e7681; }
+
+/* Category filter tabs */
+[data-theme="dark"] .cat-tab {
+  background: #161b22;
+  border-color: #30363d;
+  color: #8b949e;
 }
-[data-theme="dark"] .data-table td { color: var(--text); }
-[data-theme="dark"] .profile-panel,
+[data-theme="dark"] .cat-tab:hover  { border-color: var(--primary); color: var(--primary); }
+[data-theme="dark"] .cat-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* -- Sections backgrounds ---------------------------------- */
+[data-theme="dark"] .section { background: transparent; }
+
+/* -- Cards / panels (cart, checkout, profile, etc.) -------- */
+[data-theme="dark"] .cart-item,
+[data-theme="dark"] .cart-summary,
 [data-theme="dark"] .checkout-form-card,
 [data-theme="dark"] .checkout-summary-card,
-[data-theme="dark"] .cart-summary {
-  background: var(--white);
+[data-theme="dark"] .profile-panel,
+[data-theme="dark"] .about-text-card,
+[data-theme="dark"] .contact-info-card,
+[data-theme="dark"] .order-info-card,
+[data-theme="dark"] .confirmation-banner + div {
+  background: #161b22;
+  border-color: #30363d;
 }
-[data-theme="dark"] input::placeholder { color: var(--text-muted); }
+
+/* Summary rows */
+[data-theme="dark"] .summary-row {
+  color: #8b949e;
+  border-bottom-color: #30363d;
+}
+[data-theme="dark"] .summary-total { color: #e6edf3; }
+
+/* -- Forms ------------------------------------------------- */
+[data-theme="dark"] .form-control {
+  background: #0d1117;
+  color: #e6edf3;
+  border-color: #30363d;
+}
+[data-theme="dark"] .form-control:focus {
+  background: #161b22;
+  border-color: var(--primary);
+}
+[data-theme="dark"] .form-control::placeholder { color: #6e7681; }
+[data-theme="dark"] textarea.form-control { background: #0d1117; }
+[data-theme="dark"] .form-group label { color: #e6edf3; }
+[data-theme="dark"] select.form-control { background: #0d1117; color: #e6edf3; }
+
+/* -- Tables ------------------------------------------------ */
+[data-theme="dark"] .data-table-wrap {
+  background: #161b22;
+  border-color: #30363d;
+}
+[data-theme="dark"] .data-table thead th {
+  background: #0d1117;
+  color: #8b949e;
+  border-bottom-color: #30363d;
+}
+[data-theme="dark"] .data-table td {
+  color: #e6edf3;
+  border-bottom-color: #30363d;
+}
+[data-theme="dark"] .data-table tbody tr:hover td { background: #1c2128; }
+[data-theme="dark"] .data-table tfoot td { color: #e6edf3; }
+
+/* -- Modal ------------------------------------------------- */
+[data-theme="dark"] .modal {
+  background: #161b22;
+  border: 1px solid #30363d;
+}
+[data-theme="dark"] .modal-title   { color: #e6edf3; }
+[data-theme="dark"] .modal-desc    { color: #8b949e; }
+[data-theme="dark"] .modal-price   { color: #e6edf3; }
+[data-theme="dark"] .modal-cat     { color: var(--primary); }
+[data-theme="dark"] .modal-close {
+  background: rgba(255,255,255,.08);
+  color: #8b949e;
+}
+[data-theme="dark"] .modal-close:hover { background: rgba(255,255,255,.14); }
+
+/* -- Badges ------------------------------------------------ */
+[data-theme="dark"] .badge-available   { background: rgba(21,128,61,.2); color: #4ade80; border-color: rgba(21,128,61,.4); }
+[data-theme="dark"] .badge-unavailable { background: rgba(220,38,38,.2); color: #f87171; border-color: rgba(220,38,38,.4); }
+[data-theme="dark"] .badge-pending     { background: rgba(161,98,7,.2);  color: #fbbf24; border-color: rgba(161,98,7,.4); }
+[data-theme="dark"] .badge-confirmed   { background: rgba(29,78,216,.2); color: #60a5fa; border-color: rgba(29,78,216,.4); }
+[data-theme="dark"] .badge-preparing   { background: rgba(194,65,12,.2); color: #fb923c; border-color: rgba(194,65,12,.4); }
+[data-theme="dark"] .badge-ready       { background: rgba(21,128,61,.2); color: #4ade80; border-color: rgba(21,128,61,.4); }
+[data-theme="dark"] .badge-completed   { background: rgba(71,85,105,.2); color: #94a3b8; border-color: rgba(71,85,105,.4); }
+[data-theme="dark"] .badge-cancelled   { background: rgba(220,38,38,.2); color: #f87171; border-color: rgba(220,38,38,.4); }
+
+/* -- Alerts ------------------------------------------------ */
+[data-theme="dark"] .alert-success { background: rgba(21,128,61,.15); color: #4ade80; border-color: rgba(21,128,61,.35); }
+[data-theme="dark"] .alert-error   { background: rgba(220,38,38,.15); color: #f87171; border-color: rgba(220,38,38,.35); }
+[data-theme="dark"] .alert-info    { background: rgba(29,78,216,.15); color: #60a5fa; border-color: rgba(29,78,216,.35); }
+
+/* -- Order tracker ----------------------------------------- */
+[data-theme="dark"] .order-stepper  { background: transparent; }
+[data-theme="dark"] .stepper-dot    { background: #161b22; border-color: #30363d; color: #8b949e; }
+[data-theme="dark"] .stepper-step.done .stepper-dot   { background: var(--primary); border-color: var(--primary); color: #fff; }
+[data-theme="dark"] .stepper-step.active .stepper-dot { background: #1c2128; border-color: var(--primary); color: var(--primary); }
+[data-theme="dark"] .stepper-label                    { color: #6e7681; }
+[data-theme="dark"] .stepper-step.done .stepper-label,
+[data-theme="dark"] .stepper-step.active .stepper-label { color: var(--primary); }
+[data-theme="dark"] .stepper-step::after              { background: #30363d; }
+[data-theme="dark"] .stepper-step.done::after,
+[data-theme="dark"] .stepper-step.active::after       { background: var(--primary); }
+
+/* -- Cancelled banner -------------------------------------- */
+[data-theme="dark"] .cancelled-banner {
+  background: rgba(220,38,38,.12);
+  border-color: rgba(220,38,38,.3);
+}
+[data-theme="dark"] .cancelled-banner h4 { color: #f87171; }
+[data-theme="dark"] .cancelled-banner p  { color: #fca5a5; }
+
+/* -- Profile sidebar --------------------------------------- */
+[data-theme="dark"] .profile-sidebar {
+  background: #161b22;
+  border-color: #30363d;
+}
+[data-theme="dark"] .profile-nav-item { color: #8b949e; }
+[data-theme="dark"] .profile-nav-item:hover,
+[data-theme="dark"] .profile-nav-item.active { color: var(--primary); background: rgba(233,69,96,.1); }
+[data-theme="dark"] .profile-nav-divider { border-color: #30363d; }
+
+/* -- Contact / About cards --------------------------------- */
+[data-theme="dark"] .about-text-card h2,
+[data-theme="dark"] .contact-info-card h2  { color: #e6edf3; }
+[data-theme="dark"] .about-text-card p,
+[data-theme="dark"] .contact-info-card p   { color: #8b949e; }
+[data-theme="dark"] .contact-row           { border-bottom-color: #30363d; }
+[data-theme="dark"] .contact-label         { color: #6e7681; }
+[data-theme="dark"] .contact-value         { color: #e6edf3; }
+[data-theme="dark"] .contact-icon          { background: rgba(233,69,96,.15); }
+
+/* -- Breadcrumb -------------------------------------------- */
+[data-theme="dark"] .breadcrumb      { color: #6e7681; }
+[data-theme="dark"] .breadcrumb-sep  { color: #30363d; }
+
+/* -- Qty controls ------------------------------------------ */
+[data-theme="dark"] .qty-btn {
+  background: #0d1117;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+[data-theme="dark"] .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+[data-theme="dark"] .qty-value     { color: #e6edf3; }
+
+/* -- Cart item image placeholder --------------------------- */
+[data-theme="dark"] .cart-item-placeholder { background: #1c2128; }
+[data-theme="dark"] .cart-item-name  { color: #e6edf3; }
+[data-theme="dark"] .cart-item-price { color: #8b949e; }
+[data-theme="dark"] .cart-item-subtotal { color: #e6edf3; }
+[data-theme="dark"] .cart-item-remove   { color: #6e7681; }
+[data-theme="dark"] .cart-item-remove:hover { color: var(--primary); background: rgba(233,69,96,.1); }
+
+/* -- Footer ------------------------------------------------ */
+/* Footer is already dark — just ensure it stays consistent */
+[data-theme="dark"] .cust-footer { background: #0d1117; }
+[data-theme="dark"] .footer-bottom { border-top-color: #21262d; }
+
+/* -- Fav card actions -------------------------------------- */
+[data-theme="dark"] .fav-card-actions  { border-top-color: #30363d; }
+[data-theme="dark"] .btn-remove-fav {
+  background: rgba(220,38,38,.12);
+  color: #f87171;
+  border-color: rgba(220,38,38,.25);
+}
+[data-theme="dark"] .btn-remove-fav:hover { background: rgba(220,38,38,.22); }
+
+/* -- Empty states ------------------------------------------ */
+[data-theme="dark"] .empty-state h3 { color: #8b949e; }
+[data-theme="dark"] .empty-state p  { color: #6e7681; }
+
+/* -- Results meta ------------------------------------------ */
+[data-theme="dark"] .results-meta        { color: #6e7681; }
+[data-theme="dark"] .results-meta strong { color: #8b949e; }
+
+/* -- Dropdown menu (profile) ------------------------------- */
+[data-theme="dark"] .dropdown-menu {
+  background: #161b22;
+  border-color: #30363d;
+}
+[data-theme="dark"] .dropdown-item        { color: #e6edf3; }
+[data-theme="dark"] .dropdown-item:hover  { background: #1c2128; }
+[data-theme="dark"] .dropdown-item svg    { fill: #8b949e; }
+[data-theme="dark"] .dropdown-item.danger { color: var(--primary); }
+[data-theme="dark"] .dropdown-divider     { border-top-color: #30363d; }
+
+/* -- Checkout order-type radio labels ---------------------- */
+[data-theme="dark"] .order-type-label {
+  border-color: #30363d;
+  color: #8b949e;
+}
+[data-theme="dark"] .order-type-radio input:checked + .order-type-label {
+  border-color: var(--primary);
+  background: rgba(233,69,96,.12);
+  color: var(--primary);
+}
+
+/* -- Special instructions / note blocks -------------------- */
+[data-theme="dark"] [style*="background:#fffbeb"] {
+  background: rgba(161,98,7,.12) !important;
+  border-color: rgba(161,98,7,.3) !important;
+}
 
 /* ===== Theme toggle button — customer nav ===== */
 .theme-toggle {

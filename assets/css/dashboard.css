@@ -1,5 +1,5 @@
-/* ============================================================
-   MenuQR – Admin Dashboard Layout & Components
+﻿/* ============================================================
+   MenuQR â€“ Admin Dashboard Layout & Components
    ============================================================ */
 
 /* --- Reset & base ----------------------------------------- */
@@ -521,7 +521,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* ============================================================
-   Category Management – shared admin table & form components
+   Category Management â€“ shared admin table & form components
    ============================================================ */
 
 /* --- Page toolbar (heading + action button on the right) --- */
@@ -1135,54 +1135,190 @@ a { text-decoration: none; color: inherit; }
   transition: none !important;
 }
 
-/* ===== Dark mode overrides — admin dashboard ===== */
+
+/* ============================================================
+   DARK MODE â€” ADMIN DASHBOARD
+   ============================================================ */
+
+/* -- Core palette overrides -------------------------------- */
 [data-theme="dark"] {
-  --bg-page: #0f172a;
-  --bg-card: #1e293b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --border: #334155;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2);
-  --shadow-md: 0 4px 16px rgba(0,0,0,.4);
-  --shadow-lg: 0 10px 40px rgba(0,0,0,.6);
+  --bg-page:        #0d1117;
+  --bg-card:        #161b22;
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #6e7681;
+  --border:         #30363d;
+  --shadow-sm:      0 1px 3px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.25);
+  --shadow-md:      0 4px 16px rgba(0,0,0,.5);
+  --shadow-lg:      0 10px 40px rgba(0,0,0,.65);
 }
 
+/* -- Page body --------------------------------------------- */
+[data-theme="dark"] body { background: var(--bg-page); }
+
+/* -- Topbar ------------------------------------------------- */
 [data-theme="dark"] .topbar {
-  background: var(--bg-card);
-  border-color: var(--border);
+  background: #161b22;
+  border-bottom-color: #30363d;
 }
-[data-theme="dark"] .content-card,
-[data-theme="dark"] .form-card,
-[data-theme="dark"] .panel,
-[data-theme="dark"] .stat-card,
-[data-theme="dark"] .item-card {
-  background: var(--bg-card);
+[data-theme="dark"] .topbar-title   { color: #e6edf3; }
+[data-theme="dark"] .topbar-date    { color: #8b949e; }
+[data-theme="dark"] .topbar-admin {
+  background: #0d1117;
+  border-color: #30363d;
+  color: #e6edf3;
 }
+
+/* -- Sidebar nav label ------------------------------------- */
+[data-theme="dark"] .nav-section-label { color: #6e7681; }
+
+/* -- Stat cards -------------------------------------------- */
+[data-theme="dark"] .stat-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+[data-theme="dark"] .stat-label  { color: #8b949e; }
+[data-theme="dark"] .stat-value  { color: #e6edf3; }
+[data-theme="dark"] .stat-sub    { color: #6e7681; }
+[data-theme="dark"] .card-blue   .stat-icon { background: rgba(59,130,246,.15); color: #60a5fa; }
+[data-theme="dark"] .card-green  .stat-icon { background: rgba(34,197,94,.15);  color: #4ade80; }
+[data-theme="dark"] .card-red    .stat-icon { background: rgba(239,68,68,.15);  color: #f87171; }
+[data-theme="dark"] .card-purple .stat-icon { background: rgba(168,85,247,.15); color: #c084fc; }
+
+/* -- Content cards ----------------------------------------- */
+[data-theme="dark"] .content-card         { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .content-card-header  { border-bottom-color: #30363d; }
+[data-theme="dark"] .content-card-header h2 { color: #e6edf3; }
+[data-theme="dark"] .card-badge { background: #0d1117; color: #8b949e; border-color: #30363d; }
+
+/* -- Data tables ------------------------------------------- */
+[data-theme="dark"] .data-table-wrap { background: #161b22; border-color: #30363d; }
 [data-theme="dark"] .data-table thead th {
-  background: var(--bg-page);
+  background: #0d1117;
+  color: #8b949e;
+  border-bottom-color: #30363d;
 }
-[data-theme="dark"] .data-table tbody tr:hover td {
-  background: rgba(255,255,255,.04);
+[data-theme="dark"] .data-table td { color: #e6edf3; border-bottom-color: #30363d; }
+[data-theme="dark"] .data-table tbody tr:hover { background: #1c2128; }
+[data-theme="dark"] .cat-name  { color: #e6edf3; }
+[data-theme="dark"] .cat-desc  { color: #8b949e; }
+
+/* -- Badges ------------------------------------------------ */
+[data-theme="dark"] .count-badge       { background: rgba(59,130,246,.15); color: #60a5fa; border-color: rgba(59,130,246,.3); }
+[data-theme="dark"] .badge-available   { background: rgba(21,128,61,.2);  color: #4ade80; border-color: rgba(21,128,61,.4); }
+[data-theme="dark"] .badge-unavailable { background: rgba(220,38,38,.2); color: #f87171; border-color: rgba(220,38,38,.4); }
+
+/* -- Dashboard panels -------------------------------------- */
+[data-theme="dark"] .panel               { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .panel-title         { color: #e6edf3; }
+[data-theme="dark"] .welcome-body p      { color: #8b949e; }
+[data-theme="dark"] .welcome-body strong { color: #e6edf3; }
+[data-theme="dark"] .quick-link-item     { background: #0d1117; border-color: #30363d; color: #e6edf3; }
+[data-theme="dark"] .quick-link-item:hover { background: #1c2128; border-color: var(--brand-accent); }
+[data-theme="dark"] .quick-link-item .ql-arrow { fill: #6e7681; }
+
+/* -- Form cards -------------------------------------------- */
+[data-theme="dark"] .form-card           { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .form-card-header    { border-bottom-color: #30363d; color: #e6edf3; }
+[data-theme="dark"] .form-card-header h2 { color: #e6edf3; }
+[data-theme="dark"] .field label         { color: #e6edf3; }
+[data-theme="dark"] .field-hint          { color: #6e7681; }
+[data-theme="dark"] .field input[type="text"],
+[data-theme="dark"] .field textarea,
+[data-theme="dark"] .field select {
+  background: #0d1117;
+  color: #e6edf3;
+  border-color: #30363d;
 }
-[data-theme="dark"] input,
-[data-theme="dark"] select,
+[data-theme="dark"] .field input[type="text"]:focus,
+[data-theme="dark"] .field textarea:focus {
+  background: #161b22;
+  border-color: var(--brand-accent);
+}
+[data-theme="dark"] .field input::placeholder,
+[data-theme="dark"] .field textarea::placeholder { color: #6e7681; }
+
+/* -- Price input prefix ------------------------------------ */
+[data-theme="dark"] .input-prefix { background: #0d1117; border-color: #30363d; color: #8b949e; }
+
+/* -- Select dropdowns (category etc.) ---------------------- */
+[data-theme="dark"] select { background: #0d1117; color: #e6edf3; border-color: #30363d; }
+
+/* -- Menu item cards (admin list) -------------------------- */
+[data-theme="dark"] .item-card              { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .item-card-category     { color: var(--brand-accent); }
+[data-theme="dark"] .item-card-name         { color: #e6edf3; }
+[data-theme="dark"] .item-card-desc         { color: #8b949e; }
+[data-theme="dark"] .item-price             { color: #e6edf3; }
+[data-theme="dark"] .item-card-footer       { border-top-color: #30363d; background: #161b22; }
+[data-theme="dark"] .item-card-img-placeholder { background: #1c2128; }
+
+/* -- Flash messages ---------------------------------------- */
+[data-theme="dark"] .flash-success { background: rgba(21,128,61,.15); color: #4ade80; border-color: rgba(21,128,61,.35); }
+[data-theme="dark"] .flash-error   { background: rgba(220,38,38,.15); color: #f87171; border-color: rgba(220,38,38,.35); }
+[data-theme="dark"] .flash-warning { background: rgba(161,98,7,.15);  color: #fbbf24; border-color: rgba(161,98,7,.35); }
+
+/* -- Modals ------------------------------------------------ */
+[data-theme="dark"] .modal        { background: #161b22; border: 1px solid #30363d; }
+[data-theme="dark"] .modal h3     { color: #e6edf3; }
+[data-theme="dark"] .modal p      { color: #8b949e; }
+[data-theme="dark"] .modal-icon   { background: rgba(220,38,38,.15); }
+
+/* -- Buttons ----------------------------------------------- */
+[data-theme="dark"] .btn-secondary    { background: #1c2128; color: #e6edf3; border-color: #30363d; }
+[data-theme="dark"] .btn-secondary:hover { background: #21262d; }
+[data-theme="dark"] .btn-toggle-on    { background: rgba(21,128,61,.2);  color: #4ade80; border-color: rgba(21,128,61,.4); }
+[data-theme="dark"] .btn-toggle-off   { background: rgba(220,38,38,.2); color: #f87171; border-color: rgba(220,38,38,.4); }
+
+/* -- Page heading ------------------------------------------ */
+[data-theme="dark"] .page-heading h1 { color: #e6edf3; }
+[data-theme="dark"] .page-heading p  { color: #8b949e; }
+
+/* -- Empty states ------------------------------------------ */
+[data-theme="dark"] .empty-state h3 { color: #8b949e; }
+[data-theme="dark"] .empty-state p  { color: #6e7681; }
+
+/* -- Filter bar -------------------------------------------- */
+[data-theme="dark"] .filter-bar select,
+[data-theme="dark"] .filter-bar input[type="text"] {
+  background: #0d1117;
+  color: #e6edf3;
+  border-color: #30363d;
+}
+
+/* -- Upload area ------------------------------------------- */
+[data-theme="dark"] .upload-area { border-color: #30363d; background: #0d1117; }
+[data-theme="dark"] .upload-area:hover { border-color: var(--brand-blue); background: #161b22; }
+[data-theme="dark"] .upload-area-text  { color: #8b949e; }
+[data-theme="dark"] .current-image-label { color: #6e7681; }
+
+/* -- QR code page ------------------------------------------ */
+[data-theme="dark"] .qr-print-card        { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .qr-restaurant-name   { color: #e6edf3; }
+[data-theme="dark"] .qr-url-pill          { background: #0d1117; border-color: #30363d; color: #8b949e; }
+[data-theme="dark"] .qr-controls          { background: #161b22; border-color: #30363d; }
+[data-theme="dark"] .qr-controls-header   { border-bottom-color: #30363d; color: #e6edf3; }
+[data-theme="dark"] .url-copy-row input   { background: #0d1117; border-color: #30363d; color: #8b949e; }
+[data-theme="dark"] .divider              { border-top-color: #30363d; }
+[data-theme="dark"] .danger-section h4    { color: #8b949e; }
+[data-theme="dark"] .danger-section p     { color: #6e7681; }
+[data-theme="dark"] .qr-svg-wrap          { border-color: #30363d; background: #fff; }
+
+/* -- Generic input fallback -------------------------------- */
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="tel"],
 [data-theme="dark"] textarea {
-  background: var(--bg-page);
-  color: var(--text-primary);
-  border-color: var(--border);
+  background: #0d1117;
+  color: #e6edf3;
+  border-color: #30363d;
 }
 [data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder { color: var(--text-muted); }
-[data-theme="dark"] .modal { background: var(--bg-card); }
-[data-theme="dark"] .filter-bar select,
-[data-theme="dark"] .filter-bar input {
-  background: var(--bg-page);
-  color: var(--text-primary);
-  border-color: var(--border);
-}
+[data-theme="dark"] textarea::placeholder { color: #6e7681; }
 
-/* ===== Theme toggle button — admin topbar ===== */
+/* ===== Theme toggle button â€” admin topbar ===== */
 .theme-toggle {
   width: 36px; height: 36px;
   border-radius: 8px;
@@ -1195,7 +1331,7 @@ a { text-decoration: none; color: inherit; }
 .theme-toggle:hover { background: rgba(255,255,255,.18); }
 .theme-toggle svg { width: 18px; height: 18px; fill: currentColor; }
 
-/* Admin topbar is white in light mode — adjust button accordingly */
+/* Admin topbar button adapts to light/dark */
 .topbar .theme-toggle {
   background: var(--bg-page);
   color: var(--text-secondary);
