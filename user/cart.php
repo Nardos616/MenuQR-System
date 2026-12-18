@@ -17,10 +17,15 @@ if (empty($_SESSION['user_id'])) {
     exit;
 }
 
+if (!function_exists('calculateCustomizationExtra')) {
+    require_once __DIR__ . '/../config/customization.php';
+}
+
 $userId = (int)$_SESSION['user_id'];
 
 $stmt = $pdo->prepare(
-    "SELECT ci.id AS cart_id, ci.quantity, m.id AS item_id, m.food_name, m.price, m.image, m.availability
+    "SELECT ci.id AS cart_id, ci.quantity, ci.customization_data,
+            m.id AS item_id, m.food_name, m.price, m.image, m.availability
      FROM cart_items ci
      JOIN menu_items m ON ci.menu_item_id = m.id
      WHERE ci.user_id = ?
@@ -31,8 +36,31 @@ $cartItems = $stmt->fetchAll();
 
 $total = 0.0;
 foreach ($cartItems as &$ci) {
-    $ci['subtotal'] = (float)$ci['price'] * (int)$ci['quantity'];
+    $custInfo  = null;
+    $extraCost = 0.0;
+    if (!empty($ci['customization_data'])) {
+        $custInfo = json_decode($ci['customization_data'], true);
+        // Use stored extra_price (safe for display; server re-verifies at checkout)
+        $extraCost = isset($custInfo['extra_price']) ? (float)$custInfo['extra_price'] : 0.0;
+    }
+    $ci['extra_price'] = $extraCost;
+    $ci['unit_price']  = (float)$ci['price'] + $extraCost;
+    $ci['subtotal']    = $ci['unit_price'] * (int)$ci['quantity'];
     $total += $ci['subtotal'];
+    // Fetch option details for display
+    $ci['cust_options'] = [];
+    if ($custInfo && !empty($custInfo['option_ids'])) {
+        $ids   = array_map('intval', $custInfo['option_ids']);
+        $phs   = implode(',', array_fill(0, count($ids), '?'));
+        $optSt = $pdo->prepare(
+            "SELECT co.name, co.extra_price, cg.name AS group_name
+             FROM customization_options co
+             INNER JOIN customization_groups cg ON cg.id = co.group_id
+             WHERE co.id IN ($phs)"
+        );
+        $optSt->execute($ids);
+        $ci['cust_options'] = $optSt->fetchAll();
+    }
 }
 unset($ci);
 ?>
@@ -83,7 +111,14 @@ unset($ci);
 
                 <div class="cart-item-info">
                     <div class="cart-item-name"><?= e($ci['food_name']) ?></div>
-                    <div class="cart-item-price">Birr <?= number_format((float)$ci['price'], 2) ?> each</div>
+                    <div class="cart-item-price">Birr <?= number_format((float)$ci['price'], 2) ?> each<?= $ci['extra_price'] > 0 ? ' + Birr ' . number_format($ci['extra_price'], 2) . ' extras' : '' ?></div>
+                    <?php if (!empty($ci['cust_options'])): ?>
+                    <ul class="cart-customizations">
+                        <?php foreach ($ci['cust_options'] as $co): ?>
+                        <li><?= e($co['group_name']) ?>: <?= e($co['name']) ?><?= (float)$co['extra_price'] > 0 ? ' (+' . number_format((float)$co['extra_price'], 2) . ' Birr)' : '' ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php endif; ?>
                     <div class="qty-controls">
                         <button type="button" class="qty-btn"
                                 onclick="updateQty(<?= (int)$ci['item_id'] ?>, <?= (int)$ci['quantity'] - 1 ?>)">−</button>
@@ -137,7 +172,7 @@ unset($ci);
 <script>
 var ITEM_PRICES = <?= json_encode(array_combine(
     array_column($cartItems, 'item_id'),
-    array_column($cartItems, 'price')
+    array_map(function($ci) { return $ci['price'] + $ci['extra_price']; }, $cartItems)
 )) ?>;
 var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
 

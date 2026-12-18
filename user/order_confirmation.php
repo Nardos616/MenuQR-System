@@ -37,10 +37,19 @@ if (!$order) {
     exit;
 }
 
-// Order items
+// Order items with customizations
 $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ?");
 $itemsStmt->execute([$order['id']]);
 $orderItems = $itemsStmt->fetchAll();
+// Fetch customizations for each item
+$custStmt = $pdo->prepare(
+    "SELECT group_name, option_name, extra_price FROM order_item_customizations WHERE order_item_id = ?"
+);
+foreach ($orderItems as &$oi) {
+    $custStmt->execute([(int)$oi['id']]);
+    $oi['customizations'] = $custStmt->fetchAll();
+}
+unset($oi);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -112,7 +121,16 @@ $orderItems = $itemsStmt->fetchAll();
             <tbody>
                 <?php foreach ($orderItems as $oi): ?>
                 <tr>
-                    <td><?= e($oi['item_name']) ?></td>
+                    <td>
+                        <?= e($oi['item_name']) ?>
+                        <?php if (!empty($oi['customizations'])): ?>
+                        <div class="order-customizations">
+                            <?php foreach ($oi['customizations'] as $oc): ?>
+                            <div><?= e($oc['group_name']) ?>: <?= e($oc['option_name']) ?><?= (float)$oc['extra_price'] > 0 ? ' (+' . number_format((float)$oc['extra_price'], 2) . ' Birr)' : '' ?></div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
+                    </td>
                     <td><?= (int)$oi['quantity'] ?></td>
                     <td>Birr <?= number_format((float)$oi['unit_price'], 2) ?></td>
                     <td><strong>Birr <?= number_format((float)$oi['subtotal'], 2) ?></strong></td>

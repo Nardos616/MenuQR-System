@@ -2062,3 +2062,30 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 .theme-toggle:hover { background: rgba(255,255,255,.18); }
 .theme-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* Customization modal and form styles */
+.customize-modal { padding: 1rem; }
+.cust-group { margin-bottom: 1.2rem; border-bottom: 1px solid var(--border-color, #eee); padding-bottom: 0.8rem; }
+.cust-group:last-child { border-bottom: none; }
+.cust-group-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-color, #333); }
+.cust-group-title .required-badge { font-size: 0.75rem; color: #e74c3c; margin-left: 0.3rem; }
+.cust-option { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; cursor: pointer; }
+.cust-option input { cursor: pointer; }
+.cust-option-label { flex: 1; color: var(--text-color, #333); }
+.cust-option-price { font-size: 0.85rem; color: var(--primary-color, #e91e8c); font-weight: 500; }
+.price-breakdown { background: var(--card-bg, #f8f8f8); border-radius: 8px; padding: 0.8rem 1rem; margin-top: 1rem; font-size: 0.9rem; }
+.price-breakdown .pb-row { display: flex; justify-content: space-between; padding: 0.2rem 0; color: var(--text-color, #333); }
+.price-breakdown .pb-total { font-weight: 700; border-top: 1px solid var(--border-color, #ddd); margin-top: 0.4rem; padding-top: 0.4rem; color: var(--primary-color, #e91e8c); }
+.btn-customize { background: var(--primary-color, #e91e8c); color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; }
+.btn-customize:hover { opacity: 0.85; }
+.cart-customizations { font-size: 0.82rem; color: var(--text-muted, #666); margin-top: 0.25rem; }
+.cart-customizations li { list-style: none; padding: 0; }
+.order-customizations { font-size: 0.82rem; color: var(--text-muted, #666); margin-top: 0.2rem; }
+[data-theme="dark"] .cust-group { border-bottom-color: #3a3a4a; }
+[data-theme="dark"] .cust-group-title { color: #e0e0e0; }
+[data-theme="dark"] .cust-option-label { color: #d0d0d0; }
+[data-theme="dark"] .price-breakdown { background: #2a2a3a; }
+[data-theme="dark"] .price-breakdown .pb-row { color: #d0d0d0; }
+[data-theme="dark"] .price-breakdown .pb-total { border-top-color: #3a3a4a; }
+[data-theme="dark"] .cart-customizations { color: #aaa; }
+[data-theme="dark"] .order-customizations { color: #aaa; }

@@ -11,6 +11,9 @@ if (!defined('MENUQR_DB_LOADED')) {
     require_once __DIR__ . '/../config/database.php';
     define('MENUQR_DB_LOADED', true);
 }
+if (!function_exists('calculateCustomizationExtra')) {
+    require_once __DIR__ . '/../config/customization.php';
+}
 
 if (empty($_SESSION['user_id'])) {
     header('Location: /admin/login.php');
@@ -27,7 +30,8 @@ $user = $userStmt->fetch();
 // Fetch cart
 function fetchCart(PDO $pdo, int $userId): array {
     $stmt = $pdo->prepare(
-        "SELECT ci.quantity, m.id AS item_id, m.food_name, m.price, m.availability
+        "SELECT ci.quantity, ci.customization_data,
+                m.id AS item_id, m.food_name, m.price, m.availability
          FROM cart_items ci
          JOIN menu_items m ON ci.menu_item_id = m.id
          WHERE ci.user_id = ?"
@@ -43,8 +47,14 @@ if (empty($cartItems)) {
     exit;
 }
 
-// Server-side total
-$serverTotal = array_sum(array_map(fn($ci) => (float)$ci['price'] * (int)$ci['quantity'], $cartItems));
+// Server-side total (re-verified prices from DB)
+$serverTotal = 0.0;
+foreach ($cartItems as $ci) {
+    $custData  = !empty($ci['customization_data']) ? json_decode($ci['customization_data'], true) : null;
+    $optionIds = ($custData && !empty($custData['option_ids'])) ? array_map('intval', $custData['option_ids']) : [];
+    $extra     = empty($optionIds) ? 0.0 : calculateCustomizationExtra($pdo, $ci['item_id'], $optionIds);
+    $serverTotal += ((float)$ci['price'] + $extra) * (int)$ci['quantity'];
+}
 
 $errors = [];
 
@@ -58,7 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: /user/cart.php');
         exit;
     }
-    $serverTotal = array_sum(array_map(fn($ci) => (float)$ci['price'] * (int)$ci['quantity'], $cartItems));
+    // Recalculate server total using DB prices + DB-verified customization extras
+    $serverTotal = 0.0;
+    foreach ($cartItems as $ci) {
+        $custData  = !empty($ci['customization_data']) ? json_decode($ci['customization_data'], true) : null;
+        $optionIds = ($custData && !empty($custData['option_ids'])) ? array_map('intval', $custData['option_ids']) : [];
+        $extra     = empty($optionIds) ? 0.0 : calculateCustomizationExtra($pdo, $ci['item_id'], $optionIds);
+        $serverTotal += ((float)$ci['price'] + $extra) * (int)$ci['quantity'];
+    }
 
     $orderType   = $_POST['order_type']            ?? '';
     $tableNumber = trim($_POST['table_number']     ?? '');
@@ -106,11 +123,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Insert order items using DB prices
         $insItem = $pdo->prepare(
-            "INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, unit_price, subtotal)
-             VALUES (?, ?, ?, ?, ?, ?)"
+            "INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, unit_price, subtotal, customization_extra)
+             VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        $insCustomization = $pdo->prepare(
+            "INSERT INTO order_item_customizations (order_item_id, group_name, option_name, extra_price)
+             VALUES (?, ?, ?, ?)"
         );
         foreach ($cartItems as $ci) {
-            $unitPrice = (float)$ci['price'];
+            $custData  = !empty($ci['customization_data']) ? json_decode($ci['customization_data'], true) : null;
+            $optionIds = ($custData && !empty($custData['option_ids'])) ? array_map('intval', $custData['option_ids']) : [];
+            $extra     = empty($optionIds) ? 0.0 : calculateCustomizationExtra($pdo, $ci['item_id'], $optionIds);
+            $unitPrice = (float)$ci['price'] + $extra;
             $qty       = (int)$ci['quantity'];
             $insItem->execute([
                 $orderId,
@@ -119,7 +143,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $qty,
                 $unitPrice,
                 $unitPrice * $qty,
+                $extra,
             ]);
+            $orderItemId = (int)$pdo->lastInsertId();
+            // Store each selected option in order_item_customizations
+            if (!empty($optionIds)) {
+                $phs    = implode(',', array_fill(0, count($optionIds), '?'));
+                $optSt  = $pdo->prepare(
+                    "SELECT co.name AS option_name, co.extra_price, cg.name AS group_name
+                     FROM customization_options co
+                     INNER JOIN customization_groups cg ON cg.id = co.group_id
+                     WHERE co.id IN ($phs)"
+                );
+                $optSt->execute($optionIds);
+                foreach ($optSt->fetchAll() as $optRow) {
+                    $insCustomization->execute([
+                        $orderItemId,
+                        $optRow['group_name'],
+                        $optRow['option_name'],
+                        $optRow['extra_price'],
+                    ]);
+                }
+            }
         }
 
         // Clear cart
@@ -263,10 +308,38 @@ $csrfToken = csrfToken();
             <!-- Order summary -->
             <div class="checkout-summary-card">
                 <div class="checkout-section-title">Order Summary</div>
-                <?php foreach ($cartItems as $ci): ?>
-                <div class="summary-row">
-                    <span><?= e($ci['food_name']) ?> × <?= (int)$ci['quantity'] ?></span>
-                    <span>Birr <?= number_format((float)$ci['price'] * (int)$ci['quantity'], 2) ?></span>
+                <?php foreach ($cartItems as $ci):
+                    $custData  = !empty($ci['customization_data']) ? json_decode($ci['customization_data'], true) : null;
+                    $optionIds = ($custData && !empty($custData['option_ids'])) ? array_map('intval', $custData['option_ids']) : [];
+                    $extra     = empty($optionIds) ? 0.0 : calculateCustomizationExtra($pdo, $ci['item_id'], $optionIds);
+                    $unitPrice = (float)$ci['price'] + $extra;
+                    $subTotal  = $unitPrice * (int)$ci['quantity'];
+                    // Fetch option labels for display
+                    $optLabels = [];
+                    if (!empty($optionIds)) {
+                        $phs2 = implode(',', array_fill(0, count($optionIds), '?'));
+                        $ls   = $pdo->prepare(
+                            "SELECT co.name, cg.name AS group_name, co.extra_price
+                             FROM customization_options co
+                             INNER JOIN customization_groups cg ON cg.id = co.group_id
+                             WHERE co.id IN ($phs2)"
+                        );
+                        $ls->execute($optionIds);
+                        $optLabels = $ls->fetchAll();
+                    }
+                ?>
+                <div class="summary-row" style="flex-direction:column;align-items:flex-start;">
+                    <div style="display:flex;justify-content:space-between;width:100%;">
+                        <span><?= e($ci['food_name']) ?> × <?= (int)$ci['quantity'] ?></span>
+                        <span>Birr <?= number_format($subTotal, 2) ?></span>
+                    </div>
+                    <?php if (!empty($optLabels)): ?>
+                    <ul style="margin:.2rem 0 0 0;padding-left:0;list-style:none;" class="order-customizations">
+                        <?php foreach ($optLabels as $ol): ?>
+                        <li><?= e($ol['group_name']) ?>: <?= e($ol['name']) ?><?= (float)$ol['extra_price'] > 0 ? ' (+' . number_format((float)$ol['extra_price'], 2) . ' Birr)' : '' ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
                 <div class="summary-total">

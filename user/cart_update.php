@@ -73,12 +73,34 @@ switch ($action) {
             header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/menu.php'));
             exit;
         }
+
+        // Handle customization options
+        if (!function_exists('getItemCustomizations')) {
+            require_once __DIR__ . '/../config/customization.php';
+        }
+        $rawOptions        = $_POST['customization_options'] ?? [];
+        $selectedOptionIds = array_values(array_filter(array_map('intval', (array)$rawOptions)));
+        $custErrors        = [];
+        if (!empty($selectedOptionIds)) {
+            if (!validateCustomizationSelections($pdo, $menuItemId, $selectedOptionIds, $custErrors)) {
+                if ($isXhr) { echo json_encode(['error' => 'cust_invalid', 'details' => $custErrors]); exit; }
+                header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/menu.php'));
+                exit;
+            }
+        }
+        $extraPrice = empty($selectedOptionIds)
+            ? 0.0
+            : calculateCustomizationExtra($pdo, $menuItemId, $selectedOptionIds);
+        $custData = empty($selectedOptionIds)
+            ? null
+            : json_encode(['option_ids' => $selectedOptionIds, 'extra_price' => $extraPrice]);
+
         $ins = $pdo->prepare(
-            "INSERT INTO cart_items (user_id, menu_item_id, quantity)
-             VALUES (?, ?, 1)
-             ON DUPLICATE KEY UPDATE quantity = quantity + 1"
+            "INSERT INTO cart_items (user_id, menu_item_id, quantity, customization_data)
+             VALUES (?, ?, 1, ?)
+             ON DUPLICATE KEY UPDATE quantity = quantity + 1, customization_data = VALUES(customization_data)"
         );
-        $ins->execute([$userId, $menuItemId]);
+        $ins->execute([$userId, $menuItemId, $custData]);
 
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
         $countStmt->execute([$userId]);

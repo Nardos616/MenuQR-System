@@ -84,6 +84,11 @@ foreach ($avgStmt->fetchAll() as $r) {
 }
 
 $totalItems = count($items);
+
+// Fetch items that have customization groups assigned
+$custStmt = $pdo->query("SELECT DISTINCT menu_item_id FROM menu_item_customizations");
+$customizableIds = $custStmt->fetchAll(PDO::FETCH_COLUMN);
+$customizableIds = array_map('intval', $customizableIds);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -209,11 +214,18 @@ $totalItems = count($items);
                     </div>
                     <?php endif; ?>
                 </div>
+                <?php if (in_array((int)$item['id'], $customizableIds)): ?>
+                <button type="button" class="btn-customize"
+                        onclick="openCustomizeModal(<?= (int)$item['id'] ?>)">
+                    Customize &amp; Add
+                </button>
+                <?php else: ?>
                 <button type="button" class="btn-add-cart"
                         onclick="addToCart(<?= (int)$item['id'] ?>)">
                     <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
                     Add to Cart
                 </button>
+                <?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>
@@ -258,6 +270,7 @@ var ITEMS_DATA = <?= json_encode(array_map(function($it) use ($userFavs, $itemRa
 
 var LOGGED_IN  = <?= $loggedIn ? 'true' : 'false' ?>;
 var CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
+var CUSTOMIZABLE_ITEMS = <?= json_encode($customizableIds) ?>;
 
 (function() {
     'use strict';
@@ -525,6 +538,170 @@ function toggleFav(btn, id) {
         }
     })
     .catch(function() {});
+}
+
+// --- Open customization modal ---
+function openCustomizeModal(itemId) {
+    if (!LOGGED_IN) {
+        window.location.href = '/admin/login.php';
+        return;
+    }
+    var item = ITEMS_DATA.find(function(i) { return i.id === itemId; });
+    if (!item) return;
+
+    fetch('/user/customize.php?item_id=' + itemId)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) { alert(data.error); return; }
+        if (!data.has_customizations) {
+            // No customizations — fall back to plain add-to-cart
+            addToCart(itemId);
+            return;
+        }
+        // Build modal content
+        var basePrice = data.base_price;
+        var groups    = data.groups;
+
+        var imgHtml = item.img
+            ? '<div class="modal-img-wrap"><img class="modal-img" src="/uploads/menu/' + escHtml(item.img) + '" alt="' + escHtml(item.name) + '"></div>'
+            : '';
+
+        var groupsHtml = '';
+        groups.forEach(function(g) {
+            var reqBadge = g.is_required ? '<span class="required-badge">*required</span>' : '';
+            var optsHtml = '';
+            g.options.forEach(function(opt) {
+                var priceLabel = parseFloat(opt.extra_price) > 0
+                    ? ' <span class="cust-option-price">(+' + parseFloat(opt.extra_price).toFixed(2) + ' Birr)</span>'
+                    : '';
+                var inputType = g.type === 'radio' ? 'radio' : 'checkbox';
+                var checked   = parseInt(opt.is_default) === 1 ? 'checked' : '';
+                optsHtml += '<label class="cust-option">'
+                    + '<input type="' + inputType + '" name="cust_group_' + g.id + '"'
+                    + ' value="' + parseInt(opt.id) + '" ' + checked
+                    + ' data-price="' + parseFloat(opt.extra_price).toFixed(2) + '"'
+                    + ' data-group="' + g.id + '"'
+                    + ' onchange="updateCustPrice(' + itemId + ',' + basePrice.toFixed(2) + ')">'
+                    + '<span class="cust-option-label">' + escHtml(opt.name) + priceLabel + '</span>'
+                    + '</label>';
+            });
+            groupsHtml += '<div class="cust-group">'
+                + '<div class="cust-group-title">' + escHtml(g.name) + reqBadge + '</div>'
+                + optsHtml
+                + '</div>';
+        });
+
+        var priceHtml = '<div class="price-breakdown" id="custPriceBox-' + itemId + '">'
+            + '<div class="pb-row"><span>Base</span><span>Birr ' + basePrice.toFixed(2) + '</span></div>'
+            + '<div class="pb-row"><span>Extras</span><span id="custExtrasDisp-' + itemId + '">Birr 0.00</span></div>'
+            + '<div class="pb-row pb-total"><span>Total</span><span id="custTotalDisp-' + itemId + '">Birr ' + basePrice.toFixed(2) + '</span></div>'
+            + '</div>';
+
+        var errorHtml = '<div id="custErr-' + itemId + '" style="color:#e74c3c;font-size:.82rem;margin-top:.4rem;display:none;"></div>';
+
+        document.getElementById('modalContent').innerHTML =
+            imgHtml +
+            '<div class="modal-body customize-modal">' +
+                '<div class="modal-cat">' + escHtml(item.cat) + '</div>' +
+                '<div class="modal-title">' + escHtml(item.name) + '</div>' +
+                '<div class="modal-price" style="margin-bottom:.75rem;">Base: Birr ' + item.price + '</div>' +
+                groupsHtml +
+                priceHtml +
+                errorHtml +
+                '<div class="modal-footer" style="margin-top:.8rem;">' +
+                    '<button type="button" class="btn btn-primary"'
+                    + ' onclick="submitCustomizeToCart(' + itemId + ',' + JSON.stringify(groups) + ',' + basePrice.toFixed(2) + ')">'
+                    + 'Add to Cart' +
+                    '</button>' +
+                    '<button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>' +
+                '</div>' +
+            '</div>';
+
+        document.getElementById('detailModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        // Set initial price
+        updateCustPrice(itemId, basePrice);
+    })
+    .catch(function() { alert('Could not load customization options. Please try again.'); });
+}
+
+// Update price breakdown live as options change
+function updateCustPrice(itemId, basePrice) {
+    var extras = 0;
+    document.querySelectorAll('[data-group]').forEach(function(inp) {
+        if (inp.checked) extras += parseFloat(inp.dataset.price) || 0;
+    });
+    var extEl   = document.getElementById('custExtrasDisp-' + itemId);
+    var totalEl = document.getElementById('custTotalDisp-' + itemId);
+    if (extEl)   extEl.textContent   = 'Birr ' + extras.toFixed(2);
+    if (totalEl) totalEl.textContent = 'Birr ' + (basePrice + extras).toFixed(2);
+}
+
+// Submit customization selection to cart
+function submitCustomizeToCart(itemId, groups, basePrice) {
+    var errEl = document.getElementById('custErr-' + itemId);
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+
+    // Collect selected option IDs
+    var selectedIds = [];
+    document.querySelectorAll('[data-group]:checked').forEach(function(inp) {
+        selectedIds.push(parseInt(inp.value));
+    });
+
+    // Client-side validation of required groups
+    var errs = [];
+    groups.forEach(function(g) {
+        if (!g.is_required) return;
+        var checked = document.querySelectorAll('[name="cust_group_' + g.id + '"]:checked');
+        if (checked.length === 0) errs.push('"' + g.name + '" is required.');
+    });
+    if (errs.length) {
+        if (errEl) { errEl.textContent = errs.join(' '); errEl.style.display = 'block'; }
+        return;
+    }
+
+    // Build form body
+    var params = new URLSearchParams({
+        action:       'add',
+        menu_item_id: itemId,
+        quantity:     1,
+        csrf_token:   CSRF_TOKEN
+    });
+    selectedIds.forEach(function(id) {
+        params.append('customization_options[]', id);
+    });
+
+    fetch('/user/cart_update.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type':      'application/x-www-form-urlencoded',
+            'X-Requested-With':  'XMLHttpRequest'
+        },
+        body: params.toString()
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) {
+            var msgs = { csrf_invalid: 'Session expired. Please refresh.', item_unavailable: 'Item is no longer available.', cust_invalid: 'Invalid customization selection.' };
+            if (errEl) { errEl.textContent = msgs[data.error] || data.error; errEl.style.display = 'block'; }
+            return;
+        }
+        if (data.cart_count !== undefined) {
+            var badge = document.getElementById('navCartBadge');
+            if (badge) badge.textContent = data.cart_count;
+        }
+        closeModal();
+        // Flash confirmation
+        var flash = document.createElement('div');
+        flash.className = 'flash flash-success';
+        flash.style.cssText = 'position:fixed;top:80px;right:1.5rem;z-index:999;max-width:300px;animation:fadeIn .3s ease both;';
+        flash.innerHTML = '✓ Added to cart!';
+        document.body.appendChild(flash);
+        setTimeout(function() { flash.remove(); }, 2500);
+    })
+    .catch(function() {
+        if (errEl) { errEl.textContent = 'Could not add to cart. Please try again.'; errEl.style.display = 'block'; }
+    });
 }
 
 function escHtml(str) {
