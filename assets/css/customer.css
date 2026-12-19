@@ -2091,8 +2091,446 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 [data-theme="dark"] .order-customizations { color: #aaa; }
 
 /* ============================================================
-   360° Food Showcase — homepage hero replacement
+   3D Rotating Dining Table Showcase
    ============================================================ */
+
+/* ── Showcase wrapper ─────────────────────────────────────── */
+.table-showcase {
+    min-height: 100vh;
+    background: #08080f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Warm spotlight behind the table */
+.table-showcase::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(180,100,40,.22) 0%, transparent 68%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/* ── Header text ─────────────────────────────────────────── */
+.ts-header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 5;
+}
+.ts-header h1 {
+    font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: -.5px;
+    line-height: 1.1;
+    margin-bottom: .4rem;
+}
+.ts-header h1 em { color: #e94560; font-style: normal; }
+.ts-header p     { font-size: clamp(.82rem, 2vw, 1rem); color: rgba(255,255,255,.5); }
+
+/* ── Perspective wrapper (creates the 3D stage) ──────────── */
+.ts-scene {
+    perspective: 900px;
+    perspective-origin: 50% 40%;
+    position: relative;
+    z-index: 4;
+    /* touch-action: none stops browser pan so we handle it ourselves */
+    touch-action: none;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.ts-scene:active { cursor: grabbing; }
+
+/* ── Table group — the single rotating object ────────────── */
+.ts-group {
+    transform-style: preserve-3d;
+    /* rotateX gives the elevated bird's-eye tilt; rotateZ is driven by JS */
+    transform: rotateX(28deg) rotateZ(0deg);
+    will-change: transform;
+    position: relative;
+}
+
+/* ── Table disc ──────────────────────────────────────────── */
+.ts-table {
+    border-radius: 50%;
+    position: relative;
+    /* Size set via inline style from JS so it scales with viewport */
+}
+
+/* Table surface — warm wood gradient */
+.ts-surface {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at 35% 35%, #c8874a 0%, #9b5e2e 30%, #6b3a18 65%, #3d1f08 100%);
+    box-shadow:
+        inset 0 0 60px rgba(0,0,0,.55),
+        inset 0 0 20px rgba(255,200,120,.08),
+        0 50px 120px rgba(0,0,0,.85),
+        0 20px 50px rgba(0,0,0,.6);
+}
+
+/* Wood grain lines */
+.ts-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-linear-gradient(
+        -30deg,
+        transparent,
+        transparent 18px,
+        rgba(0,0,0,.06) 18px,
+        rgba(0,0,0,.06) 19px
+    );
+}
+
+/* Table rim — 3D edge illusion */
+.ts-rim {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, #4a2508 0%, #2a1204 100%);
+    z-index: -1;
+    box-shadow: 0 8px 0 #1a0a02, 0 16px 30px rgba(0,0,0,.7);
+}
+
+/* Table center decoration ring */
+.ts-center-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22%;
+    height: 22%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,200,100,.12);
+    pointer-events: none;
+}
+
+/* ── Food items on the table ─────────────────────────────── */
+.ts-item {
+    position: absolute;
+    transform-origin: center center;
+    /* each item's position set by JS: top/left as % of table diameter */
+    cursor: pointer;
+    transition: filter .2s;
+}
+
+/* Plate shadow (cast on table surface) */
+.ts-item::before {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    height: 20px;
+    background: rgba(0,0,0,.45);
+    border-radius: 50%;
+    filter: blur(6px);
+    z-index: 0;
+}
+
+/* Plate circle */
+.ts-plate {
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    border: 3px solid rgba(255,255,255,.18);
+    box-shadow:
+        0 0 0 2px rgba(0,0,0,.3),
+        inset 0 2px 6px rgba(255,255,255,.12),
+        0 8px 24px rgba(0,0,0,.5);
+    transition: box-shadow .25s, border-color .25s, transform .25s;
+    background: #1a0e06;
+}
+
+/* Food image inside plate */
+.ts-plate img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+    pointer-events: none;
+    draggable: false;
+}
+
+/* Emoji placeholder */
+.ts-emoji {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    background: radial-gradient(circle, rgba(180,80,30,.25), rgba(80,30,10,.5));
+    border-radius: 50%;
+}
+
+/* Item name label */
+.ts-label {
+    position: absolute;
+    bottom: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: .65rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.75);
+    background: rgba(0,0,0,.55);
+    padding: .15rem .5rem;
+    border-radius: 999px;
+    letter-spacing: .3px;
+    pointer-events: none;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Active / hover highlight ────────────────────────────── */
+.ts-item:hover .ts-plate {
+    border-color: rgba(233,69,96,.6);
+    box-shadow:
+        0 0 0 3px rgba(233,69,96,.25),
+        0 0 20px rgba(233,69,96,.35),
+        inset 0 2px 6px rgba(255,255,255,.18),
+        0 8px 24px rgba(0,0,0,.5);
+    transform: scale(1.06);
+}
+.ts-item.active .ts-plate {
+    border-color: #e94560;
+    box-shadow:
+        0 0 0 4px rgba(233,69,96,.4),
+        0 0 32px rgba(233,69,96,.55),
+        inset 0 2px 8px rgba(255,255,255,.2),
+        0 10px 28px rgba(0,0,0,.6);
+    transform: scale(1.1);
+}
+
+/* ── Drag hint ───────────────────────────────────────────── */
+.ts-hint {
+    margin-top: 1.4rem;
+    font-size: .72rem;
+    color: rgba(255,255,255,.3);
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    position: relative;
+    z-index: 5;
+}
+.ts-hint svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* ── CTA row ─────────────────────────────────────────────── */
+.ts-cta {
+    display: flex;
+    gap: .85rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 5;
+}
+
+/* Search bar */
+.ts-search {
+    display: flex;
+    background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    overflow: hidden;
+    max-width: 400px;
+    width: 100%;
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 5;
+}
+.ts-search:focus-within { border-color: rgba(233,69,96,.5); }
+.ts-search input {
+    flex: 1; border: none; outline: none;
+    padding: .6rem 1.1rem; font-size: .88rem; font-family: inherit;
+    color: #fff; background: transparent;
+}
+.ts-search input::placeholder { color: rgba(255,255,255,.35); }
+.ts-search button {
+    background: #e94560; color: #fff; border: none;
+    padding: .6rem 1.1rem; cursor: pointer; font-size: .82rem; font-weight: 700;
+    display: flex; align-items: center; gap: .3rem; transition: opacity .2s;
+}
+.ts-search button:hover { opacity: .88; }
+.ts-search button svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* ── Detail panel (slide-up drawer) ──────────────────────── */
+.ts-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.6);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+}
+.ts-overlay.open { opacity: 1; pointer-events: auto; }
+
+.ts-panel {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #111118;
+    border-top: 1px solid rgba(255,255,255,.1);
+    border-radius: 24px 24px 0 0;
+    z-index: 201;
+    transform: translateY(100%);
+    transition: transform .38s cubic-bezier(.4,0,.2,1);
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.ts-panel.open { transform: translateY(0); }
+
+/* Panel handle */
+.ts-handle {
+    width: 40px; height: 4px;
+    background: rgba(255,255,255,.18);
+    border-radius: 999px;
+    margin: 1rem auto .2rem;
+}
+
+.ts-panel-inner { padding: 1rem 1.5rem 2.5rem; }
+
+/* Panel layout: image + info side by side on desktop */
+.ts-panel-layout {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+.ts-panel-img {
+    width: 160px; height: 160px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.1);
+}
+.ts-panel-ph {
+    width: 160px; height: 160px;
+    border-radius: 20px;
+    background: rgba(233,69,96,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    border: 1px solid rgba(255,255,255,.08);
+}
+.ts-panel-cat   { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #e94560; margin-bottom: .3rem; }
+.ts-panel-name  { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: .5rem; }
+.ts-panel-desc  { font-size: .82rem; color: rgba(255,255,255,.5); line-height: 1.65; margin-bottom: .75rem; }
+.ts-panel-price { font-size: 1.5rem; font-weight: 900; color: #fff; }
+
+/* Customizations */
+.ts-custom-title {
+    font-size: .78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; color: rgba(255,255,255,.45);
+    margin: 1.1rem 0 .6rem;
+}
+.ts-custom-group { margin-bottom: 1rem; }
+.ts-custom-group-name { font-size: .82rem; font-weight: 700; color: rgba(255,255,255,.75); margin-bottom: .4rem; }
+.ts-custom-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ts-opt {
+    padding: .32rem .75rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.05);
+    color: rgba(255,255,255,.7);
+    font-size: .78rem; font-weight: 600; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+}
+.ts-opt:hover   { border-color: #e94560; color: #e94560; }
+.ts-opt.checked { background: #e94560; border-color: #e94560; color: #fff; }
+.ts-opt-price   { font-size: .68rem; opacity: .8; margin-left: .2rem; }
+
+/* Quantity + add row */
+.ts-qty-row {
+    display: flex; align-items: center; gap: 1rem;
+    margin-top: 1.4rem; flex-wrap: wrap;
+}
+.ts-qty {
+    display: flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px; padding: .3rem .6rem;
+}
+.ts-qty button {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,.1); border: none; color: #fff;
+    font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.ts-qty button:hover { background: rgba(233,69,96,.35); }
+.ts-qty span { min-width: 24px; text-align: center; font-weight: 700; color: #fff; font-size: .95rem; }
+
+.ts-add {
+    flex: 1; min-width: 160px;
+    padding: .7rem 1.4rem;
+    background: #e94560; color: #fff; border: none;
+    border-radius: 12px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: opacity .2s, transform .15s;
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.ts-add:hover  { opacity: .9; transform: translateY(-1px); }
+.ts-add:active { opacity: 1; transform: none; }
+.ts-add svg { width: 18px; height: 18px; fill: currentColor; }
+.ts-add.loading { opacity: .6; pointer-events: none; }
+
+.ts-add-feedback {
+    display: none; align-items: center; gap: .4rem;
+    font-size: .8rem; font-weight: 600; color: #4ade80;
+    margin-top: .5rem;
+}
+.ts-add-feedback.show { display: flex; }
+
+.ts-view-link {
+    display: inline-block; margin-top: .6rem;
+    font-size: .78rem; color: rgba(255,255,255,.4); text-decoration: none;
+}
+.ts-view-link:hover { color: #e94560; }
+
+.ts-panel-close {
+    display: flex; align-items: center; justify-content: center;
+    gap: .4rem; width: 100%; margin-top: 1rem; padding: .6rem;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px; color: rgba(255,255,255,.5); font-size: .82rem;
+    cursor: pointer; transition: background .15s;
+}
+.ts-panel-close:hover { background: rgba(255,255,255,.1); }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.ts-empty {
+    text-align: center; padding: 4rem 1.5rem;
+    color: rgba(255,255,255,.4);
+    background: #08080f;
+}
+.ts-empty p { font-size: .9rem; margin-top: .5rem; }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .ts-panel-layout { grid-template-columns: 120px 1fr; gap: 1rem; }
+    .ts-panel-img,.ts-panel-ph { width: 120px; height: 120px; }
+    .ts-panel-name  { font-size: 1.1rem; }
+    .ts-panel-price { font-size: 1.25rem; }
+}
+@media (max-width: 520px) {
+    .ts-panel-layout { grid-template-columns: 1fr; }
+    .ts-panel-img,.ts-panel-ph { width: 100%; height: 180px; border-radius: 16px; }
+    .ts-panel-ph { font-size: 4rem; }
+}
+
+/* Dark mode — table scene is already dark, panel stays dark too */
+[data-theme="dark"] .ts-panel   { background: #0d1117; border-top-color: #30363d; }
+[data-theme="dark"] .ts-overlay { background: rgba(0,0,0,.7); }
 
 /* ── Showcase section wrapper ───────────────────────────── */
 .showcase-section {
