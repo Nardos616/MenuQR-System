@@ -333,10 +333,13 @@ var content  = document.getElementById('tsPanelContent');
 // ── Layout constants ─────────────────────────────────────────
 function tableSize() {
     var w = window.innerWidth;
-    if (w < 480)  return 300;
-    if (w < 768)  return 420;
-    if (w < 1100) return 540;
-    return 640;
+    var h = window.innerHeight;
+    // Use the smaller dimension so table always fits in the viewport
+    var base = Math.min(w * 0.82, h * 0.68);
+    if (w < 480)  return Math.min(base, 300);
+    if (w < 768)  return Math.min(base, 420);
+    if (w < 1100) return Math.min(base, 560);
+    return Math.min(base, 660);
 }
 
 var SIZE;        // table diameter px
@@ -345,8 +348,10 @@ var RING_R;      // radius of the food-item ring (fraction of SIZE/2)
 
 function calcLayout() {
     SIZE       = tableSize();
-    PLATE_SIZE = Math.round(SIZE * 0.195);
-    RING_R     = 0.355;   // items sit at 35.5% of table radius from center
+    // Plates are ~20% of diameter — larger looks more like real dishes
+    PLATE_SIZE = Math.round(SIZE * 0.20);
+    // Ring at 36% of radius keeps items on table with clear spacing
+    RING_R     = 0.36;
 }
 calcLayout();
 
@@ -363,7 +368,7 @@ function applySize() {
 function buildItems() {
     itemsEl.innerHTML = '';
     var angleStep = (2 * Math.PI) / N;
-    // Start offset so first item is at the top-ish (not 3 o'clock)
+    // Start at top-center so first item faces viewer
     var startAngle = -Math.PI / 2;
 
     ITEMS.forEach(function(item, i) {
@@ -371,28 +376,31 @@ function buildItems() {
         var cx    = SIZE / 2;
         var cy    = SIZE / 2;
         var r     = (SIZE / 2) * RING_R;
+        // Center each plate on its ring position
         var x     = cx + r * Math.cos(angle) - PLATE_SIZE / 2;
         var y     = cy + r * Math.sin(angle) - PLATE_SIZE / 2;
 
         var el = document.createElement('div');
         el.className     = 'ts-item';
         el.dataset.index = i;
-        el.style.left    = x + 'px';
-        el.style.top     = y + 'px';
+        el.style.left    = Math.round(x) + 'px';
+        el.style.top     = Math.round(y) + 'px';
         el.style.width   = PLATE_SIZE + 'px';
 
-        // Plate
+        // Plate wrapper — sized explicitly so border-radius works
         var plate = document.createElement('div');
-        plate.className = 'ts-plate';
+        plate.className  = 'ts-plate';
         plate.style.width  = PLATE_SIZE + 'px';
         plate.style.height = PLATE_SIZE + 'px';
 
         if (item.img) {
             var img = document.createElement('img');
-            img.src     = item.img;
-            img.alt     = item.name;
-            img.loading = 'lazy';
+            img.src       = item.img;
+            img.alt       = item.name;
+            img.loading   = 'lazy';
             img.draggable = false;
+            // Prevent long-press image save on mobile
+            img.style.webkitUserDrag = 'none';
             plate.appendChild(img);
         } else {
             var ph = document.createElement('div');
@@ -401,7 +409,7 @@ function buildItems() {
             plate.appendChild(ph);
         }
 
-        // Label
+        // Name label — always present so layout is consistent
         var label = document.createElement('div');
         label.className   = 'ts-label';
         label.textContent = item.name;
@@ -410,12 +418,18 @@ function buildItems() {
         el.appendChild(label);
         itemsEl.appendChild(el);
 
-        // Click — only open panel if drag distance was tiny (not a drag gesture)
+        // Click — only if pointer moved less than 8 px (not a drag)
         el.addEventListener('click', function(e) {
-            e.stopPropagation();   // prevent bubble to scene drag handler
-            if (dragDist > 8) return;   // was a drag, not a click
+            e.stopPropagation();
+            if (dragDist > 8) return;
             openPanel(i);
         });
+
+        // Prevent touch on item from starting a table drag
+        el.addEventListener('touchstart', function(e) {
+            e.stopPropagation();
+            dragDist = 0;
+        }, { passive: true });
     });
 }
 
@@ -454,12 +468,12 @@ function animateTo(target) {
     })();
 }
 
-// ── Auto-spin (slow) ─────────────────────────────────────────
+// ── Auto-spin (slow, gentle) ─────────────────────────────────
 function startAuto() {
     stopAuto();
     if (window.innerWidth < 480) return;   // skip on small phones
     autoTimer = setInterval(function() {
-        targetRotZ -= 0.35;
+        targetRotZ -= 0.28;   // slower = more elegant
         rotZ        = targetRotZ;
         applyRotation(rotZ);
     }, 32);
