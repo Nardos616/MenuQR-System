@@ -1,15 +1,14 @@
 <?php
 // ============================================================
-// MenuQR - Reusable Sidebar + Mobile Overlay
-// $activePage must be set before including this file.
-// Valid values: 'dashboard', 'categories', 'menu_items', 'qrcode'
+// MenuQR - Reusable Sidebar
+// Nav items fill the full height with even spacing.
+// Logout is in the topbar, not here.
 // ============================================================
 
-$activePage     = $activePage ?? '';
-$adminUsername  = $_SESSION['admin_username'] ?? 'Admin';
-$avatarInitial  = strtoupper(mb_substr($adminUsername, 0, 1));
+$activePage    = $activePage ?? '';
+$adminUsername = $_SESSION['admin_username'] ?? 'Admin';
+$avatarInitial = strtoupper(mb_substr($adminUsername, 0, 1));
 
-// Helper: return 'active' class only for the current page
 function navClass(string $page, string $current): string {
     return $page === $current ? 'nav-item active' : 'nav-item';
 }
@@ -27,9 +26,8 @@ function navClass(string $page, string $current): string {
         </div>
     </div>
 
-    <!-- Main navigation -->
-    <p class="nav-section-label">Main Menu</p>
-    <nav class="sidebar-nav">
+    <!-- Navigation — fills remaining height with even gaps -->
+    <nav class="sidebar-nav sidebar-nav-fill">
 
         <a href="/admin/dashboard.php" class="<?= navClass('dashboard', $activePage) ?>">
             <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
@@ -73,28 +71,10 @@ function navClass(string $page, string $current): string {
 
         <a href="/admin/customization_groups.php" class="<?= navClass('customization', $activePage) ?>">
             <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
-            <span>Customization</span>
+            Customization
         </a>
 
     </nav>
-
-    <!-- Account section -->
-    <p class="nav-section-label">Account</p>
-    <nav class="sidebar-nav" style="padding-bottom:.75rem;">
-        <a href="/admin/logout.php" class="nav-item logout">
-            <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-            Logout
-        </a>
-    </nav>
-
-    <!-- Admin info -->
-    <div class="sidebar-footer">
-        <div class="avatar"><?= htmlspecialchars($avatarInitial, ENT_QUOTES, 'UTF-8') ?></div>
-        <div class="admin-info">
-            <div class="admin-name"><?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?></div>
-            <div class="admin-role">Administrator</div>
-        </div>
-    </div>
 
 </aside>
 
