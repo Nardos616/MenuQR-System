@@ -1,6 +1,6 @@
 <?php
 // ============================================================
-// MenuQR - Customer Homepage with 3D Rotating Dining Table
+// MenuQR - Customer Homepage — Split 3D Table Layout
 // ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
@@ -17,7 +17,7 @@ $loggedIn = !empty($_SESSION['user_id']);
 $userId   = $loggedIn ? (int)$_SESSION['user_id'] : 0;
 $userName = $_SESSION['user_name'] ?? '';
 
-// ── Table items: up to 8 available items, images first ─────
+// ── Table items: up to 8, images prioritised ───────────────
 $tableStmt = $pdo->query(
     "SELECT m.id, m.food_name, m.description, m.price, m.image, m.category_id,
             c.category_name
@@ -30,7 +30,7 @@ $tableStmt = $pdo->query(
 );
 $tableItems = $tableStmt->fetchAll();
 
-// Emoji fallback based on category keyword
+// Emoji fallback by category keyword
 function categoryEmoji(string $cat): string {
     $map = ['drink'=>'🥤','juice'=>'🧃','coffee'=>'☕','tea'=>'🍵',
             'burger'=>'🍔','pizza'=>'🍕','pasta'=>'🍝','salad'=>'🥗',
@@ -43,7 +43,7 @@ function categoryEmoji(string $cat): string {
     return '🍽️';
 }
 
-// Build safe JSON for JS — image existence checked here server-side
+// Build JSON data for JS
 $tableData = array_map(function($item) {
     $img    = $item['image'] ?? '';
     $hasImg = $img !== '' && file_exists(__DIR__ . '/uploads/menu/' . $img);
@@ -58,7 +58,7 @@ $tableData = array_map(function($item) {
     ];
 }, $tableItems);
 
-// ── Sections below the table ───────────────────────────────
+// ── Sections below the showcase ────────────────────────────
 $catStmt = $pdo->query(
     "SELECT c.id, c.category_name, COUNT(m.id) AS item_count
      FROM categories c
@@ -140,81 +140,92 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
 <?php require_once __DIR__ . '/customer/includes/header.php'; ?>
 
 <!-- =========================================================
-     3D ROTATING DINING TABLE SHOWCASE
+     SPLIT SHOWCASE — left: dish info  |  right: 3D table
      ========================================================= -->
 <?php if (!empty($tableItems)): ?>
-<section class="table-showcase">
+<section class="ts-showcase" id="tsShowcase">
 
-    <!-- Heading -->
-    <div class="ts-header">
-        <h1>Welcome to <em>MenuQR</em></h1>
-        <p>Rotate the table to explore our menu</p>
+    <!-- LEFT PANEL: dish information driven by active item -->
+    <div class="ts-left" id="tsLeft">
+
+        <!-- Course counter -->
+        <div class="ts-course" id="tsCourse">
+            <span class="ts-course-dot"></span>
+            Course <span id="tsCourseNum">1</span> of <?= count($tableItems) ?>
+        </div>
+
+        <!-- Dish name — large display text -->
+        <h1 class="ts-dish-name" id="tsDishName">
+            <?= htmlspecialchars($tableItems[0]['food_name'], ENT_QUOTES, 'UTF-8') ?>
+        </h1>
+
+        <!-- Category -->
+        <div class="ts-dish-cat" id="tsDishCat">
+            <?= htmlspecialchars($tableItems[0]['category_name'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+
+        <!-- Description -->
+        <p class="ts-dish-desc" id="tsDishDesc">
+            <?= htmlspecialchars($tableItems[0]['description'] ?? 'Tap the dish on the table for details.', ENT_QUOTES, 'UTF-8') ?>
+        </p>
+
+        <!-- Price -->
+        <div class="ts-dish-price" id="tsDishPrice">
+            Birr <?= number_format((float)$tableItems[0]['price'], 2) ?>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="ts-left-actions">
+            <button class="ts-btn-order" id="tsOrderBtn"
+                    onclick="openPanel(currentIndex)">
+                View &amp; Order
+            </button>
+            <a class="ts-btn-menu" href="/menu.php">
+                Full Menu →
+            </a>
+        </div>
+
+        <!-- Drag hint at bottom left -->
+        <div class="ts-drag-hint">
+            <svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
+            Drag or swipe the table to explore
+        </div>
+
     </div>
 
-    <!-- CTA buttons -->
-    <div class="ts-cta">
-        <a href="/menu.php" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:currentColor">
-                <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.08 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
-            </svg>
-            Full Menu
-        </a>
-        <?php if (!$loggedIn): ?>
-        <a href="/register.php" class="btn btn-outline-white">Create Account</a>
-        <?php endif; ?>
-    </div>
-
-    <!-- 3D scene wrapper (perspective lives here) -->
-    <div class="ts-scene" id="tsScene">
-        <!-- Rotating group: table + all food items move as ONE object -->
-        <div class="ts-group" id="tsGroup">
-
-            <!-- Table disc (size set by JS) -->
-            <div class="ts-table" id="tsTable">
-                <div class="ts-rim"></div>
-                <div class="ts-surface"></div>
-                <div class="ts-center-ring"></div>
-
-                <!-- Food items injected by JS from tableData -->
-                <div id="tsItems"></div>
+    <!-- RIGHT PANEL: 3D rotating table -->
+    <div class="ts-right">
+        <div class="ts-scene" id="tsScene">
+            <div class="ts-group" id="tsGroup">
+                <div class="ts-table" id="tsTable">
+                    <div class="ts-rim"></div>
+                    <div class="ts-surface"></div>
+                    <div class="ts-center-ring"></div>
+                    <div id="tsItems"></div>
+                </div>
             </div>
-
         </div>
     </div>
 
-    <!-- Drag hint -->
-    <p class="ts-hint">
-        <svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
-        Drag or swipe to rotate · Tap a dish for details
-    </p>
-
-    <!-- Search -->
-    <form class="ts-search" method="GET" action="/menu.php">
-        <input type="text" name="search" placeholder="Search for a dish or drink…" autocomplete="off">
-        <button type="submit">
-            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            Search
-        </button>
-    </form>
-
 </section>
 
-<?php else: ?>
-<!-- Fallback: simple hero when database is empty -->
-<section class="ts-empty">
-    <p style="font-size:3rem">🍽️</p>
-    <p>Menu coming soon. <a href="/menu.php" style="color:#e94560;">View all items →</a></p>
-</section>
-<?php endif; ?>
-
-<!-- =========================================================
-     DETAIL PANEL (slide-up drawer)
-     ========================================================= -->
+<!-- Detail panel (slide-up drawer) -->
 <div class="ts-overlay" id="tsOverlay"></div>
 <div class="ts-panel"   id="tsPanel">
     <div class="ts-handle"></div>
     <div class="ts-panel-inner" id="tsPanelContent"></div>
 </div>
+
+<?php else: ?>
+<!-- Fallback when menu is empty -->
+<section style="min-height:60vh;display:flex;align-items:center;justify-content:center;background:#08080f;color:#fff;text-align:center;padding:3rem 1.5rem;">
+    <div>
+        <p style="font-size:3rem;margin-bottom:1rem">🍽️</p>
+        <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">Menu coming soon</h2>
+        <p style="color:rgba(255,255,255,.5)">We're still adding items. <a href="/menu.php" style="color:#e94560">Check the menu →</a></p>
+    </div>
+</section>
+<?php endif; ?>
 
 <!-- =========================================================
      CATEGORIES
@@ -298,9 +309,9 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
 
 <?php if (empty($recommendedItems) && empty($featuredItems)): ?>
 <div class="section" style="text-align:center;padding:5rem 1.5rem;">
-    <p style="font-size:3rem;margin-bottom:1rem;">🍽️</p>
-    <h3 style="font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:.5rem;">Menu coming soon</h3>
-    <p style="color:var(--text-sec);">We're still adding items. Check back shortly!</p>
+    <p style="font-size:3rem;margin-bottom:1rem">🍽️</p>
+    <h3 style="font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:.5rem">Menu coming soon</h3>
+    <p style="color:var(--text-sec)">We're still adding items. Check back shortly!</p>
 </div>
 <?php endif; ?>
 
@@ -314,11 +325,10 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
 (function() {
 'use strict';
 
-// ── Data from PHP ────────────────────────────────────────────
-var ITEMS   = <?= json_encode($tableData, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
-var N       = ITEMS.length;
-var CSRF    = <?= json_encode(csrfToken()) ?>;
-var LOGGED  = <?= $loggedIn ? 'true' : 'false' ?>;
+var ITEMS  = <?= json_encode($tableData, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+var N      = ITEMS.length;
+var CSRF   = <?= json_encode(csrfToken()) ?>;
+var LOGGED = <?= $loggedIn ? 'true' : 'false' ?>;
 if (N === 0) return;
 
 // ── DOM refs ─────────────────────────────────────────────────
@@ -330,64 +340,61 @@ var overlay  = document.getElementById('tsOverlay');
 var panel    = document.getElementById('tsPanel');
 var content  = document.getElementById('tsPanelContent');
 
-// ── Layout constants ─────────────────────────────────────────
+// Left panel refs
+var elCourseNum = document.getElementById('tsCourseNum');
+var elName      = document.getElementById('tsDishName');
+var elCat       = document.getElementById('tsDishCat');
+var elDesc      = document.getElementById('tsDishDesc');
+var elPrice     = document.getElementById('tsDishPrice');
+
+// ── Layout ───────────────────────────────────────────────────
 function tableSize() {
     var w = window.innerWidth;
-    var h = window.innerHeight;
-    // Use the smaller dimension so table always fits in the viewport
-    var base = Math.min(w * 0.82, h * 0.68);
-    if (w < 480)  return Math.min(base, 300);
+    // On desktop the table occupies ~55% of viewport width
+    var half = window.innerWidth > 768 ? w * 0.52 : w * 0.9;
+    var h    = window.innerHeight * 0.75;
+    var base = Math.min(half, h);
+    if (w < 480)  return Math.min(base, 320);
     if (w < 768)  return Math.min(base, 420);
-    if (w < 1100) return Math.min(base, 560);
-    return Math.min(base, 660);
+    if (w < 1100) return Math.min(base, 520);
+    return Math.min(base, 620);
 }
 
-var SIZE;        // table diameter px
-var PLATE_SIZE;  // food plate diameter px
-var RING_R;      // radius of the food-item ring (fraction of SIZE/2)
-
+var SIZE, PLATE_SIZE, RING_R;
 function calcLayout() {
     SIZE       = tableSize();
-    // Plates are ~20% of diameter — larger looks more like real dishes
-    PLATE_SIZE = Math.round(SIZE * 0.20);
-    // Ring at 36% of radius keeps items on table with clear spacing
-    RING_R     = 0.36;
+    PLATE_SIZE = Math.round(SIZE * 0.21);
+    RING_R     = 0.355;
 }
 calcLayout();
 
-// Apply table size
 function applySize() {
-    tableEl.style.width  = SIZE + 'px';
-    tableEl.style.height = SIZE + 'px';
+    tableEl.style.width    = SIZE + 'px';
+    tableEl.style.height   = SIZE + 'px';
     tableEl.style.marginLeft = (-SIZE/2) + 'px';
     tableEl.style.marginTop  = (-SIZE/2) + 'px';
     tableEl.style.position   = 'relative';
 }
 
-// ── Build food items ─────────────────────────────────────────
+// ── Build plates ─────────────────────────────────────────────
 function buildItems() {
     itemsEl.innerHTML = '';
-    var angleStep = (2 * Math.PI) / N;
-    // Start at top-center so first item faces viewer
+    var step       = (2 * Math.PI) / N;
     var startAngle = -Math.PI / 2;
 
     ITEMS.forEach(function(item, i) {
-        var angle = startAngle + angleStep * i;
-        var cx    = SIZE / 2;
-        var cy    = SIZE / 2;
+        var angle = startAngle + step * i;
         var r     = (SIZE / 2) * RING_R;
-        // Center each plate on its ring position
-        var x     = cx + r * Math.cos(angle) - PLATE_SIZE / 2;
-        var y     = cy + r * Math.sin(angle) - PLATE_SIZE / 2;
+        var x     = SIZE/2 + r * Math.cos(angle) - PLATE_SIZE/2;
+        var y     = SIZE/2 + r * Math.sin(angle) - PLATE_SIZE/2;
 
-        var el = document.createElement('div');
+        var el    = document.createElement('div');
         el.className     = 'ts-item';
         el.dataset.index = i;
         el.style.left    = Math.round(x) + 'px';
         el.style.top     = Math.round(y) + 'px';
         el.style.width   = PLATE_SIZE + 'px';
 
-        // Plate wrapper — sized explicitly so border-radius works
         var plate = document.createElement('div');
         plate.className  = 'ts-plate';
         plate.style.width  = PLATE_SIZE + 'px';
@@ -399,7 +406,6 @@ function buildItems() {
             img.alt       = item.name;
             img.loading   = 'lazy';
             img.draggable = false;
-            // Prevent long-press image save on mobile
             img.style.webkitUserDrag = 'none';
             plate.appendChild(img);
         } else {
@@ -409,7 +415,6 @@ function buildItems() {
             plate.appendChild(ph);
         }
 
-        // Name label — always present so layout is consistent
         var label = document.createElement('div');
         label.className   = 'ts-label';
         label.textContent = item.name;
@@ -418,14 +423,15 @@ function buildItems() {
         el.appendChild(label);
         itemsEl.appendChild(el);
 
-        // Click — only if pointer moved less than 8 px (not a drag)
+        // Tap — only if not a drag
         el.addEventListener('click', function(e) {
             e.stopPropagation();
             if (dragDist > 8) return;
-            openPanel(i);
+            // Snap to this item then open panel
+            snapToIndex(i);
+            setTimeout(function() { openPanel(i); }, 180);
         });
 
-        // Prevent touch on item from starting a table drag
         el.addEventListener('touchstart', function(e) {
             e.stopPropagation();
             dragDist = 0;
@@ -434,61 +440,90 @@ function buildItems() {
 }
 
 // ── Rotation state ───────────────────────────────────────────
-var rotZ        = 0;     // current displayed angle (degrees)
-var targetRotZ  = 0;     // snap target
-var isDragging  = false;
-var dragStartX  = 0;
-var dragStartZ  = 0;
-var dragDist    = 0;     // total pixel distance moved (click guard)
-var autoTimer   = null;
-var rafId       = null;
-var activeIndex = -1;
+var rotZ       = 0;
+var targetRotZ = 0;
+var isDragging = false;
+var dragStartX = 0;
+var dragStartZ = 0;
+var dragDist   = 0;
+var rafId      = null;
+// Track which item is "facing" the left panel
+var currentIndex = 0;
 
 function applyRotation(deg) {
-    // rotateX is the fixed tilt; rotateZ is what the user controls
-    group.style.transform = 'rotateX(28deg) rotateZ(' + deg + 'deg)';
+    group.style.transform = 'rotateX(26deg) rotateZ(' + deg + 'deg)';
 }
 
-// Smooth ease-out snap animation
+// Ease-out snap to a target angle
 function animateTo(target) {
     cancelAnimationFrame(rafId);
     (function step() {
         var diff = target - rotZ;
-        // Normalise to shortest path
         while (diff >  180) diff -= 360;
         while (diff < -180) diff += 360;
-        if (Math.abs(diff) < 0.08) {
+        if (Math.abs(diff) < 0.07) {
             rotZ = target;
             applyRotation(rotZ);
             return;
         }
-        rotZ += diff * 0.10;
+        rotZ += diff * 0.09;
         applyRotation(rotZ);
         rafId = requestAnimationFrame(step);
     })();
 }
 
-// ── Auto-spin (slow, gentle) ─────────────────────────────────
-function startAuto() {
-    stopAuto();
-    if (window.innerWidth < 480) return;   // skip on small phones
-    autoTimer = setInterval(function() {
-        targetRotZ -= 0.28;   // slower = more elegant
-        rotZ        = targetRotZ;
-        applyRotation(rotZ);
-    }, 32);
+// Snap so that item idx is at the "top" (facing viewer)
+function snapToIndex(idx) {
+    var angleStep = 360 / N;
+    var target    = -(idx * angleStep);
+    // Find shortest rotation path from current targetRotZ
+    var diff = target - targetRotZ;
+    while (diff >  180) diff -= 360;
+    while (diff < -180) diff += 360;
+    targetRotZ = targetRotZ + diff;
+    animateTo(targetRotZ);
+    setActiveIndex(idx);
 }
-function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
+
+// Which item index is currently closest to the top
+function nearestIndex() {
+    var angleStep = 360 / N;
+    var normalized = ((-rotZ % 360) + 360) % 360;
+    return Math.round(normalized / angleStep) % N;
+}
+
+// Update active state and left panel text
+function setActiveIndex(idx) {
+    if (idx === currentIndex) return;
+    currentIndex = idx;
+
+    // Highlight plate
+    document.querySelectorAll('.ts-item').forEach(function(el, i) {
+        el.classList.toggle('active', i === idx);
+    });
+
+    // Animate left panel content out then in
+    var item = ITEMS[idx];
+    var left = document.getElementById('tsLeft');
+    left.classList.add('ts-left-fade');
+    setTimeout(function() {
+        if (elCourseNum) elCourseNum.textContent = idx + 1;
+        if (elName)  elName.textContent  = item.name;
+        if (elCat)   elCat.textContent   = item.category;
+        if (elDesc)  elDesc.textContent  = item.desc || 'Drag the table to explore more dishes.';
+        if (elPrice) elPrice.textContent = 'Birr ' + item.price;
+        left.classList.remove('ts-left-fade');
+    }, 160);
+}
 
 // ── Mouse drag ───────────────────────────────────────────────
 scene.addEventListener('mousedown', function(e) {
-    // Ignore clicks on food items — handled by item listeners
     if (e.target.closest('.ts-item')) return;
     isDragging  = true;
     dragStartX  = e.clientX;
     dragStartZ  = rotZ;
     dragDist    = 0;
-    stopAuto();
+    cancelAnimationFrame(rafId);
     e.preventDefault();
 });
 
@@ -498,274 +533,209 @@ window.addEventListener('mousemove', function(e) {
     dragDist = Math.abs(dx);
     rotZ     = dragStartZ + dx * 0.38;
     targetRotZ = rotZ;
-    cancelAnimationFrame(rafId);
     applyRotation(rotZ);
+    // Update left panel live during drag
+    var ni = nearestIndex();
+    if (ni !== currentIndex) setActiveIndex(ni);
 });
 
 window.addEventListener('mouseup', function() {
     if (!isDragging) return;
     isDragging = false;
-    startAuto();
+    // Snap to nearest item
+    var ni = nearestIndex();
+    snapToIndex(ni);
 });
 
-// ── Touch swipe — passive:false only on the scene itself ─────
-// We manage touch on the scene; normal page scrolling works
-// outside the scene element.
+// ── Touch swipe ──────────────────────────────────────────────
 scene.addEventListener('touchstart', function(e) {
     if (e.target.closest('.ts-item')) return;
     isDragging  = true;
     dragStartX  = e.touches[0].clientX;
     dragStartZ  = rotZ;
     dragDist    = 0;
-    stopAuto();
-    // Do NOT call e.preventDefault() here — allow vertical scroll outside scene
+    cancelAnimationFrame(rafId);
 }, { passive: true });
 
 scene.addEventListener('touchmove', function(e) {
     if (!isDragging) return;
     var dx = e.touches[0].clientX - dragStartX;
-    dragDist   = Math.abs(dx);
-    // Only prevent default if horizontal swipe is dominant (table drag)
+    dragDist = Math.abs(dx);
     if (dragDist > 10) e.preventDefault();
     rotZ       = dragStartZ + dx * 0.45;
     targetRotZ = rotZ;
-    cancelAnimationFrame(rafId);
     applyRotation(rotZ);
+    var ni = nearestIndex();
+    if (ni !== currentIndex) setActiveIndex(ni);
 }, { passive: false });
 
 scene.addEventListener('touchend', function() {
     if (!isDragging) return;
     isDragging = false;
-    startAuto();
+    var ni = nearestIndex();
+    snapToIndex(ni);
 });
 
-// ── Item touch: prevent drag when tapping a plate ────────────
-itemsEl.addEventListener('touchstart', function(e) {
-    dragDist = 0;   // reset so click fires after tap
-}, { passive: true });
-
 // ── Detail panel ─────────────────────────────────────────────
-var panelOpen    = false;
-var currentItem  = -1;
-var selectedOpts = {};   // groupId → [optionId, ...]
+var selectedOpts = {};
 var qty          = 1;
 
-function openPanel(idx) {
-    currentItem  = idx;
+window.openPanel = function(idx) {
+    var item = ITEMS[idx];
     selectedOpts = {};
     qty          = 1;
-    setActive(idx);
 
-    var item = ITEMS[idx];
-    stopAuto();
+    // Mark active
+    document.querySelectorAll('.ts-item').forEach(function(el,i){
+        el.classList.toggle('active', i===idx);
+    });
 
-    // Header (image + basic info)
     var imgHtml = item.img
-        ? '<img class="ts-panel-img" src="' + esc(item.img) + '" alt="' + esc(item.name) + '">'
-        : '<div class="ts-panel-ph">' + item.emoji + '</div>';
+        ? '<img class="ts-panel-img" src="'+esc(item.img)+'" alt="'+esc(item.name)+'">'
+        : '<div class="ts-panel-ph">'+item.emoji+'</div>';
 
     content.innerHTML =
-        '<div class="ts-panel-layout">' +
-            imgHtml +
-            '<div>' +
-                '<div class="ts-panel-cat">'   + esc(item.category) + '</div>' +
-                '<div class="ts-panel-name">'  + esc(item.name)     + '</div>' +
-                '<div class="ts-panel-desc">'  + esc(item.desc || 'No description available.') + '</div>' +
-                '<div class="ts-panel-price">Birr ' + item.price    + '</div>' +
-            '</div>' +
-        '</div>' +
-        '<div id="tsCustArea"></div>' +
-        '<div class="ts-qty-row">' +
-            '<div class="ts-qty">' +
-                '<button type="button" onclick="changeQty(-1)">−</button>' +
-                '<span id="tsQtyVal">1</span>' +
-                '<button type="button" onclick="changeQty(1)">+</button>' +
-            '</div>' +
-            '<button class="ts-add" id="tsAddBtn" onclick="addToCart(' + idx + ')">' +
-                '<svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>' +
-                'Add to Cart' +
-            '</button>' +
-        '</div>' +
-        '<div class="ts-add-feedback" id="tsAddFb">✓ Added to cart!</div>' +
-        '<a class="ts-view-link" href="/menu.php?search=' + encodeURIComponent(item.name) + '">View full details on menu →</a>' +
+        '<div class="ts-panel-layout">'+
+            imgHtml+
+            '<div>'+
+                '<div class="ts-panel-cat">'+esc(item.category)+'</div>'+
+                '<div class="ts-panel-name">'+esc(item.name)+'</div>'+
+                '<div class="ts-panel-desc">'+esc(item.desc||'No description available.')+'</div>'+
+                '<div class="ts-panel-price">Birr '+item.price+'</div>'+
+            '</div>'+
+        '</div>'+
+        '<div id="tsCustArea"></div>'+
+        '<div class="ts-qty-row">'+
+            '<div class="ts-qty">'+
+                '<button type="button" onclick="changeQty(-1)">−</button>'+
+                '<span id="tsQtyVal">1</span>'+
+                '<button type="button" onclick="changeQty(1)">+</button>'+
+            '</div>'+
+            '<button class="ts-add" id="tsAddBtn" onclick="addToCart('+idx+')">'+
+                '<svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>'+
+                'Add to Cart'+
+            '</button>'+
+        '</div>'+
+        '<div class="ts-add-feedback" id="tsAddFb">✓ Added to cart!</div>'+
+        '<a class="ts-view-link" href="/menu.php?search='+encodeURIComponent(item.name)+'">View full details →</a>'+
         '<button class="ts-panel-close" onclick="closePanel()">Close ✕</button>';
 
     overlay.classList.add('open');
     panel.classList.add('open');
-    panelOpen = true;
     document.body.style.overflow = 'hidden';
-
-    // Load customizations asynchronously
     loadCustomizations(idx);
-}
+};
 
 function closePanel() {
     panel.classList.remove('open');
     overlay.classList.remove('open');
-    panelOpen = false;
     document.body.style.overflow = '';
-    setActive(-1);
-    startAuto();
 }
-
-// Overlay click closes panel
 overlay.addEventListener('click', closePanel);
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePanel(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closePanel(); });
 
-// Active highlight on table item
-function setActive(idx) {
-    activeIndex = idx;
-    document.querySelectorAll('.ts-item').forEach(function(el, i) {
-        el.classList.toggle('active', i === idx);
-    });
-}
-
-// ── Quantity controls ─────────────────────────────────────────
 window.changeQty = function(d) {
-    qty = Math.max(1, Math.min(99, qty + d));
+    qty = Math.max(1, Math.min(99, qty+d));
     var el = document.getElementById('tsQtyVal');
     if (el) el.textContent = qty;
 };
 
-// ── Load customizations from existing endpoint ────────────────
 function loadCustomizations(idx) {
     var item = ITEMS[idx];
-    fetch('/user/customize.php?item_id=' + item.id)
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
+    fetch('/user/customize.php?item_id='+item.id)
+        .then(function(r){ return r.json(); })
+        .then(function(data){
             var area = document.getElementById('tsCustArea');
-            if (!area) return;
-            if (!data.groups || data.groups.length === 0) { area.innerHTML = ''; return; }
-
+            if (!area || !data.groups || data.groups.length===0) return;
             var html = '<div class="ts-custom-title">Customise your order</div>';
-            data.groups.forEach(function(g) {
-                html += '<div class="ts-custom-group" data-gid="' + g.id + '">';
-                html += '<div class="ts-custom-group-name">' + esc(g.name) + (g.is_required ? ' <span style="color:#e94560">*</span>' : '') + '</div>';
-                html += '<div class="ts-custom-options">';
-                g.options.forEach(function(opt) {
-                    var extra = opt.extra_price > 0 ? ' +' + opt.extra_price : '';
-                    html += '<span class="ts-opt' + (opt.is_default ? ' checked' : '') + '" '
-                        + 'data-gid="' + g.id + '" data-oid="' + opt.id + '" '
-                        + 'data-type="' + g.type + '" '
-                        + 'onclick="toggleOpt(this,' + g.id + ',' + opt.id + ',\'' + g.type + '\')">'
-                        + esc(opt.name) + '<span class="ts-opt-price">' + esc(extra) + '</span>'
-                        + '</span>';
-                    if (opt.is_default) {
-                        if (!selectedOpts[g.id]) selectedOpts[g.id] = [];
-                        if (selectedOpts[g.id].indexOf(opt.id) === -1) selectedOpts[g.id].push(opt.id);
+            data.groups.forEach(function(g){
+                html += '<div class="ts-custom-group"><div class="ts-custom-group-name">'+esc(g.name)+(g.is_required?' <span style="color:#e94560">*</span>':'')+'</div><div class="ts-custom-options">';
+                g.options.forEach(function(opt){
+                    var extra = opt.extra_price>0?' +'+opt.extra_price:'';
+                    html += '<span class="ts-opt'+(opt.is_default?' checked':'')+'" data-gid="'+g.id+'" data-oid="'+opt.id+'" data-type="'+g.type+'" onclick="toggleOpt(this,'+g.id+','+opt.id+',\''+g.type+'\')">'+esc(opt.name)+'<span class="ts-opt-price">'+esc(extra)+'</span></span>';
+                    if (opt.is_default){
+                        if(!selectedOpts[g.id]) selectedOpts[g.id]=[];
+                        if(selectedOpts[g.id].indexOf(opt.id)===-1) selectedOpts[g.id].push(opt.id);
                     }
                 });
                 html += '</div></div>';
             });
             area.innerHTML = html;
         })
-        .catch(function() { /* customization fetch failed silently */ });
+        .catch(function(){});
 }
 
-// Toggle customization option selection
 window.toggleOpt = function(el, gid, oid, type) {
-    if (type === 'radio') {
-        // Deselect all in group, select this one
-        document.querySelectorAll('.ts-opt[data-gid="' + gid + '"]').forEach(function(o) {
-            o.classList.remove('checked');
-        });
+    if (type==='radio') {
+        document.querySelectorAll('.ts-opt[data-gid="'+gid+'"]').forEach(function(o){ o.classList.remove('checked'); });
         el.classList.add('checked');
-        selectedOpts[gid] = [oid];
+        selectedOpts[gid]=[oid];
     } else {
-        // Checkbox: toggle
         el.classList.toggle('checked');
-        if (!selectedOpts[gid]) selectedOpts[gid] = [];
-        var idx2 = selectedOpts[gid].indexOf(oid);
-        if (idx2 === -1) {
-            selectedOpts[gid].push(oid);
-        } else {
-            selectedOpts[gid].splice(idx2, 1);
-        }
+        if (!selectedOpts[gid]) selectedOpts[gid]=[];
+        var idx2=selectedOpts[gid].indexOf(oid);
+        if (idx2===-1) selectedOpts[gid].push(oid); else selectedOpts[gid].splice(idx2,1);
     }
 };
 
-// ── Add to cart ───────────────────────────────────────────────
 window.addToCart = function(idx) {
-    if (!LOGGED) { window.location.href = '/admin/login.php'; return; }
-
-    var item    = ITEMS[idx];
-    var addBtn  = document.getElementById('tsAddBtn');
-    var fb      = document.getElementById('tsAddFb');
+    if (!LOGGED){ window.location.href='/admin/login.php'; return; }
+    var item   = ITEMS[idx];
+    var addBtn = document.getElementById('tsAddBtn');
+    var fb     = document.getElementById('tsAddFb');
     if (!addBtn) return;
-
-    // Collect selected option IDs
-    var opts = [];
-    Object.values(selectedOpts).forEach(function(arr) {
-        arr.forEach(function(id) { opts.push(id); });
-    });
-
-    // Build POST body
+    var opts=[];
+    Object.values(selectedOpts).forEach(function(arr){ arr.forEach(function(id){ opts.push(id); }); });
     var body = new URLSearchParams();
-    body.append('action',       'add');
-    body.append('menu_item_id', item.id);
-    body.append('csrf_token',   CSRF);
-    body.append('quantity',     qty);
-    opts.forEach(function(id) { body.append('customization_options[]', id); });
-
+    body.append('action','add');
+    body.append('menu_item_id',item.id);
+    body.append('csrf_token',CSRF);
+    body.append('quantity',qty);
+    opts.forEach(function(id){ body.append('customization_options[]',id); });
     addBtn.classList.add('loading');
-    addBtn.textContent = 'Adding…';
-
-    fetch('/user/cart_update.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: body.toString()
+    addBtn.textContent='Adding…';
+    fetch('/user/cart_update.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+        body:body.toString()
     })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
+    .then(function(r){ return r.json(); })
+    .then(function(data){
         addBtn.classList.remove('loading');
-        if (data.error === 'login_required') {
-            window.location.href = '/admin/login.php';
-            return;
-        }
-        // Update nav cart badge
-        var badge = document.getElementById('navCartBadge');
-        if (badge && data.cart_count !== undefined) badge.textContent = data.cart_count;
-
-        // Success feedback
-        addBtn.innerHTML = '✓ Added!';
+        if (data.error==='login_required'){ window.location.href='/admin/login.php'; return; }
+        var badge=document.getElementById('navCartBadge');
+        if (badge && data.cart_count!==undefined) badge.textContent=data.cart_count;
+        addBtn.innerHTML='✓ Added!';
         if (fb) fb.classList.add('show');
-        setTimeout(function() {
-            addBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>Add to Cart';
-            if (fb) fb.classList.remove('show');
-        }, 2200);
+        setTimeout(function(){
+            addBtn.innerHTML='<svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>Add to Cart';
+            if(fb) fb.classList.remove('show');
+        },2200);
     })
-    .catch(function() {
-        addBtn.classList.remove('loading');
-        addBtn.textContent = 'Error — try again';
-    });
+    .catch(function(){ addBtn.classList.remove('loading'); addBtn.textContent='Error — try again'; });
 };
 
-// Safe HTML escape helper
-function esc(str) {
-    var d = document.createElement('div');
-    d.appendChild(document.createTextNode(String(str || '')));
+function esc(str){
+    var d=document.createElement('div');
+    d.appendChild(document.createTextNode(String(str||'')));
     return d.innerHTML;
 }
 
 // ── Responsive resize ─────────────────────────────────────────
 var resizeTimer;
-window.addEventListener('resize', function() {
+window.addEventListener('resize', function(){
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function() {
-        calcLayout();
-        applySize();
-        buildItems();
-    }, 150);
+    resizeTimer=setTimeout(function(){
+        calcLayout(); applySize(); buildItems();
+    },150);
 });
 
-// ── Init ──────────────────────────────────────────────────────
+// ── Init ─────────────────────────────────────────────────────
 applySize();
 buildItems();
 applyRotation(0);
-startAuto();
+// Mark first item active immediately
+document.querySelectorAll('.ts-item')[0] && document.querySelectorAll('.ts-item')[0].classList.add('active');
 
 })();
 </script>
