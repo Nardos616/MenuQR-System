@@ -2156,1315 +2156,1223 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 [data-theme="dark"] .order-customizations { color: #aaa; }
 
 /* ============================================================
-   3D Rotating Dining Table Showcase
+   Interactive 3D Dining Table Showcase
+   Editorial dark linen stage, rotating smoked-walnut lazy-susan,
+   and smooth Overview <-> Zoomed Dish Detail transitions.
    ============================================================ */
 
-/* ── Showcase wrapper ─────────────────────────────────────── */
-.table-showcase,
 .ts-showcase {
-    min-height: 100vh;
-    background: radial-gradient(ellipse at 65% 55%, #1c0e05 0%, #0d0804 45%, #050305 100%);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
+    --ts-bg: #0c0d10;
+    --ts-ink: #f6f2eb;
+    --ts-ink-soft: rgba(246, 242, 235, 0.72);
+    --ts-ink-muted: rgba(246, 242, 235, 0.48);
+    --ts-border: rgba(246, 242, 235, 0.22);
+    --ts-border-soft: rgba(246, 242, 235, 0.13);
+    --ts-glass: rgba(16, 17, 21, 0.62);
+    --ts-amber: #d9a15b;
+    --ts-accent: var(--primary, #e94560);
+    --ts-serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --ts-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
     position: relative;
+    width: 100%;
+    height: clamp(640px, calc(100vh - 64px), 940px);
+    min-height: 620px;
+    background: var(--ts-bg);
+    color: var(--ts-ink);
     overflow: hidden;
+    font-family: var(--ts-sans);
+    outline: none;
+    isolation: isolate;
 }
 
-/* Warm spotlight centred on the right (table side) */
-.ts-showcase::before {
-    content: '';
+.ts-showcase:focus-visible {
+    box-shadow: inset 0 0 0 2px rgba(217, 161, 91, 0.45);
+}
+
+/* ── Dark draped linen backdrop (pure CSS, zero external images) ── */
+.ts-backdrop {
     position: absolute;
-    width: 900px; height: 900px;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-        rgba(200,110,35,.20) 0%,
-        rgba(140,70,15,.08) 38%,
-        transparent 65%);
-    top: 50%; right: -5%;
-    transform: translateY(-50%);
+    inset: -8%;
     pointer-events: none;
     z-index: 0;
+    background:
+        /* Soft diagonal linen folds catching cool moonlight */
+        radial-gradient(ellipse 68% 42% at 24% 28%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 38%, transparent 72%),
+        radial-gradient(ellipse 52% 60% at 6% 74%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 46% 32% at 44% 58%, rgba(0, 0, 0, 0.55) 0%, transparent 70%),
+        linear-gradient(124deg,
+            #090a0d 0%,
+            #181b20 14%,
+            #0f1115 26%,
+            #21242b 38%,
+            #0c0d11 52%,
+            #16191f 66%,
+            #0a0b0e 100%),
+        /* Fine woven linen crosshatch */
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px);
+    background-blend-mode: screen, screen, multiply, normal, overlay, overlay;
+    transform: translate3d(0, 0, 0) scale(1.02);
+    transition: transform 0.9s var(--ts-ease), filter 0.9s var(--ts-ease);
 }
 
-/* ── LEFT panel ──────────────────────────────────────────── */
-.ts-left {
-    padding: 4rem 3rem 4rem 4rem;
-    position: relative;
+.ts-showcase.is-zoomed .ts-backdrop {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1.08);
+    filter: brightness(0.86);
+}
+
+/* Warm right-side studio key light & left-side readability scrim */
+.ts-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-height: 100vh;
-    justify-content: center;
+    background:
+        radial-gradient(ellipse 55% 70% at 76% 48%, rgba(214, 146, 82, 0.14) 0%, rgba(120, 72, 32, 0.05) 45%, transparent 72%),
+        linear-gradient(90deg,
+            rgba(7, 8, 10, 0.88) 0%,
+            rgba(7, 8, 10, 0.68) 32%,
+            rgba(7, 8, 10, 0.24) 52%,
+            rgba(7, 8, 10, 0.06) 72%,
+            rgba(7, 8, 10, 0.32) 100%),
+        linear-gradient(180deg,
+            rgba(7, 8, 10, 0.50) 0%,
+            transparent 16%,
+            transparent 82%,
+            rgba(7, 8, 10, 0.62) 100%);
+    transition: background 0.7s var(--ts-ease), opacity 0.7s var(--ts-ease);
 }
 
-/* Fade transition when dish changes */
-.ts-left-fade .ts-dish-name,
-.ts-left-fade .ts-dish-cat,
-.ts-left-fade .ts-dish-desc,
-.ts-left-fade .ts-dish-price {
-    opacity: 0;
-    transform: translateY(6px);
-}
-.ts-dish-name, .ts-dish-cat, .ts-dish-desc, .ts-dish-price {
-    transition: opacity .18s ease, transform .18s ease;
+.ts-showcase.is-zoomed .ts-vignette {
+    background:
+        radial-gradient(ellipse 48% 66% at 72% 50%, rgba(214, 146, 82, 0.16) 0%, transparent 70%),
+        linear-gradient(90deg,
+            rgba(7, 8, 10, 0.94) 0%,
+            rgba(7, 8, 10, 0.84) 38%,
+            rgba(7, 8, 10, 0.30) 58%,
+            rgba(7, 8, 10, 0.10) 80%,
+            rgba(7, 8, 10, 0.36) 100%),
+        linear-gradient(180deg,
+            rgba(7, 8, 10, 0.45) 0%,
+            transparent 15%,
+            transparent 84%,
+            rgba(7, 8, 10, 0.55) 100%);
 }
 
-/* Course counter */
-.ts-course {
+/* ── Left editorial column (Overview & Focused Detail crossfade) ── */
+.ts-left {
+    position: relative;
+    z-index: 4;
+    width: min(46%, 600px);
+    height: 100%;
+    padding: clamp(2rem, 5vh, 4rem) clamp(1.5rem, 3vw, 2.75rem) clamp(1.75rem, 4vh, 3.25rem) clamp(1.75rem, 4.5vw, 4.75rem);
     display: flex;
     align-items: center;
-    gap: .55rem;
-    font-size: .72rem;
-    font-weight: 700;
-    color: rgba(255,255,255,.4);
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    margin-bottom: 1.75rem;
-}
-.ts-course-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: #e94560;
-    display: inline-block;
+    pointer-events: none;
 }
 
-/* Large dish name — display / editorial style */
+.ts-view {
+    position: absolute;
+    left: clamp(1.75rem, 4.5vw, 4.75rem);
+    right: clamp(1rem, 2.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: opacity 0.48s var(--ts-ease), transform 0.58s var(--ts-ease), filter 0.48s var(--ts-ease);
+}
+
+.ts-view-overview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+    pointer-events: auto;
+}
+
+.ts-view-detail {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    filter: blur(6px);
+    pointer-events: none;
+    max-height: calc(100% - 2.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 242, 235, 0.2) transparent;
+    padding: 0.25rem 0.25rem 0.5rem 0;
+}
+
+.ts-showcase.is-zoomed .ts-view-overview {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0);
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+.ts-showcase.is-zoomed .ts-view-detail {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+    pointer-events: auto;
+    transition-delay: 0.12s;
+}
+
+/* Course counter + thin progress segment bar */
+.ts-course-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+    flex-wrap: wrap;
+}
+
+.ts-course-text {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ts-ink-soft);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.ts-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ts-seg {
+    appearance: none;
+    border: none;
+    padding: 8px 0;
+    margin: -8px 0;
+    width: 18px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+}
+
+.ts-seg::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 99px;
+    background: rgba(246, 242, 235, 0.26);
+    transition: background 0.3s ease, transform 0.3s var(--ts-ease), height 0.2s ease;
+}
+
+.ts-seg:hover::after {
+    background: rgba(246, 242, 235, 0.65);
+}
+
+.ts-seg.active {
+    width: 26px;
+}
+
+.ts-seg.active::after {
+    height: 2px;
+    background: var(--ts-ink);
+}
+
+/* Editorial dish title & copy with blur-crossfade swap */
+.ts-dish-copy {
+    width: 100%;
+    transition: opacity 0.24s ease, transform 0.28s var(--ts-ease), filter 0.24s ease;
+}
+
+.ts-dish-copy.is-swapping {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(8px);
+}
+
 .ts-dish-name {
-    font-size: clamp(2rem, 4.5vw, 3.8rem);
-    font-weight: 900;
-    line-height: 1.08;
-    letter-spacing: -.5px;
-    color: #fff;
-    margin-bottom: .6rem;
-    /* Slight italic for the premium editorial feel from reference */
+    font-family: var(--ts-serif);
+    font-weight: 400;
+    font-size: clamp(2.85rem, 5.4vw, 4.9rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--ts-ink);
+    margin: 0 0 0.9rem;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+}
+
+.ts-dish-name em {
     font-style: italic;
+    font-weight: 400;
+    color: rgba(246, 242, 235, 0.94);
 }
 
-/* Category label */
+.ts-dish-name-detail {
+    font-size: clamp(2.4rem, 4.4vw, 4.05rem);
+    margin-bottom: 0.85rem;
+}
+
 .ts-dish-cat {
-    font-size: .78rem;
-    font-weight: 700;
+    font-size: 0.72rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: rgba(233,69,96,.85);
-    margin-bottom: 1rem;
+    letter-spacing: 0.14em;
+    color: var(--ts-amber);
+    margin-bottom: 0.85rem;
 }
 
-/* Description */
 .ts-dish-desc {
-    font-size: clamp(.82rem, 1.4vw, .95rem);
-    color: rgba(255,255,255,.5);
-    line-height: 1.7;
-    max-width: 420px;
-    margin-bottom: 1.25rem;
+    font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+    line-height: 1.62;
+    color: var(--ts-ink-soft);
+    max-width: 440px;
+    margin: 0 0 1.85rem;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-/* Price */
-.ts-dish-price {
-    font-size: clamp(1.1rem, 2vw, 1.4rem);
-    font-weight: 800;
-    color: rgba(255,255,255,.85);
-    margin-bottom: 2rem;
+.ts-dish-desc-detail {
+    margin-bottom: 1.15rem;
+    -webkit-line-clamp: 4;
 }
 
-/* Action buttons */
-.ts-left-actions {
+/* Overview primary action row */
+.ts-overview-actions {
     display: flex;
-    gap: .85rem;
+    align-items: center;
+    gap: 0.95rem;
     flex-wrap: wrap;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2.25rem;
 }
 
-.ts-btn-order {
-    padding: .7rem 1.5rem;
-    background: #e94560;
-    color: #fff;
+/* Auto-turn tactile pill toggle */
+.ts-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.6rem 0.35rem 0.35rem;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ts-ink-soft);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ts-toggle-pill:hover {
+    color: var(--ts-ink);
+}
+
+.ts-toggle-track {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(246, 242, 235, 0.16);
+    border: 1px solid rgba(246, 242, 235, 0.22);
+    position: relative;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.ts-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--ts-ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s var(--ts-ease), background 0.25s ease;
+}
+
+.ts-toggle-pill.is-on .ts-toggle-track {
+    background: var(--ts-amber);
+    border-color: var(--ts-amber);
+}
+
+.ts-toggle-pill.is-on .ts-toggle-thumb {
+    transform: translateX(16px);
+    background: #14110e;
+}
+
+/* Primary high-contrast ivory pill CTA */
+.ts-btn-primary {
+    appearance: none;
     border: none;
     border-radius: 999px;
-    font-size: .88rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: opacity .2s, transform .15s;
-    letter-spacing: .3px;
-}
-.ts-btn-order:hover { opacity: .88; transform: translateY(-1px); }
-
-.ts-btn-menu {
-    padding: .68rem 1.4rem;
-    background: transparent;
-    color: rgba(255,255,255,.65);
-    border: 1.5px solid rgba(255,255,255,.18);
-    border-radius: 999px;
-    font-size: .88rem;
+    background: var(--ts-ink);
+    color: #111214;
+    padding: 0.82rem 1.65rem;
+    font-family: inherit;
+    font-size: 0.88rem;
     font-weight: 600;
-    text-decoration: none;
-    transition: border-color .2s, color .2s;
-}
-.ts-btn-menu:hover { border-color: rgba(255,255,255,.4); color: #fff; }
-
-/* Drag hint at bottom of left panel */
-.ts-drag-hint {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    font-size: .68rem;
-    color: rgba(255,255,255,.25);
-    letter-spacing: .3px;
-    position: absolute;
-    bottom: 2.5rem;
-    left: 4rem;
-}
-.ts-drag-hint svg { width: 13px; height: 13px; fill: currentColor; }
-
-/* ── RIGHT panel (scene wrapper) ─────────────────────────── */
-.ts-right {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 0;
-    overflow: visible;
-}
-
-/* ── Perspective wrapper ─────────────────────────────────── */
-.ts-scene {
-    perspective: 1000px;
-    perspective-origin: 50% 38%;
-    position: relative;
-    touch-action: none;
-    cursor: grab;
-    -webkit-user-select: none;
-    user-select: none;
-    filter: drop-shadow(0 50px 80px rgba(0,0,0,.8));
-}
-.ts-scene:active { cursor: grabbing; }
-
-/* ── Table group ─────────────────────────────────────────── */
-.ts-group {
-    transform-style: preserve-3d;
-    transform: rotateX(26deg) rotateZ(0deg);
-    will-change: transform;
-    position: relative;
-}
-
-/* ── Table disc ──────────────────────────────────────────── */
-.ts-table {
-    border-radius: 50%;
-    position: relative;
-}
-
-/* Surface — multi-layer premium wood */
-.ts-surface {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-        radial-gradient(ellipse at 38% 32%,
-            #e8a96a 0%,
-            #c47d3a 12%,
-            #a05a1e 28%,
-            #7a3d10 48%,
-            #552a08 68%,
-            #321604 85%,
-            #1e0d02 100%);
-    box-shadow:
-        inset 0 0 80px rgba(0,0,0,.65),
-        inset 0 0 30px rgba(0,0,0,.4),
-        inset 0 -10px 40px rgba(0,0,0,.3),
-        0 60px 140px rgba(0,0,0,.9),
-        0 30px 60px rgba(0,0,0,.7),
-        0  8px 20px rgba(0,0,0,.5);
-}
-
-/* Wood grain lines */
-.ts-surface::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-        repeating-linear-gradient(-22deg, transparent, transparent 14px,
-            rgba(0,0,0,.055) 14px, rgba(0,0,0,.055) 15.5px),
-        repeating-linear-gradient(68deg, transparent, transparent 28px,
-            rgba(255,255,255,.018) 28px, rgba(255,255,255,.018) 29px);
-    mix-blend-mode: multiply;
-}
-
-/* Specular highlight */
-.ts-surface::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 35% 28%,
-        rgba(255,220,140,.22) 0%,
-        rgba(255,180,80,.06)  28%,
-        transparent 55%);
-}
-
-/* Rim */
-.ts-rim {
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 50% 100%,
-        #2a1204 0%, #1a0a02 60%, #0d0501 100%);
-    z-index: -1;
-    box-shadow:
-        0  6px  0  #0d0501,
-        0 12px  0  #080301,
-        0 18px 40px rgba(0,0,0,.8),
-        0 30px 60px rgba(0,0,0,.5);
-}
-
-/* Centre rings */
-.ts-center-ring {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-.ts-center-ring::before,
-.ts-center-ring::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px solid rgba(255,190,80,.08);
-}
-.ts-center-ring::before { width: 22vmin; height: 22vmin; }
-.ts-center-ring::after  { width: 12vmin; height: 12vmin; border-color: rgba(255,190,80,.05); }
-
-/* ── Food items ──────────────────────────────────────────── */
-.ts-item {
-    position: absolute;
-    transform-origin: center center;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: filter .2s ease;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 0.22s var(--ts-ease), background 0.2s ease, box-shadow 0.22s ease;
 }
 
-/* Cast shadow */
-.ts-item::before {
-    content: '';
-    position: absolute;
-    bottom: -8px; left: 50%;
-    transform: translateX(-50%) scaleX(1.1);
-    width: 80%; height: 22px;
-    background: rgba(0,0,0,.5);
-    border-radius: 50%;
-    filter: blur(8px);
-    z-index: 0;
-    transition: opacity .25s, filter .25s;
-}
-.ts-item:hover::before { opacity: 1.4; filter: blur(10px); }
-
-/* Plate */
-.ts-plate {
-    border-radius: 50%;
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-    border: 4px solid rgba(255,255,255,.22);
-    outline: 2px solid rgba(0,0,0,.35);
-    box-shadow:
-        inset 0  3px  8px rgba(255,255,255,.18),
-        inset 0 -3px  8px rgba(0,0,0,.35),
-        0 6px 20px rgba(0,0,0,.55),
-        0 2px  6px rgba(0,0,0,.4);
-    transition: box-shadow .28s ease, border-color .28s ease,
-                transform .28s cubic-bezier(.34,1.56,.64,1);
-    background: #2a1a0e;
+.ts-btn-primary:hover {
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
 }
 
-.ts-plate img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: brightness(1.08) saturate(1.12);
-    transition: filter .28s ease;
-}
-.ts-item:hover .ts-plate img { filter: brightness(1.18) saturate(1.2); }
-
-.ts-emoji {
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.6rem;
-    background: radial-gradient(circle at 40% 35%,
-        rgba(200,100,40,.30) 0%, rgba(100,45,10,.55) 60%, rgba(40,15,5,.7) 100%);
-    border-radius: 50%;
+.ts-btn-primary:active {
+    transform: translateY(0);
 }
 
-/* Label */
-.ts-label {
-    position: absolute;
-    bottom: -28px; left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    font-size: .64rem; font-weight: 700;
-    color: rgba(255,255,255,.8);
-    background: rgba(10,5,2,.7);
-    backdrop-filter: blur(4px);
-    padding: .18rem .55rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.08);
-    pointer-events: none;
-    max-width: 115px;
-    overflow: hidden; text-overflow: ellipsis;
-    transition: color .2s, background .2s;
+.ts-price-inline {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ts-ink-soft);
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Hover */
-.ts-item:hover .ts-plate {
-    border-color: rgba(233,69,96,.75);
-    box-shadow:
-        inset 0 3px 8px rgba(255,255,255,.22),
-        inset 0 -3px 8px rgba(0,0,0,.3),
-        0 0 0 3px rgba(233,69,96,.2),
-        0 0 22px rgba(233,69,96,.4),
-        0 8px 24px rgba(0,0,0,.55);
-    transform: scale(1.07) translateY(-3px);
-}
-.ts-item:hover .ts-label { color:#fff; background:rgba(233,69,96,.75); border-color:transparent; }
-
-/* Active */
-.ts-item.active .ts-plate {
-    border-color: #e94560;
-    box-shadow:
-        inset 0 3px 10px rgba(255,255,255,.25),
-        inset 0 -3px 8px rgba(0,0,0,.3),
-        0 0 0 4px rgba(233,69,96,.35),
-        0 0 36px rgba(233,69,96,.6),
-        0 0 60px rgba(233,69,96,.2),
-        0 10px 28px rgba(0,0,0,.6);
-    transform: scale(1.12) translateY(-4px);
-}
-.ts-item.active .ts-label { color:#fff; background:#e94560; border-color:transparent; }
-
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 900px) {
-    .ts-showcase { grid-template-columns: 1fr; min-height: auto; }
-    .ts-left {
-        min-height: auto;
-        padding: 2.5rem 1.5rem 1.5rem;
-        text-align: center;
-        align-items: center;
-    }
-    .ts-drag-hint { position: static; margin-top: 1rem; justify-content: center; }
-    .ts-right { justify-content: center; padding: 1.5rem 1rem 3rem; }
-    .ts-group { transform: rotateX(22deg) rotateZ(0deg); }
-    .ts-dish-desc { max-width: 100%; -webkit-line-clamp: 2; }
-}
-@media (max-width: 520px) {
-    .ts-left { padding: 2rem 1.25rem 1rem; }
-    .ts-group { transform: rotateX(16deg) rotateZ(0deg); }
-    .ts-label { font-size: .58rem; bottom: -24px; }
-    .ts-panel-layout { grid-template-columns: 1fr; }
-    .ts-panel-img,.ts-panel-ph { width:100%; height:160px; border-radius:14px; }
-}
-
-/* Dark mode — showcase is already dark */
-[data-theme="dark"] .ts-panel   { background:#0d1117; border-top-color:#30363d; }
-[data-theme="dark"] .ts-overlay { background:rgba(0,0,0,.7); }
-
-/* Three-layer ambient lighting: warm overhead + cool edge fill */
-.table-showcase::before {
-    content: '';
-    position: absolute;
-    width: 800px; height: 800px;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-        rgba(210,120,40,.28) 0%,
-        rgba(160,80,20,.12) 35%,
-        transparent 68%);
-    top: 48%; left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-.table-showcase::after {
-    content: '';
-    position: absolute;
-    width: 600px; height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255,180,80,.06) 0%, transparent 70%);
-    top: 15%; left: 50%;
-    transform: translateX(-50%);
-    pointer-events: none;
-}
-
-/* ── Header text ─────────────────────────────────────────── */
-.ts-header {
-    text-align: center;
-    color: #fff;
-    margin-bottom: 1.75rem;
-    position: relative;
-    z-index: 5;
-}
-.ts-header h1 {
-    font-size: clamp(1.9rem, 4.5vw, 3.4rem);
-    font-weight: 900;
-    letter-spacing: -.5px;
-    line-height: 1.1;
-    margin-bottom: .4rem;
-    text-shadow: 0 2px 20px rgba(0,0,0,.6);
-}
-.ts-header h1 em { color: #e94560; font-style: normal; }
-.ts-header p {
-    font-size: clamp(.82rem, 2vw, 1rem);
-    color: rgba(255,255,255,.45);
-    letter-spacing: .3px;
-}
-
-/* ── Perspective wrapper ─────────────────────────────────── */
-.ts-scene {
-    perspective: 1000px;
-    perspective-origin: 50% 38%;
-    position: relative;
-    z-index: 4;
-    touch-action: none;
-    cursor: grab;
-    -webkit-user-select: none;
-    user-select: none;
-    /* Subtle drop shadow cast on the page background */
-    filter: drop-shadow(0 60px 80px rgba(0,0,0,.85));
-}
-.ts-scene:active { cursor: grabbing; }
-
-/* ── Table group — single rotating object ────────────────── */
-.ts-group {
-    transform-style: preserve-3d;
-    transform: rotateX(28deg) rotateZ(0deg);
-    will-change: transform;
-    position: relative;
-}
-
-/* ── Table disc ──────────────────────────────────────────── */
-.ts-table {
-    border-radius: 50%;
-    position: relative;
-}
-
-/* Table surface — layered wood look */
-.ts-surface {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    /* Multi-layer: outer dark ring → warm mid-tones → bright highlight near center */
-    background:
-        radial-gradient(ellipse at 38% 32%,
-            #e8a96a 0%,
-            #c47d3a 12%,
-            #a05a1e 28%,
-            #7a3d10 48%,
-            #552a08 68%,
-            #321604 85%,
-            #1e0d02 100%);
-    /* Inner vignette — deepens the edges */
-    box-shadow:
-        inset 0 0 80px rgba(0,0,0,.65),
-        inset 0 0 30px rgba(0,0,0,.4),
-        inset 0 -10px 40px rgba(0,0,0,.3),
-        0 60px 140px rgba(0,0,0,.9),
-        0 30px 60px rgba(0,0,0,.7),
-        0  8px 20px rgba(0,0,0,.5);
-}
-
-/* Wood grain — fine diagonal lines */
-.ts-surface::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-        repeating-linear-gradient(
-            -22deg,
-            transparent,
-            transparent 14px,
-            rgba(0,0,0,.055) 14px,
-            rgba(0,0,0,.055) 15.5px
-        ),
-        repeating-linear-gradient(
-            68deg,
-            transparent,
-            transparent 28px,
-            rgba(255,255,255,.018) 28px,
-            rgba(255,255,255,.018) 29px
-        );
-    mix-blend-mode: multiply;
-}
-
-/* Specular highlight — simulates overhead light */
-.ts-surface::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 35% 28%,
-        rgba(255,220,140,.22) 0%,
-        rgba(255,180,80,.06)  28%,
-        transparent 55%);
-}
-
-/* Table rim — 3D disc edge illusion with multi-step shadow */
-.ts-rim {
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    background:
-        radial-gradient(ellipse at 50% 100%,
-            #2a1204 0%,
-            #1a0a02 60%,
-            #0d0501 100%);
-    z-index: -1;
-    box-shadow:
-        0  6px  0  #0d0501,
-        0 12px  0  #080301,
-        0 18px 40px rgba(0,0,0,.8),
-        0 30px 60px rgba(0,0,0,.5);
-}
-
-/* Centre decoration — subtle concentric rings */
-.ts-center-ring {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-.ts-center-ring::before,
-.ts-center-ring::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px solid rgba(255,190,80,.08);
-}
-.ts-center-ring::before { width: 22vmin; height: 22vmin; }
-.ts-center-ring::after  { width: 12vmin; height: 12vmin; border-color: rgba(255,190,80,.05); }
-
-/* ── Food items on the table ─────────────────────────────── */
-.ts-item {
-    position: absolute;
-    transform-origin: center center;
-    cursor: pointer;
-    /* Smooth scale + filter transitions for hover */
-    transition: filter .2s ease;
-}
-
-/* Cast shadow on table surface */
-.ts-item::before {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%) scaleX(1.1);
-    width: 80%;
-    height: 22px;
-    background: rgba(0,0,0,.5);
-    border-radius: 50%;
-    filter: blur(8px);
-    z-index: 0;
-    transition: opacity .25s, filter .25s;
-}
-.ts-item:hover::before {
-    opacity: 1.4;
-    filter: blur(10px);
-}
-
-/* Plate circle */
-.ts-plate {
-    border-radius: 50%;
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-    /* Multi-layer plate effect: outer white rim → shadow ring → surface */
-    border: 4px solid rgba(255,255,255,.22);
-    outline: 2px solid rgba(0,0,0,.35);
-    box-shadow:
-        inset 0  3px  8px rgba(255,255,255,.18),
-        inset 0 -3px  8px rgba(0,0,0,.35),
-        0 6px 20px rgba(0,0,0,.55),
-        0 2px  6px rgba(0,0,0,.4);
-    transition: box-shadow .28s ease, border-color .28s ease, transform .28s cubic-bezier(.34,1.56,.64,1);
-    background: #2a1a0e;
-}
-
-/* Food image — crisp, fully filling the plate */
-.ts-plate img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 50%;
-    pointer-events: none;
-    /* Slight brightness boost so images pop on the dark table */
-    filter: brightness(1.08) saturate(1.12);
-    transition: filter .28s ease;
-}
-.ts-item:hover .ts-plate img { filter: brightness(1.18) saturate(1.2); }
-
-/* Emoji placeholder */
-.ts-emoji {
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.6rem;
-    background:
-        radial-gradient(circle at 40% 35%,
-            rgba(200,100,40,.30) 0%,
-            rgba(100,45,10,.55)  60%,
-            rgba(40,15,5,.7)    100%);
-    border-radius: 50%;
-}
-
-/* Item name label — pill below the plate */
-.ts-label {
-    position: absolute;
-    bottom: -28px;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    font-size: .64rem;
-    font-weight: 700;
-    color: rgba(255,255,255,.8);
-    background: rgba(10,5,2,.7);
-    backdrop-filter: blur(4px);
-    padding: .18rem .55rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.08);
-    letter-spacing: .3px;
-    pointer-events: none;
-    max-width: 115px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color .2s, background .2s;
-}
-
-/* ── Hover highlight ─────────────────────────────────────── */
-.ts-item:hover .ts-plate {
-    border-color: rgba(233,69,96,.75);
-    outline-color: rgba(233,69,96,.2);
-    box-shadow:
-        inset 0  3px  8px rgba(255,255,255,.22),
-        inset 0 -3px  8px rgba(0,0,0,.3),
-        0 0  0  3px rgba(233,69,96,.2),
-        0 0 22px rgba(233,69,96,.4),
-        0 8px 24px rgba(0,0,0,.55);
-    transform: scale(1.07) translateY(-3px);
-}
-.ts-item:hover .ts-label {
-    color: #fff;
-    background: rgba(233,69,96,.75);
-    border-color: transparent;
-}
-
-/* ── Active / selected highlight ────────────────────────── */
-.ts-item.active .ts-plate {
-    border-color: #e94560;
-    outline-color: rgba(233,69,96,.35);
-    box-shadow:
-        inset 0  3px 10px rgba(255,255,255,.25),
-        inset 0 -3px  8px rgba(0,0,0,.3),
-        0 0  0  4px rgba(233,69,96,.35),
-        0 0 36px rgba(233,69,96,.6),
-        0 0 60px rgba(233,69,96,.2),
-        0 10px 28px rgba(0,0,0,.6);
-    transform: scale(1.12) translateY(-4px);
-}
-.ts-item.active .ts-label {
-    color: #fff;
-    background: #e94560;
-    border-color: transparent;
-}
-
-/* ── Drag hint ───────────────────────────────────────────── */
-.ts-hint {
-    margin-top: 1.25rem;
-    font-size: .7rem;
-    color: rgba(255,255,255,.28);
+/* Bottom control hint pill & menu link */
+.ts-overview-footer {
     display: flex;
     align-items: center;
-    gap: .4rem;
-    position: relative;
-    z-index: 5;
-    letter-spacing: .3px;
-}
-.ts-hint svg { width: 13px; height: 13px; fill: currentColor; }
-
-/* ── CTA row ─────────────────────────────────────────────── */
-.ts-cta {
-    display: flex;
-    gap: .85rem;
-    justify-content: center;
+    gap: 1.15rem;
     flex-wrap: wrap;
-    margin-bottom: 1.75rem;
-    position: relative;
-    z-index: 5;
 }
 
-/* Search bar */
-.ts-search {
-    display: flex;
-    background: rgba(255,255,255,.07);
-    border: 1.5px solid rgba(255,255,255,.12);
+.ts-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.38rem 0.45rem;
     border-radius: 999px;
-    overflow: hidden;
-    max-width: 400px;
-    width: 100%;
-    margin-top: 1.5rem;
-    position: relative;
-    z-index: 5;
-    backdrop-filter: blur(6px);
-}
-.ts-search:focus-within {
-    border-color: rgba(233,69,96,.55);
-    background: rgba(255,255,255,.09);
-}
-.ts-search input {
-    flex: 1; border: none; outline: none;
-    padding: .65rem 1.1rem; font-size: .88rem; font-family: inherit;
-    color: #fff; background: transparent;
-}
-.ts-search input::placeholder { color: rgba(255,255,255,.32); }
-.ts-search button {
-    background: #e94560; color: #fff; border: none;
-    padding: .65rem 1.15rem; cursor: pointer; font-size: .82rem; font-weight: 700;
-    display: flex; align-items: center; gap: .3rem; transition: opacity .2s;
-}
-.ts-search button:hover { opacity: .88; }
-.ts-search button svg { width: 15px; height: 15px; fill: currentColor; }
-
-/* ── Detail panel (slide-up drawer) ──────────────────────── */
-.ts-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.6);
-    z-index: 200;
-    opacity: 0; pointer-events: none;
-    transition: opacity .3s;
-}
-.ts-overlay.open { opacity: 1; pointer-events: auto; }
-
-.ts-panel {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: #111118;
-    border-top: 1px solid rgba(255,255,255,.1);
-    border-radius: 24px 24px 0 0;
-    z-index: 201;
-    transform: translateY(100%);
-    transition: transform .38s cubic-bezier(.4,0,.2,1);
-    max-height: 92vh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-}
-.ts-panel.open { transform: translateY(0); }
-
-/* Panel handle */
-.ts-handle {
-    width: 40px; height: 4px;
-    background: rgba(255,255,255,.18);
-    border-radius: 999px;
-    margin: 1rem auto .2rem;
+    border: 1px solid var(--ts-border-soft);
+    background: rgba(14, 15, 19, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
-.ts-panel-inner { padding: 1rem 1.5rem 2.5rem; }
-
-/* Panel layout: image + info side by side on desktop */
-.ts-panel-layout {
-    display: grid;
-    grid-template-columns: 160px 1fr;
-    gap: 1.5rem;
-    align-items: flex-start;
-    margin-bottom: 1.25rem;
-}
-.ts-panel-img {
-    width: 160px; height: 160px;
-    border-radius: 20px;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,.1);
-}
-.ts-panel-ph {
-    width: 160px; height: 160px;
-    border-radius: 20px;
-    background: rgba(233,69,96,.12);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 3.5rem;
-    border: 1px solid rgba(255,255,255,.08);
-}
-.ts-panel-cat   { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #e94560; margin-bottom: .3rem; }
-.ts-panel-name  { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: .5rem; }
-.ts-panel-desc  { font-size: .82rem; color: rgba(255,255,255,.5); line-height: 1.65; margin-bottom: .75rem; }
-.ts-panel-price { font-size: 1.5rem; font-weight: 900; color: #fff; }
-
-/* Customizations */
-.ts-custom-title {
-    font-size: .78rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .5px; color: rgba(255,255,255,.45);
-    margin: 1.1rem 0 .6rem;
-}
-.ts-custom-group { margin-bottom: 1rem; }
-.ts-custom-group-name { font-size: .82rem; font-weight: 700; color: rgba(255,255,255,.75); margin-bottom: .4rem; }
-.ts-custom-options { display: flex; flex-wrap: wrap; gap: .4rem; }
-.ts-opt {
-    padding: .32rem .75rem;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255,255,255,.18);
-    background: rgba(255,255,255,.05);
-    color: rgba(255,255,255,.7);
-    font-size: .78rem; font-weight: 600; cursor: pointer;
-    transition: border-color .15s, background .15s, color .15s;
-}
-.ts-opt:hover   { border-color: #e94560; color: #e94560; }
-.ts-opt.checked { background: #e94560; border-color: #e94560; color: #fff; }
-.ts-opt-price   { font-size: .68rem; opacity: .8; margin-left: .2rem; }
-
-/* Quantity + add row */
-.ts-qty-row {
-    display: flex; align-items: center; gap: 1rem;
-    margin-top: 1.4rem; flex-wrap: wrap;
-}
-.ts-qty {
-    display: flex; align-items: center; gap: .5rem;
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 999px; padding: .3rem .6rem;
-}
-.ts-qty button {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: rgba(255,255,255,.1); border: none; color: #fff;
-    font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: background .15s;
-}
-.ts-qty button:hover { background: rgba(233,69,96,.35); }
-.ts-qty span { min-width: 24px; text-align: center; font-weight: 700; color: #fff; font-size: .95rem; }
-
-.ts-add {
-    flex: 1; min-width: 160px;
-    padding: .7rem 1.4rem;
-    background: #e94560; color: #fff; border: none;
-    border-radius: 12px; font-size: .95rem; font-weight: 700;
-    cursor: pointer; transition: opacity .2s, transform .15s;
-    display: flex; align-items: center; justify-content: center; gap: .4rem;
-}
-.ts-add:hover  { opacity: .9; transform: translateY(-1px); }
-.ts-add:active { opacity: 1; transform: none; }
-.ts-add svg { width: 18px; height: 18px; fill: currentColor; }
-.ts-add.loading { opacity: .6; pointer-events: none; }
-
-.ts-add-feedback {
-    display: none; align-items: center; gap: .4rem;
-    font-size: .8rem; font-weight: 600; color: #4ade80;
-    margin-top: .5rem;
-}
-.ts-add-feedback.show { display: flex; }
-
-.ts-view-link {
-    display: inline-block; margin-top: .6rem;
-    font-size: .78rem; color: rgba(255,255,255,.4); text-decoration: none;
-}
-.ts-view-link:hover { color: #e94560; }
-
-.ts-panel-close {
-    display: flex; align-items: center; justify-content: center;
-    gap: .4rem; width: 100%; margin-top: 1rem; padding: .6rem;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-    border-radius: 10px; color: rgba(255,255,255,.5); font-size: .82rem;
-    cursor: pointer; transition: background .15s;
-}
-.ts-panel-close:hover { background: rgba(255,255,255,.1); }
-
-/* ── Empty state ─────────────────────────────────────────── */
-.ts-empty {
-    text-align: center; padding: 4rem 1.5rem;
-    color: rgba(255,255,255,.4);
-    background: #08080f;
-}
-.ts-empty p { font-size: .9rem; margin-top: .5rem; }
-
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 768px) {
-    .ts-panel-layout { grid-template-columns: 120px 1fr; gap: 1rem; }
-    .ts-panel-img,.ts-panel-ph { width: 120px; height: 120px; }
-    .ts-panel-name  { font-size: 1.1rem; }
-    .ts-panel-price { font-size: 1.25rem; }
-    /* Reduce tilt on tablet — table fits better upright */
-    .ts-group { transform: rotateX(22deg) rotateZ(0deg); }
-}
-@media (max-width: 520px) {
-    .ts-panel-layout { grid-template-columns: 1fr; }
-    .ts-panel-img,.ts-panel-ph { width: 100%; height: 180px; border-radius: 16px; }
-    .ts-panel-ph { font-size: 4rem; }
-    /* Flatter tilt on mobile so full table circle is visible */
-    .ts-group { transform: rotateX(16deg) rotateZ(0deg); }
-    .ts-label { font-size: .58rem; bottom: -24px; }
+.ts-hint-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ts-ink-soft);
+    white-space: nowrap;
 }
 
-/* Dark mode — table scene is already dark, panel stays dark too */
-[data-theme="dark"] .ts-panel   { background: #0d1117; border-top-color: #30363d; }
-[data-theme="dark"] .ts-overlay { background: rgba(0,0,0,.7); }
+.ts-hint-text svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    opacity: 0.78;
+    flex-shrink: 0;
+}
 
-/* ── Showcase section wrapper ───────────────────────────── */
-.showcase-section {
-    background: linear-gradient(160deg, var(--dark) 0%, #0d1829 50%, #0a0f1e 100%);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+.ts-step-btn {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: rgba(246, 242, 235, 0.06);
+    color: var(--ts-ink-soft);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1.5rem 3rem;
-    position: relative;
-    overflow: hidden;
-    user-select: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Ambient glow blobs */
-.showcase-section::before,
-.showcase-section::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-}
-.showcase-section::before {
-    width: 600px; height: 600px;
-    background: radial-gradient(circle, rgba(233,69,96,.18) 0%, transparent 70%);
-    top: -150px; left: -150px;
-}
-.showcase-section::after {
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, rgba(15,52,96,.35) 0%, transparent 70%);
-    bottom: -100px; right: -100px;
+.ts-step-btn:hover {
+    background: rgba(246, 242, 235, 0.16);
+    border-color: var(--ts-border);
+    color: var(--ts-ink);
 }
 
-/* ── Header text ─────────────────────────────────────────── */
-.showcase-header {
-    text-align: center;
-    color: #fff;
-    margin-bottom: 2.5rem;
-    position: relative;
-    z-index: 2;
+.ts-step-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
 }
-.showcase-header h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 900;
-    letter-spacing: -.5px;
-    line-height: 1.1;
-    margin-bottom: .5rem;
+
+.ts-full-menu-link {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ts-ink-muted);
+    transition: color 0.2s ease;
+    white-space: nowrap;
 }
-.showcase-header h1 span { color: var(--primary); }
-.showcase-header p {
-    font-size: clamp(.9rem, 2vw, 1.1rem);
-    color: rgba(255,255,255,.65);
+
+.ts-full-menu-link:hover {
+    color: var(--ts-ink);
+}
+
+/* ── Focused Detail View Controls ── */
+.ts-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1rem;
     margin-bottom: 1.5rem;
 }
-.showcase-cta {
-    display: flex;
-    gap: .85rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
 
-/* ── 3D carousel stage ───────────────────────────────────── */
-.carousel-outer {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 900px;
-    /* perspective creates the 3D depth effect */
-    perspective: 1100px;
-    perspective-origin: 50% 50%;
-    cursor: grab;
-    touch-action: pan-y;
-    margin-bottom: 2rem;
-}
-.carousel-outer:active { cursor: grabbing; }
-
-.carousel-stage {
-    width: 100%;
-    height: 340px;
-    transform-style: preserve-3d;
-    /* rotation is driven by JS via transform: rotateY(Xdeg) */
-    transition: transform .05s linear;
-    position: relative;
-}
-
-/* ── Individual item card ────────────────────────────────── */
-.c-item {
-    position: absolute;
-    top: 50%; left: 50%;
-    /* width/height set by JS based on item count */
-    width: 190px;
-    margin-top: -125px;
-    margin-left: -95px;
-    transform-style: preserve-3d;
-    /* each item is rotated + pushed outward — set by JS */
-    cursor: pointer;
-    transition: transform .3s ease;
-}
-
-.c-card {
-    width: 100%; height: 250px;
-    border-radius: 20px;
-    overflow: hidden;
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.12);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06);
-    display: flex;
-    flex-direction: column;
-    transition: box-shadow .3s, border-color .3s;
-    backface-visibility: hidden;
-}
-.c-item:hover .c-card,
-.c-item.focused .c-card {
-    box-shadow: 0 24px 80px rgba(233,69,96,.35), 0 0 0 1.5px rgba(233,69,96,.6);
-    border-color: rgba(233,69,96,.5);
-}
-
-.c-img {
-    width: 100%; height: 170px;
-    object-fit: cover;
-    display: block;
-    border-radius: 20px 20px 0 0;
-}
-.c-ph {
-    width: 100%; height: 170px;
-    background: linear-gradient(135deg, rgba(233,69,96,.15), rgba(15,52,96,.2));
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 20px 20px 0 0;
-    font-size: 3rem;
-}
-
-.c-info {
-    padding: .6rem .85rem;
-    flex: 1;
-}
-.c-name {
-    font-size: .82rem;
-    font-weight: 700;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: .15rem;
-}
-.c-cat {
-    font-size: .65rem;
-    color: var(--primary);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    margin-bottom: .2rem;
-}
-.c-price {
-    font-size: .85rem;
-    font-weight: 800;
-    color: rgba(255,255,255,.85);
-}
-
-/* ── Carousel controls ───────────────────────────────────── */
-.carousel-controls {
-    display: flex;
+.ts-back-pill {
+    appearance: none;
+    display: inline-flex;
     align-items: center;
-    gap: 1.5rem;
-    position: relative;
-    z-index: 2;
-}
-.c-btn {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.1);
-    border: 1.5px solid rgba(255,255,255,.2);
-    color: #fff;
-    font-size: 1.1rem;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: background .2s, border-color .2s, transform .15s;
-    backdrop-filter: blur(4px);
-}
-.c-btn:hover {
-    background: rgba(233,69,96,.35);
-    border-color: rgba(233,69,96,.6);
-    transform: scale(1.08);
-}
-.c-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
-/* Dots */
-.c-dots {
-    display: flex;
-    gap: .4rem;
-}
-.c-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.25);
-    transition: background .2s, transform .2s;
-    cursor: pointer;
-}
-.c-dot.active {
-    background: var(--primary);
-    transform: scale(1.3);
-}
-
-/* Drag hint */
-.drag-hint {
-    font-size: .72rem;
-    color: rgba(255,255,255,.35);
-    margin-top: .6rem;
-    display: flex;
-    align-items: center;
-    gap: .35rem;
-}
-.drag-hint svg { width: 14px; height: 14px; fill: currentColor; }
-
-/* ── Detail drawer ───────────────────────────────────────── */
-.detail-drawer {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--dark);
-    border-top: 1px solid rgba(255,255,255,.1);
-    border-radius: 24px 24px 0 0;
-    padding: 1.5rem 1.5rem 2rem;
-    z-index: 500;
-    transform: translateY(100%);
-    transition: transform .35s cubic-bezier(.4,0,.2,1);
-    max-width: 540px;
-    margin: 0 auto;
-    box-shadow: 0 -20px 60px rgba(0,0,0,.5);
-}
-.detail-drawer.open { transform: translateY(0); }
-
-/* Handle bar */
-.drawer-handle {
-    width: 40px; height: 4px;
-    background: rgba(255,255,255,.2);
+    gap: 0.5rem;
+    padding: 0.52rem 1.05rem;
     border-radius: 999px;
-    margin: 0 auto 1.25rem;
+    border: 1px solid var(--ts-border);
+    background: rgba(16, 17, 21, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ts-ink);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ts-ease);
 }
 
-.drawer-inner { display: flex; gap: 1.25rem; align-items: flex-start; }
-
-.drawer-img {
-    width: 110px; height: 110px;
-    border-radius: 16px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid rgba(255,255,255,.1);
-}
-.drawer-ph {
-    width: 110px; height: 110px;
-    border-radius: 16px;
-    background: rgba(233,69,96,.15);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2.5rem;
-    flex-shrink: 0;
+.ts-back-pill:hover {
+    background: rgba(246, 242, 235, 0.14);
+    border-color: rgba(246, 242, 235, 0.45);
+    transform: translateX(-2px);
 }
 
-.drawer-body { flex: 1; min-width: 0; }
-.drawer-cat  { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--primary); margin-bottom: .25rem; }
-.drawer-name { font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: .4rem; line-height: 1.2; }
-.drawer-desc { font-size: .82rem; color: rgba(255,255,255,.55); line-height: 1.6; margin-bottom: .75rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.drawer-price { font-size: 1.3rem; font-weight: 900; color: #fff; margin-bottom: 1rem; }
-
-.drawer-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
-
-.btn-drawer-primary {
-    display: inline-flex; align-items: center; gap: .4rem;
-    padding: .6rem 1.2rem;
-    background: var(--primary); color: #fff;
-    border: none; border-radius: 10px;
-    font-size: .88rem; font-weight: 700; cursor: pointer;
-    text-decoration: none;
-    transition: opacity .2s;
+.ts-back-pill svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
 }
-.btn-drawer-primary:hover { opacity: .88; }
-.btn-drawer-primary svg { width: 16px; height: 16px; fill: currentColor; }
 
-.btn-drawer-close {
-    display: inline-flex; align-items: center;
-    padding: .6rem 1rem;
-    background: rgba(255,255,255,.08); color: rgba(255,255,255,.7);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
-    font-size: .88rem; font-weight: 600; cursor: pointer;
-    transition: background .2s;
+.ts-detail-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
 }
-.btn-drawer-close:hover { background: rgba(255,255,255,.14); }
 
-/* Drawer overlay */
-.drawer-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.55);
-    z-index: 499;
-    opacity: 0;
+.ts-detail-nav .ts-step-btn {
+    width: 34px;
+    height: 34px;
+    border-color: var(--ts-border-soft);
+    background: rgba(16, 17, 21, 0.56);
+}
+
+/* Outlined metadata pills */
+.ts-pill-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.ts-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.34rem 0.82rem;
+    border-radius: 999px;
+    border: 1px solid var(--ts-border-soft);
+    background: rgba(16, 17, 21, 0.48);
+    color: var(--ts-ink-soft);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.ts-meta-price {
+    color: var(--ts-ink);
+    border-color: rgba(217, 161, 91, 0.42);
+    background: rgba(217, 161, 91, 0.09);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Customization pills inside focused detail view */
+.ts-cust-area {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.ts-cust-group {
+    margin-bottom: 0.85rem;
+}
+
+.ts-cust-group-name {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ts-ink-muted);
+    margin-bottom: 0.45rem;
+}
+
+.ts-req {
+    color: var(--ts-accent);
+}
+
+.ts-cust-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.ts-opt {
+    appearance: none;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--ts-border-soft);
+    background: rgba(16, 17, 21, 0.56);
+    color: var(--ts-ink-soft);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.ts-opt:hover {
+    border-color: rgba(246, 242, 235, 0.48);
+    color: var(--ts-ink);
+}
+
+.ts-opt.checked {
+    background: var(--ts-ink);
+    border-color: var(--ts-ink);
+    color: #111214;
+}
+
+.ts-opt-price {
+    font-size: 0.72rem;
+    opacity: 0.78;
+    margin-left: 0.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Inline quantity & add to cart row */
+.ts-order-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    flex-wrap: wrap;
+    margin-top: 0.35rem;
+}
+
+.ts-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--ts-border);
+    background: rgba(16, 17, 21, 0.68);
+}
+
+.ts-qty button {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(246, 242, 235, 0.10);
+    color: var(--ts-ink);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease;
+}
+
+.ts-qty button:hover {
+    background: rgba(246, 242, 235, 0.24);
+}
+
+.ts-qty span {
+    min-width: 24px;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ts-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.ts-btn-add {
+    appearance: none;
+    flex: 1 1 210px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.82rem 1.4rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--ts-accent);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(233, 69, 96, 0.28);
+    transition: transform 0.2s var(--ts-ease), opacity 0.2s ease, box-shadow 0.2s ease;
+    font-variant-numeric: tabular-nums;
+}
+
+.ts-btn-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(233, 69, 96, 0.40);
+}
+
+.ts-btn-add.loading {
+    opacity: 0.65;
     pointer-events: none;
-    transition: opacity .3s;
 }
-.drawer-overlay.active {
+
+.ts-btn-add svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.ts-feedback {
+    min-height: 1.2rem;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.ts-feedback.show {
     opacity: 1;
+    transform: translateY(0);
+}
+
+.ts-feedback.success { color: #6ee7b7; }
+.ts-feedback.error   { color: #fca5a5; }
+
+.ts-detail-footer {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(246, 242, 235, 0.12);
+    width: 100%;
+}
+
+.ts-detail-link {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ts-ink-soft);
+    transition: color 0.2s ease;
+}
+
+.ts-detail-link:hover {
+    color: var(--ts-ink);
+}
+
+.ts-login-note {
+    font-size: 0.76rem;
+    color: var(--ts-ink-muted);
+}
+
+/* ── 3D Stage & Camera Dolly ── */
+.ts-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ts-showcase.is-dragging .ts-stage {
+    cursor: grabbing;
+}
+
+.ts-showcase.is-zoomed .ts-stage {
+    cursor: zoom-out;
+}
+
+.ts-camera-wrap {
+    position: absolute;
+    pointer-events: none;
+}
+
+.ts-camera {
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform 0.9s var(--ts-ease);
+    perspective: 1500px;
+}
+
+.ts-table-tilt {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s var(--ts-ease);
+}
+
+.ts-showcase:not(.is-zoomed):not(.is-dragging) .ts-table-tilt {
+    transition: transform 0.14s ease-out;
+}
+
+.ts-table {
+    position: relative;
+    border-radius: 50%;
     pointer-events: auto;
 }
 
-/* ── Showcase search bar ─────────────────────────────────── */
-.showcase-search {
-    display: flex;
-    background: rgba(255,255,255,.08);
-    border: 1.5px solid rgba(255,255,255,.15);
-    border-radius: 999px;
+/* Stationary ambient contact shadow cast onto the dark linen */
+.ts-table-shadow {
+    position: absolute;
+    inset: -3.5%;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow:
+        0 42px 90px rgba(0, 0, 0, 0.92),
+        -26px 24px 68px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+/* Rotating wooden wheel */
+.ts-wheel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* Smoked walnut circular tabletop with plank seams & fine grain */
+.ts-wood-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
     overflow: hidden;
-    max-width: 420px;
+    background:
+        radial-gradient(circle at 46% 42%,
+            #6a4126 0%,
+            #533019 30%,
+            #3d2111 62%,
+            #261308 86%,
+            #160a04 100%);
+    border: 1px solid rgba(255, 212, 168, 0.12);
+    box-shadow:
+        inset 0 2px 10px rgba(255, 214, 170, 0.16),
+        inset 0 0 0 10px rgba(28, 13, 6, 0.42),
+        inset 0 0 70px rgba(0, 0, 0, 0.58);
+}
+
+/* Subtle horizontal walnut plank divisions */
+.ts-wood-planks {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 200, 145, 0.025) 0%,
+            rgba(255, 200, 145, 0.025) 11.8%,
+            rgba(10, 4, 2, 0.34) 12%,
+            rgba(20, 9, 4, 0.06) 12.4%,
+            rgba(0, 0, 0, 0.08) 23.8%,
+            rgba(10, 4, 2, 0.38) 24%,
+            rgba(255, 205, 155, 0.035) 24.3%,
+            transparent 35.8%,
+            rgba(10, 4, 2, 0.30) 36%
+        );
+    opacity: 0.72;
+}
+
+/* Fine organic wood grain striations */
+.ts-wood-grain {
+    position: absolute;
+    inset: -10%;
+    border-radius: 50%;
+    background:
+        repeating-linear-gradient(
+            89deg,
+            transparent 0px,
+            transparent 5px,
+            rgba(18, 7, 2, 0.14) 5px,
+            rgba(18, 7, 2, 0.14) 6.5px,
+            transparent 6.5px,
+            transparent 16px,
+            rgba(255, 200, 140, 0.032) 16px,
+            rgba(255, 200, 140, 0.032) 17.5px
+        ),
+        repeating-radial-gradient(
+            ellipse 140% 24% at 48% 22%,
+            transparent 0px,
+            transparent 10px,
+            rgba(14, 5, 1, 0.11) 10px,
+            rgba(14, 5, 1, 0.11) 12px
+        );
+    mix-blend-mode: soft-light;
+    opacity: 0.85;
+}
+
+/* Recessed outer rim groove */
+.ts-wood-ring {
+    position: absolute;
+    inset: 3.2%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 208, 158, 0.08);
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.36);
+}
+
+/* Center inlaid brass ring (matching minimalist fine-dining lazy-susan detail) */
+.ts-center-inlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 17.5%;
+    height: 17.5%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.42);
+    box-shadow:
+        inset 0 2px 12px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(255, 214, 168, 0.08);
+    background: radial-gradient(circle at 42% 38%, rgba(120, 74, 38, 0.25) 0%, rgba(28, 13, 6, 0.45) 100%);
+    pointer-events: none;
+}
+
+.ts-brass-ring {
+    position: absolute;
+    inset: 28%;
+    border-radius: 50%;
+    background:
+        conic-gradient(from 32deg, #7c5b32, #e5c48d, #6b4c27, #f1d9ad, #5c3f1f, #c9a36a, #7c5b32);
+    padding: 3px;
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.78;
+}
+
+/* Stationary overhead warm-left lighting overlay (does not rotate with wood) */
+.ts-lighting {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 68% 68% at 24% 26%, rgba(255, 224, 184, 0.14) 0%, rgba(255, 194, 132, 0.04) 38%, transparent 66%),
+        radial-gradient(circle at 78% 72%, rgba(0, 0, 0, 0.44) 0%, transparent 62%);
+    box-shadow: inset 18px 18px 46px rgba(255, 214, 168, 0.05), inset -28px -28px 72px rgba(0, 0, 0, 0.46);
+}
+
+/* ── Dish Plates Container ── */
+.ts-items {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+.ts-item {
+    position: absolute;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 50%;
+    outline: none;
+}
+
+.ts-plate-upright {
+    position: relative;
     width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* Consistent directional cast shadow resting on the walnut wood */
+.ts-plate-shadow {
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(11%, 14%) scale(1.03);
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.44) 55%, transparent 74%);
+    filter: blur(10px);
+    opacity: 0.9;
+    transition: transform 0.38s var(--ts-ease), opacity 0.38s ease, filter 0.38s ease;
+}
+
+.ts-item:hover .ts-plate-shadow {
+    transform: translate(13%, 17%) scale(1.08);
+    filter: blur(14px);
+}
+
+/* Matte stoneware ceramic plate */
+.ts-plate {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 5.5%;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 32% 28%, #f2ece2 0%, #cfc6b8 42%, #8e8579 78%, #5e564c 100%);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.6),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.38),
+        0 3px 10px rgba(0, 0, 0, 0.55);
+    transition: transform 0.42s var(--ts-ease), box-shadow 0.42s var(--ts-ease), background 0.35s ease;
+}
+
+/* Subtle glossy specular rim glaze across every ceramic plate */
+.ts-plate-glaze {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse 68% 44% at 32% 18%, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+}
+
+.ts-plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+    box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+        0 0 0 1px rgba(0, 0, 0, 0.22);
+    filter: contrast(1.04) saturate(1.06);
+    pointer-events: none;
+    transition: filter 0.35s ease, transform 0.42s var(--ts-ease);
+}
+
+.ts-emoji {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    background:
+        radial-gradient(circle at 38% 32%, #3a2d24 0%, #221813 58%, #130c09 100%);
+    box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* Hover / focus / active states */
+.ts-item:hover .ts-plate,
+.ts-item:focus-visible .ts-plate {
+    transform: translateY(-4px) scale(1.035);
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.32),
+        0 0 0 2px rgba(217, 161, 91, 0.52),
+        0 16px 34px rgba(0, 0, 0, 0.65);
+}
+
+.ts-item:hover .ts-plate img {
+    filter: contrast(1.06) saturate(1.12) brightness(1.05);
+}
+
+.ts-item.active .ts-plate {
+    background:
+        radial-gradient(circle at 32% 28%, #fbf7f0 0%, #e0d6c7 44%, #9c9183 80%, #635a4f 100%);
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.32),
+        0 0 0 2px rgba(246, 242, 235, 0.48),
+        0 16px 38px rgba(0, 0, 0, 0.72);
+}
+
+/* Hide hover label in zoomed mode so hero plate stays pure */
+.ts-plate-label {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translate(-50%, 6px);
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(12, 13, 16, 0.86);
+    border: 1px solid rgba(246, 242, 235, 0.2);
     backdrop-filter: blur(8px);
-    transition: border-color .2s;
-}
-.showcase-search:focus-within {
-    border-color: rgba(233,69,96,.6);
-}
-.showcase-search input {
-    flex: 1; border: none; outline: none;
-    padding: .65rem 1.1rem;
-    font-size: .9rem; font-family: inherit;
-    color: #fff; background: transparent;
-}
-.showcase-search input::placeholder { color: rgba(255,255,255,.4); }
-.showcase-search button {
-    background: var(--primary); color: #fff; border: none;
-    padding: .65rem 1.2rem; cursor: pointer;
-    font-size: .88rem; font-weight: 700;
-    display: flex; align-items: center; gap: .35rem;
-    transition: opacity .2s;
-}
-.showcase-search button:hover { opacity: .88; }
-.showcase-search button svg { width: 16px; height: 16px; fill: currentColor; }
-
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width: 768px) {
-    .carousel-stage { height: 290px; }
-    .c-item  { width: 155px; margin-left: -77px; margin-top: -105px; }
-    .c-card  { height: 210px; }
-    .c-img   { height: 140px; }
-    .c-ph    { height: 140px; }
-    .showcase-header { margin-bottom: 1.75rem; }
-    .detail-drawer { max-width: 100%; }
-}
-@media (max-width: 480px) {
-    .carousel-stage { height: 250px; }
-    .c-item  { width: 130px; margin-left: -65px; margin-top: -88px; }
-    .c-card  { height: 176px; }
-    .c-img   { height: 118px; }
-    .c-ph    { height: 118px; font-size: 2.2rem; }
-    .c-name  { font-size: .75rem; }
-    .c-price { font-size: .78rem; }
-    .drawer-inner { flex-direction: column; }
-    .drawer-img,.drawer-ph { width: 100%; height: 160px; border-radius: 12px; }
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--ts-ink);
+    font-family: var(--ts-sans);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.22s ease, transform 0.26s var(--ts-ease);
 }
 
-/* ── Dark mode ───────────────────────────────────────────── */
-/* The showcase is already dark — no changes needed for dark theme */
-[data-theme="dark"] .detail-drawer { background: #0d1117; border-top-color: #30363d; }
+.ts-showcase:not(.is-zoomed) .ts-item:hover .ts-plate-label,
+.ts-showcase:not(.is-zoomed) .ts-item:focus-visible .ts-plate-label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Zoomed focus: gently soften non-active neighboring dishes peeking at the edges */
+.ts-showcase.is-zoomed .ts-item:not(.active) {
+    opacity: 0.62;
+    transition: opacity 0.6s var(--ts-ease);
+}
+
+.ts-showcase.is-zoomed .ts-item.active .ts-plate {
+    box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.82),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.36),
+        0 18px 46px rgba(0, 0, 0, 0.78);
+}
+
+/* ── Tablet & Mobile Responsive Stacked Layout ── */
+@media (max-width: 900px) {
+    .ts-showcase {
+        height: auto;
+        min-height: calc(100vh - 64px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ts-vignette {
+        background:
+            radial-gradient(ellipse 85% 55% at 50% 82%, rgba(214, 146, 82, 0.16) 0%, transparent 72%),
+            linear-gradient(180deg, rgba(7, 8, 10, 0.82) 0%, rgba(7, 8, 10, 0.56) 50%, rgba(7, 8, 10, 0.18) 100%);
+    }
+
+    .ts-left {
+        width: 100%;
+        height: auto;
+        min-height: 300px;
+        padding: 2rem 1.5rem 1.25rem;
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .ts-view {
+        position: relative;
+        left: auto;
+        right: auto;
+        width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+
+    .ts-view-detail {
+        display: none;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+    }
+
+    .ts-showcase.is-zoomed .ts-view-overview {
+        display: none;
+    }
+
+    .ts-showcase.is-zoomed .ts-view-detail {
+        display: flex;
+        opacity: 1;
+        transform: none;
+        filter: none;
+        pointer-events: auto;
+    }
+
+    .ts-course-row,
+    .ts-overview-actions,
+    .ts-overview-footer,
+    .ts-pill-strip,
+    .ts-cust-options,
+    .ts-order-row,
+    .ts-detail-footer {
+        justify-content: center;
+    }
+
+    .ts-dish-name {
+        font-size: clamp(2.4rem, 9.2vw, 3.6rem);
+    }
+
+    .ts-dish-desc {
+        max-width: 520px;
+        margin-bottom: 1.35rem;
+    }
+
+    .ts-stage {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: 330px;
+        flex-shrink: 0;
+    }
+
+    .ts-showcase.is-zoomed .ts-stage {
+        height: 290px;
+    }
+
+    .ts-detail-top {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .ts-left {
+        padding: 1.5rem 1.15rem 1rem;
+    }
+
+    .ts-stage {
+        height: 280px;
+    }
+
+    .ts-showcase.is-zoomed .ts-stage {
+        height: 240px;
+    }
+
+    .ts-hint-text {
+        font-size: 0.72rem;
+    }
+
+    .ts-btn-add {
+        flex-basis: 100%;
+    }
+}
+
+/* ── Reduced Motion Support ── */
+@media (prefers-reduced-motion: reduce) {
+    .ts-backdrop,
+    .ts-vignette,
+    .ts-view,
+    .ts-dish-copy,
+    .ts-camera,
+    .ts-table-tilt,
+    .ts-plate,
+    .ts-plate-shadow,
+    .ts-plate-label {
+        transition-duration: 0.01ms !important;
+    }
+}
