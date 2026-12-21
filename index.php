@@ -17,49 +17,113 @@ $loggedIn = !empty($_SESSION['user_id']);
 $userId   = $loggedIn ? (int)$_SESSION['user_id'] : 0;
 $userName = $_SESSION['user_name'] ?? '';
 
-// ── Table items: up to 8, images prioritised ───────────────
-$tableStmt = $pdo->query(
-    "SELECT m.id, m.food_name, m.description, m.price, m.image, m.category_id,
-            c.category_name
-     FROM menu_items m
-     JOIN categories c ON c.id = m.category_id
-     WHERE m.availability = 1
-     ORDER BY (m.image IS NOT NULL AND m.image != '') DESC,
-              m.created_at DESC
-     LIMIT 8"
-);
-$tableItems = $tableStmt->fetchAll();
+// ── Scalable 3D Table Feed (fixed 8 seats per table set) ─────
+define('MENUQR_TABLE_SLOTS', 8);
 
-// Emoji fallback by category keyword
-function categoryEmoji(string $cat): string {
-    $map = ['drink'=>'🥤','juice'=>'🧃','coffee'=>'☕','tea'=>'🍵',
-            'burger'=>'🍔','pizza'=>'🍕','pasta'=>'🍝','salad'=>'🥗',
-            'dessert'=>'🍰','chicken'=>'🍗','beef'=>'🥩','soup'=>'🍜',
-            'sandwich'=>'🥪','rice'=>'🍚','fish'=>'🐟','shrimp'=>'🍤'];
+function menuItemIconKey(string $cat): string {
+    $map = [
+        'coffee' => 'cup', 'espresso' => 'cup', 'tea' => 'cup', 'macchiato' => 'cup', 'latte' => 'cup',
+        'drink' => 'glass', 'juice' => 'glass', 'beverage' => 'glass', 'cocktail' => 'glass', 'wine' => 'glass', 'smoothie' => 'glass', 'soda' => 'glass',
+        'burger' => 'burger', 'sandwich' => 'burger',
+        'pizza' => 'pizza',
+        'pasta' => 'bowl', 'soup' => 'bowl', 'salad' => 'bowl', 'rice' => 'bowl', 'noodle' => 'bowl',
+        'dessert' => 'cake', 'cake' => 'cake', 'sweet' => 'cake', 'pastry' => 'cake',
+    ];
     $lower = strtolower($cat);
-    foreach ($map as $key => $emoji) {
-        if (str_contains($lower, $key)) return $emoji;
+    foreach ($map as $key => $iconKey) {
+        if (str_contains($lower, $key)) return $iconKey;
     }
-    return '🍽️';
+    return 'cloche';
 }
 
-// Build JSON data for JS
-$tableData = array_map(function($item) {
-    $img    = $item['image'] ?? '';
-    $hasImg = $img !== '' && file_exists(__DIR__ . '/uploads/menu/' . $img);
-    return [
-        'id'       => (int)$item['id'],
-        'name'     => $item['food_name'],
-        'category' => $item['category_name'],
-        'price'    => number_format((float)$item['price'], 2),
-        'priceRaw' => (float)$item['price'],
-        'desc'     => $item['description'] ?? '',
-        'img'      => $hasImg ? '/uploads/menu/' . rawurlencode($img) : '',
-        'emoji'    => categoryEmoji($item['category_name']),
-    ];
-}, $tableItems);
+function fetchTableSlice(PDO $pdo, int $categoryId, int $page, int $perPage, string $baseDir): array {
+    $perPage = max(1, min(8, $perPage));
+    $page    = max(1, $page);
 
-// ── Sections below the showcase ────────────────────────────
+    $where  = 'WHERE m.availability = 1';
+    $params = [];
+    if ($categoryId > 0) {
+        $where   .= ' AND m.category_id = ?';
+        $params[] = $categoryId;
+    }
+
+    // Total matching available items (supports hundreds/thousands smoothly)
+    $countStmt = $pdo->prepare("SELECT COUNT(*) FROM menu_items m $where");
+    $countStmt->execute($params);
+    $total = (int)$countStmt->fetchColumn();
+
+    $totalPages = max(1, (int)ceil($total / $perPage));
+    if ($page > $totalPages) {
+        $page = $totalPages;
+    }
+    $offset = ($page - 1) * $perPage;
+
+    // Prioritize items with photography, then popularity (non-cancelled orders), then newest
+    $sql = "SELECT m.id, m.food_name, m.description, m.price, m.image, m.category_id,
+                   c.category_name,
+                   COUNT(oi.id) AS order_count
+            FROM menu_items m
+            JOIN categories c ON c.id = m.category_id
+            LEFT JOIN order_items oi ON oi.menu_item_id = m.id
+            LEFT JOIN orders o ON o.id = oi.order_id AND o.status <> 'cancelled'
+            $where
+            GROUP BY m.id, m.food_name, m.description, m.price, m.image, m.category_id, c.category_name, m.created_at
+            ORDER BY (m.image IS NOT NULL AND m.image != '') DESC,
+                     order_count DESC,
+                     m.created_at DESC,
+                     m.id DESC
+            LIMIT ? OFFSET ?";
+
+    $stmt = $pdo->prepare($sql);
+    $idx  = 1;
+    foreach ($params as $p) {
+        $stmt->bindValue($idx++, (int)$p, PDO::PARAM_INT);
+    }
+    $stmt->bindValue($idx++, $perPage, PDO::PARAM_INT);
+    $stmt->bindValue($idx++, $offset, PDO::PARAM_INT);
+    $stmt->execute();
+    $rows = $stmt->fetchAll();
+
+    $items = array_map(function($item) use ($baseDir) {
+        $img    = $item['image'] ?? '';
+        $hasImg = $img !== '' && file_exists($baseDir . '/uploads/menu/' . $img);
+        $desc   = trim((string)($item['description'] ?? ''));
+        return [
+            'id'       => (int)$item['id'],
+            'name'     => (string)$item['food_name'],
+            'category' => (string)$item['category_name'],
+            'catId'    => (int)$item['category_id'],
+            'price'    => number_format((float)$item['price'], 2),
+            'priceRaw' => (float)$item['price'],
+            'desc'     => $desc,
+            'img'      => $hasImg ? '/uploads/menu/' . rawurlencode($img) : '',
+            'icon'     => menuItemIconKey((string)$item['category_name']),
+        ];
+    }, $rows);
+
+    return [
+        'items'       => $items,
+        'total'       => $total,
+        'page'        => $page,
+        'per_page'    => $perPage,
+        'total_pages' => $totalPages,
+        'category_id' => $categoryId,
+    ];
+}
+
+// Lightweight JSON feed for switching table categories / paginating sets
+if (isset($_GET['ts_feed']) && $_GET['ts_feed'] === '1') {
+    header('Content-Type: application/json; charset=utf-8');
+    $reqCat  = isset($_GET['category']) ? max(0, (int)$_GET['category']) : 0;
+    $reqPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+    echo json_encode(
+        fetchTableSlice($pdo, $reqCat, $reqPage, MENUQR_TABLE_SLOTS, __DIR__),
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT
+    );
+    exit;
+}
+
+// ── Sections & initial curated table slice ─────────────────
 $catStmt = $pdo->query(
     "SELECT c.id, c.category_name, COUNT(m.id) AS item_count
      FROM categories c
@@ -67,6 +131,11 @@ $catStmt = $pdo->query(
      GROUP BY c.id ORDER BY c.category_name ASC"
 );
 $categories = $catStmt->fetchAll();
+
+$initialTableSlice = fetchTableSlice($pdo, 0, 1, MENUQR_TABLE_SLOTS, __DIR__);
+$tableData         = $initialTableSlice['items'];
+$totalMenuItems    = $initialTableSlice['total'];
+$tableTotalPages   = $initialTableSlice['total_pages'];
 
 if ($loggedIn) {
     $recommendedItems = getPersonalRecommendations($pdo, $userId, 6);
@@ -145,48 +214,76 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
 
 <!-- =========================================================
      INTERACTIVE 3D DINING TABLE SHOWCASE
-     Overview (revolving table) <-> Zoomed-in dish detail view
+     Fixed 8-seat curated turntable + category/set paging
+     + lifted 3D plate detail stage with description aside image
      ========================================================= -->
-<?php if (!empty($tableItems)):
-    $firstItem = $tableItems[0];
-    $firstTitle = $firstItem['food_name'];
-    $commaPos = strpos($firstTitle, ',');
-    if ($commaPos !== false) {
+<?php if (!empty($tableData)):
+    $firstItem  = $tableData[0];
+    $firstTitle = $firstItem['name'];
+    $commaPos   = strpos($firstTitle, ',');
+    if ($commaPos !== false && $commaPos < strlen($firstTitle) - 1) {
         $firstTitleHtml = htmlspecialchars(substr($firstTitle, 0, $commaPos + 1), ENT_QUOTES, 'UTF-8')
             . ' <em>' . htmlspecialchars(trim(substr($firstTitle, $commaPos + 1)), ENT_QUOTES, 'UTF-8') . '</em>';
     } else {
         $firstTitleHtml = htmlspecialchars($firstTitle, ENT_QUOTES, 'UTF-8');
     }
+    $firstHasDesc = $firstItem['desc'] !== '';
 ?>
 <section class="ts-showcase" id="tsShowcase" aria-label="Interactive 3D menu showcase" data-mode="overview">
 
-    <!-- Dark linen backdrop & ambient warm light layers -->
+    <!-- Woven dark linen backdrop & warm studio lighting -->
     <div class="ts-backdrop" aria-hidden="true"></div>
     <div class="ts-vignette" aria-hidden="true"></div>
 
-    <!-- LEFT EDITORIAL PANEL (Overview + Focused Detail states) -->
+    <!-- OVERVIEW LEFT EDITORIAL COLUMN -->
     <div class="ts-left" id="tsLeft">
+        <div class="ts-view-overview" id="tsOverviewView">
 
-        <!-- OVERVIEW VIEW -->
-        <div class="ts-view ts-view-overview" id="tsOverviewView">
+            <?php if (count($categories) > 1): ?>
+            <div class="ts-cat-rail" id="tsCatRail" role="tablist" aria-label="Filter dishes on table">
+                <button type="button" class="ts-cat-chip active" data-cat="0" role="tab" aria-selected="true">
+                    All <span class="ts-chip-count"><?= (int)$totalMenuItems ?></span>
+                </button>
+                <?php foreach ($categories as $cat): ?>
+                <button type="button" class="ts-cat-chip" data-cat="<?= (int)$cat['id'] ?>" role="tab" aria-selected="false">
+                    <?= htmlspecialchars($cat['category_name'], ENT_QUOTES, 'UTF-8') ?>
+                    <span class="ts-chip-count"><?= (int)$cat['item_count'] ?></span>
+                </button>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+
             <div class="ts-course-row">
-                <span class="ts-course-text">Course <span id="tsCourseNum">1</span> of <?= count($tableItems) ?></span>
+                <span class="ts-course-text">
+                    <span id="tsCourseLabel">Course <span id="tsCourseNum">1</span> of <span id="tsCourseTotal"><?= count($tableData) ?></span></span>
+                </span>
                 <div class="ts-progress" id="tsProgress" role="tablist" aria-label="Select dish">
-                    <?php foreach ($tableItems as $i => $ti): ?>
+                    <?php foreach ($tableData as $i => $ti): ?>
                         <button type="button"
                                 class="ts-seg<?= $i === 0 ? ' active' : '' ?>"
                                 data-idx="<?= $i ?>"
                                 role="tab"
                                 aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"
-                                aria-label="View <?= htmlspecialchars($ti['food_name'], ENT_QUOTES, 'UTF-8') ?>"></button>
+                                aria-label="View <?= htmlspecialchars($ti['name'], ENT_QUOTES, 'UTF-8') ?>"></button>
                     <?php endforeach; ?>
                 </div>
             </div>
 
+            <!-- Table-set pager (auto-shown when matching items exceed 8) -->
+            <div class="ts-set-pager" id="tsSetPager"<?= $tableTotalPages <= 1 ? ' hidden' : '' ?>>
+                <button type="button" class="ts-pager-btn" id="tsSetPrevBtn" aria-label="Previous table set">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                </button>
+                <span class="ts-pager-label" id="tsSetLabel">Table 1 of <?= (int)$tableTotalPages ?> · <?= (int)$totalMenuItems ?> items</span>
+                <button type="button" class="ts-pager-btn" id="tsSetNextBtn" aria-label="Next table set">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </button>
+            </div>
+
             <div class="ts-dish-copy" id="tsOverviewCopy">
                 <h1 class="ts-dish-name" id="tsDishName"><?= $firstTitleHtml ?></h1>
-                <div class="ts-dish-cat" id="tsDishCat"><?= htmlspecialchars($firstItem['category_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                <p class="ts-dish-desc" id="tsDishDesc"><?= htmlspecialchars($firstItem['description'] ?: 'Select this dish on the table to customize and order.', ENT_QUOTES, 'UTF-8') ?></p>
+                <div class="ts-dish-cat" id="tsDishCat"><?= htmlspecialchars($firstItem['category'], ENT_QUOTES, 'UTF-8') ?></div>
+                <p class="ts-dish-desc" id="tsDishDesc"<?= $firstHasDesc ? '' : ' hidden' ?>><?= $firstHasDesc ? htmlspecialchars($firstItem['desc'], ENT_QUOTES, 'UTF-8') : '' ?></p>
             </div>
 
             <div class="ts-overview-actions">
@@ -201,7 +298,7 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
                 <button type="button" class="ts-btn-primary" id="tsInspectBtn">
                     Inspect &amp; Order
                 </button>
-                <span class="ts-price-inline" id="tsDishPrice">Birr <?= number_format((float)$firstItem['price'], 2) ?></span>
+                <span class="ts-price-inline" id="tsDishPrice">Birr <?= $firstItem['price'] ?></span>
             </div>
 
             <div class="ts-overview-footer">
@@ -217,96 +314,116 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
                     </button>
                 </div>
-                <a class="ts-full-menu-link" href="/menu.php">Full Menu →</a>
-            </div>
-        </div>
-
-        <!-- FOCUSED DETAIL VIEW (shown when zoomed onto a plate) -->
-        <div class="ts-view ts-view-detail" id="tsDetailView" aria-hidden="true">
-            <div class="ts-detail-top">
-                <button type="button" class="ts-back-pill" id="tsBackBtn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-                    Back to the table
-                </button>
-                <div class="ts-detail-nav">
-                    <button type="button" class="ts-step-btn" id="tsDetailPrevBtn" aria-label="Previous dish" title="Previous dish">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                    </button>
-                    <button type="button" class="ts-step-btn" id="tsDetailNextBtn" aria-label="Next dish" title="Next dish">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="ts-course-row">
-                <span class="ts-course-text">Course <span id="tsDetailCourseNum">1</span> of <?= count($tableItems) ?></span>
-                <div class="ts-progress" id="tsDetailProgress" aria-hidden="true">
-                    <?php foreach ($tableItems as $i => $ti): ?>
-                        <button type="button" class="ts-seg<?= $i === 0 ? ' active' : '' ?>" data-idx="<?= $i ?>" tabindex="-1"></button>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <div class="ts-dish-copy" id="tsDetailCopy">
-                <h2 class="ts-dish-name ts-dish-name-detail" id="tsDetailName"><?= $firstTitleHtml ?></h2>
-                <p class="ts-dish-desc ts-dish-desc-detail" id="tsDetailDesc"><?= htmlspecialchars($firstItem['description'] ?: 'Freshly prepared to order.', ENT_QUOTES, 'UTF-8') ?></p>
-
-                <div class="ts-pill-strip" id="tsDetailMeta">
-                    <span class="ts-meta-pill" id="tsDetailCat"><?= htmlspecialchars($firstItem['category_name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="ts-meta-pill ts-meta-price" id="tsDetailBasePrice">Birr <?= number_format((float)$firstItem['price'], 2) ?></span>
-                </div>
-            </div>
-
-            <!-- Live customization options from /user/customize.php -->
-            <div class="ts-cust-area" id="tsCustArea"></div>
-
-            <!-- Inline order row -->
-            <div class="ts-order-row">
-                <div class="ts-qty" aria-label="Quantity">
-                    <button type="button" id="tsQtyDec" aria-label="Decrease quantity">−</button>
-                    <span id="tsQtyVal">1</span>
-                    <button type="button" id="tsQtyInc" aria-label="Increase quantity">+</button>
-                </div>
-                <button type="button" class="ts-btn-add" id="tsAddBtn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
-                    <span id="tsAddLabel">Add to Cart — Birr <?= number_format((float)$firstItem['price'], 2) ?></span>
-                </button>
-            </div>
-
-            <div class="ts-feedback" id="tsFeedback" role="status" aria-live="polite"></div>
-
-            <div class="ts-detail-footer">
-                <a class="ts-detail-link" id="tsViewFullLink" href="/menu.php?search=<?= rawurlencode($firstItem['food_name']) ?>">View full details →</a>
-                <?php if (!$loggedIn): ?>
-                    <span class="ts-login-note">Sign in required to order</span>
-                <?php endif; ?>
+                <a class="ts-full-menu-link" id="tsFullMenuLink" href="/menu.php">
+                    <?= $totalMenuItems > MENUQR_TABLE_SLOTS ? 'Search all ' . (int)$totalMenuItems . ' →' : 'Full Menu →' ?>
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- 3D ROTATING TABLE STAGE -->
+    <!-- 3D ROTATING WALNUT TABLE STAGE (recedes & blurs into DOF in Detail mode) -->
     <div class="ts-stage" id="tsStage">
         <div class="ts-camera-wrap" id="tsCameraWrap">
             <div class="ts-camera" id="tsCamera">
                 <div class="ts-table-tilt" id="tsTableTilt">
                     <div class="ts-table" id="tsTable">
-                        <!-- Stationary contact shadow under table -->
                         <div class="ts-table-shadow" aria-hidden="true"></div>
-                        <!-- Outer beveled wooden rim (spins with table) -->
+                        <div class="ts-table-bevel" aria-hidden="true"></div>
                         <div class="ts-wheel" id="tsWheel">
                             <div class="ts-wood-disc" aria-hidden="true">
                                 <div class="ts-wood-planks"></div>
                                 <div class="ts-wood-grain"></div>
-                                <div class="ts-wood-ring"></div>
+                                <div class="ts-wood-grooves"></div>
                             </div>
                             <div class="ts-center-inlay" aria-hidden="true">
                                 <div class="ts-brass-ring"></div>
                             </div>
                             <div class="ts-items" id="tsItems"></div>
                         </div>
-                        <!-- Stationary overhead directional lighting over rotating wood -->
                         <div class="ts-lighting" aria-hidden="true"></div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEDICATED 3D LIFTED DETAIL STAGE (dish image + description side-by-side) -->
+    <div class="ts-detail-layer" id="tsDetailLayer" aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="tsDetailName">
+        <div class="ts-detail-scrim" id="tsDetailScrim"></div>
+
+        <div class="ts-detail-grid" id="tsDetailGrid">
+            <!-- Aside editorial info & ordering panel -->
+            <div class="ts-detail-info" id="tsDetailInfo">
+                <div class="ts-detail-top">
+                    <button type="button" class="ts-back-pill" id="tsBackBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                        Back to the table
+                    </button>
+                    <div class="ts-detail-nav">
+                        <button type="button" class="ts-step-btn" id="tsDetailPrevBtn" aria-label="Previous dish" title="Previous dish">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                        </button>
+                        <button type="button" class="ts-step-btn" id="tsDetailNextBtn" aria-label="Next dish" title="Next dish">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ts-course-row">
+                    <span class="ts-course-text">Course <span id="tsDetailCourseNum">1</span> of <span id="tsDetailCourseTotal"><?= count($tableData) ?></span></span>
+                    <div class="ts-progress" id="tsDetailProgress" aria-hidden="true">
+                        <?php foreach ($tableData as $i => $ti): ?>
+                            <button type="button" class="ts-seg<?= $i === 0 ? ' active' : '' ?>" data-idx="<?= $i ?>" tabindex="-1"></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="ts-dish-copy" id="tsDetailCopy">
+                    <h2 class="ts-dish-name ts-dish-name-detail" id="tsDetailName"><?= $firstTitleHtml ?></h2>
+                    <div class="ts-pill-strip" id="tsDetailMeta">
+                        <span class="ts-meta-pill" id="tsDetailCat"><?= htmlspecialchars($firstItem['category'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="ts-meta-pill ts-meta-price" id="tsDetailBasePrice">Birr <?= $firstItem['price'] ?></span>
+                    </div>
+                    <p class="ts-dish-desc ts-dish-desc-detail" id="tsDetailDesc"<?= $firstHasDesc ? '' : ' hidden' ?>><?= $firstHasDesc ? htmlspecialchars($firstItem['desc'], ENT_QUOTES, 'UTF-8') : '' ?></p>
+                </div>
+
+                <div class="ts-cust-area" id="tsCustArea"></div>
+
+                <div class="ts-order-row">
+                    <div class="ts-qty" aria-label="Quantity">
+                        <button type="button" id="tsQtyDec" aria-label="Decrease quantity">−</button>
+                        <span id="tsQtyVal">1</span>
+                        <button type="button" id="tsQtyInc" aria-label="Increase quantity">+</button>
+                    </div>
+                    <button type="button" class="ts-btn-add" id="tsAddBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
+                        <span id="tsAddLabel">Add to Cart — Birr <?= $firstItem['price'] ?></span>
+                    </button>
+                </div>
+
+                <div class="ts-feedback" id="tsFeedback" role="status" aria-live="polite"></div>
+
+                <div class="ts-detail-footer">
+                    <a class="ts-detail-link" id="tsViewFullLink" href="/menu.php?search=<?= rawurlencode($firstItem['name']) ?>">View full details →</a>
+                    <?php if (!$loggedIn): ?>
+                        <span class="ts-login-note">Sign in required to order</span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <!-- Interactive 3D lifted ceramic dish pedestal -->
+            <div class="ts-hero-stage" id="tsHeroStage">
+                <div class="ts-hero-floor-shadow" id="tsHeroShadow" aria-hidden="true"></div>
+                <div class="ts-hero-rotor" id="tsHeroRotor">
+                    <div class="ts-hero-slab" id="tsHeroSlab">
+                        <div class="ts-hero-rim-depth" aria-hidden="true"></div>
+                        <div class="ts-hero-plate" id="tsHeroPlate"></div>
+                        <div class="ts-hero-specular" id="tsHeroSpecular" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="ts-hero-caption" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                    Move cursor or drag to tilt plate in 3D
                 </div>
             </div>
         </div>
@@ -418,65 +535,97 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
 <!-- =========================================================
      INTERACTIVE 3D DINING TABLE JAVASCRIPT
      ========================================================= -->
-<?php if (!empty($tableItems)): ?>
+<?php if (!empty($tableData)): ?>
 <script>
 (function() {
 'use strict';
 
-var ITEMS  = <?= json_encode($tableData, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
-var N      = ITEMS.length;
-var CSRF   = <?= json_encode(csrfToken()) ?>;
-var LOGGED = <?= $loggedIn ? 'true' : 'false' ?>;
+// ── Server-seeded configuration & initial slice (max 8 seats) ─
+var INITIAL_ITEMS = <?= json_encode($tableData, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+var TABLE_SLOTS   = <?= (int)MENUQR_TABLE_SLOTS ?>;
+var CSRF          = <?= json_encode(csrfToken()) ?>;
+var LOGGED        = <?= $loggedIn ? 'true' : 'false' ?>;
+
+var currentCatId  = 0;
+var currentPage   = <?= (int)$initialTableSlice['page'] ?>;
+var totalPages    = <?= (int)$initialTableSlice['total_pages'] ?>;
+var totalItems    = <?= (int)$initialTableSlice['total'] ?>;
+var ITEMS         = INITIAL_ITEMS.slice();
+var N             = ITEMS.length;
 if (N === 0) return;
+
+var sliceCache    = {};
+sliceCache['0:1'] = {
+    items: ITEMS.slice(),
+    total: totalItems,
+    page: currentPage,
+    total_pages: totalPages,
+    category_id: 0
+};
 
 var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var STEP_DEG = 360 / N;
 var STEP_RAD = (2 * Math.PI) / N;
 
 // ── DOM refs ─────────────────────────────────────────────────
-var showcase     = document.getElementById('tsShowcase');
-var stage        = document.getElementById('tsStage');
-var cameraWrap   = document.getElementById('tsCameraWrap');
-var camera       = document.getElementById('tsCamera');
-var tableTilt    = document.getElementById('tsTableTilt');
-var tableEl      = document.getElementById('tsTable');
-var wheelEl      = document.getElementById('tsWheel');
-var itemsEl      = document.getElementById('tsItems');
+var showcase        = document.getElementById('tsShowcase');
+var stage           = document.getElementById('tsStage');
+var cameraWrap      = document.getElementById('tsCameraWrap');
+var camera          = document.getElementById('tsCamera');
+var tableTilt       = document.getElementById('tsTableTilt');
+var tableEl         = document.getElementById('tsTable');
+var wheelEl         = document.getElementById('tsWheel');
+var itemsEl         = document.getElementById('tsItems');
 
-var overviewCopy = document.getElementById('tsOverviewCopy');
-var detailCopy   = document.getElementById('tsDetailCopy');
+var catRail         = document.getElementById('tsCatRail');
+var setPager        = document.getElementById('tsSetPager');
+var setPrevBtn      = document.getElementById('tsSetPrevBtn');
+var setNextBtn      = document.getElementById('tsSetNextBtn');
+var setLabel        = document.getElementById('tsSetLabel');
+var fullMenuLink    = document.getElementById('tsFullMenuLink');
 
-var elCourseNum       = document.getElementById('tsCourseNum');
-var elName            = document.getElementById('tsDishName');
-var elCat             = document.getElementById('tsDishCat');
-var elDesc            = document.getElementById('tsDishDesc');
-var elPrice           = document.getElementById('tsDishPrice');
-var progressBtns      = document.querySelectorAll('#tsProgress .ts-seg');
+var overviewCopy    = document.getElementById('tsOverviewCopy');
+var elCourseNum     = document.getElementById('tsCourseNum');
+var elCourseTotal   = document.getElementById('tsCourseTotal');
+var progressWrap    = document.getElementById('tsProgress');
+var elName          = document.getElementById('tsDishName');
+var elCat           = document.getElementById('tsDishCat');
+var elDesc          = document.getElementById('tsDishDesc');
+var elPrice         = document.getElementById('tsDishPrice');
 
-var elDetailCourseNum = document.getElementById('tsDetailCourseNum');
-var elDetailName      = document.getElementById('tsDetailName');
-var elDetailDesc      = document.getElementById('tsDetailDesc');
-var elDetailCat       = document.getElementById('tsDetailCat');
-var elDetailBasePrice = document.getElementById('tsDetailBasePrice');
-var detailProgBtns    = document.querySelectorAll('#tsDetailProgress .ts-seg');
-var detailView        = document.getElementById('tsDetailView');
-var overviewView      = document.getElementById('tsOverviewView');
-var custArea          = document.getElementById('tsCustArea');
-var qtyValEl          = document.getElementById('tsQtyVal');
-var addBtn            = document.getElementById('tsAddBtn');
-var addLabel          = document.getElementById('tsAddLabel');
-var feedbackEl        = document.getElementById('tsFeedback');
-var viewFullLink      = document.getElementById('tsViewFullLink');
+var detailLayer     = document.getElementById('tsDetailLayer');
+var detailScrim     = document.getElementById('tsDetailScrim');
+var detailCopy      = document.getElementById('tsDetailCopy');
+var elDetailNum     = document.getElementById('tsDetailCourseNum');
+var elDetailTotal   = document.getElementById('tsDetailCourseTotal');
+var detailProgWrap  = document.getElementById('tsDetailProgress');
+var elDetailName    = document.getElementById('tsDetailName');
+var elDetailDesc    = document.getElementById('tsDetailDesc');
+var elDetailCat     = document.getElementById('tsDetailCat');
+var elDetailPrice   = document.getElementById('tsDetailBasePrice');
+var custArea        = document.getElementById('tsCustArea');
+var qtyValEl        = document.getElementById('tsQtyVal');
+var addBtn          = document.getElementById('tsAddBtn');
+var addLabel        = document.getElementById('tsAddLabel');
+var feedbackEl      = document.getElementById('tsFeedback');
+var viewFullLink    = document.getElementById('tsViewFullLink');
 
-var inspectBtn        = document.getElementById('tsInspectBtn');
-var backBtn           = document.getElementById('tsBackBtn');
-var prevBtn           = document.getElementById('tsPrevBtn');
-var nextBtn           = document.getElementById('tsNextBtn');
-var detailPrevBtn     = document.getElementById('tsDetailPrevBtn');
-var detailNextBtn     = document.getElementById('tsDetailNextBtn');
-var autoToggleBtn     = document.getElementById('tsAutoToggle');
-var qtyDecBtn         = document.getElementById('tsQtyDec');
-var qtyIncBtn         = document.getElementById('tsQtyInc');
+var heroStage       = document.getElementById('tsHeroStage');
+var heroRotor       = document.getElementById('tsHeroRotor');
+var heroSlab        = document.getElementById('tsHeroSlab');
+var heroPlate       = document.getElementById('tsHeroPlate');
+var heroShadow      = document.getElementById('tsHeroShadow');
+var heroSpecular    = document.getElementById('tsHeroSpecular');
+
+var inspectBtn      = document.getElementById('tsInspectBtn');
+var backBtn         = document.getElementById('tsBackBtn');
+var prevBtn         = document.getElementById('tsPrevBtn');
+var nextBtn         = document.getElementById('tsNextBtn');
+var detailPrevBtn   = document.getElementById('tsDetailPrevBtn');
+var detailNextBtn   = document.getElementById('tsDetailNextBtn');
+var autoToggleBtn   = document.getElementById('tsAutoToggle');
+var qtyDecBtn       = document.getElementById('tsQtyDec');
+var qtyIncBtn       = document.getElementById('tsQtyInc');
 
 // ── State ────────────────────────────────────────────────────
 var layout = {
@@ -484,48 +633,80 @@ var layout = {
     stageW: 1280,
     stageH: 720,
     size: 860,
-    ringR: 288,
-    plateSize: 196,
+    ringR: 290,
+    plateSize: 200,
     cx: 1100,
     cy: 360,
-    activeAngleRad: Math.PI,
-    zoomScale: 1.9,
-    zoomDx: 0,
-    zoomDy: 0
+    activeAngleRad: Math.PI
 };
 
-var currentIndex  = 0;
-var rotDeg        = 0;
-var targetRotDeg  = 0;
-var rafId         = null;
-var isZoomed      = false;
-var isDragging    = false;
-var isHoverPlate  = false;
-var pointerMoved  = 0;
-var activePointerId = null;
-var pointerCaptured = false;
-var prevAngleDeg  = 0;
-var angularVel    = 0;
-var lastMoveTs    = 0;
-var wheelTimer    = null;
-var swapTimer     = null;
-var tiltTargetX   = 0;
-var tiltTargetY   = 0;
-var tiltX         = 0;
-var tiltY         = 0;
-var tiltRaf       = null;
-var autoEnabled   = false;
-var autoTimer     = null;
+var currentIndex     = 0;
+var rotDeg           = 0;
+var targetRotDeg     = 0;
+var rafId            = null;
+var isDetailOpen     = false;
+var isTransitioning  = false;
+var isDragging       = false;
+var isHoverPlate     = false;
+var loadingSlice     = false;
+var pointerMoved     = 0;
+var activePointerId  = null;
+var pointerCaptured  = false;
+var prevAngleDeg     = 0;
+var angularVel       = 0;
+var lastMoveTs       = 0;
+var wheelTimer       = null;
+var swapTimer        = null;
+var heroSwapTimer    = null;
+var closeTimer       = null;
+var sliceReqSeq      = 0;
 
-var plateNodes    = [];
-var uprightNodes  = [];
+// Subtle table tilt (overview)
+var tiltTargetX      = 0;
+var tiltTargetY      = 0;
+var tiltX            = 0;
+var tiltY            = 0;
+var tiltRaf          = null;
 
-var custCache     = {};
-var custGroups    = [];
-var selectedOpts  = {};
-var qty           = 1;
-var custReqSeq    = 0;
-var addBusy       = false;
+// Interactive 3D lifted plate tilt (detail)
+var heroTiltTargetX  = 0;
+var heroTiltTargetY  = 0;
+var heroTiltX        = 0;
+var heroTiltY        = 0;
+var heroTiltRaf      = null;
+var heroDragging     = false;
+var heroDragStartX   = 0;
+var heroDragStartY   = 0;
+var heroDragBaseX    = 0;
+var heroDragBaseY    = 0;
+
+// Auto-turn
+var autoEnabled      = false;
+var autoTimer        = null;
+
+var plateNodes       = [];
+var uprightNodes     = [];
+var progressBtns     = [];
+var detailProgBtns   = [];
+
+// Order & customization state
+var custCache        = {};
+var custGroups       = [];
+var selectedOpts     = {};
+var qty              = 1;
+var custReqSeq       = 0;
+var addBusy          = false;
+
+// ── Engraved minimal SVG emblems for items without photos ────
+var EMBLEM_SVGS = {
+    cloche: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 41h40"/><path d="M16 41a16 16 0 0 1 32 0"/><path d="M32 21v4"/><circle cx="32" cy="18.5" r="2.5"/><path d="M10 46h44"/></svg>',
+    cup:    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M16 25h25v11a12.5 12.5 0 0 1-25 0V25z"/><path d="M41 28h4a5 5 0 0 1 0 10h-4.5"/><path d="M14 49h30"/><path d="M23 19c0-2.5 2-2.5 2-5"/><path d="M31 19c0-2.5 2-2.5 2-5"/></svg>',
+    glass:  '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15h22l-3 15a8 8 0 0 1-16 0l-3-15z"/><path d="M32 38v12"/><path d="M24 50h16"/><path d="M22.5 25h19"/></svg>',
+    burger: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14 29c0-9 8-14 18-14s18 5 18 14H14z"/><path d="M12 35c4 2 8-2 12 0s8-2 12 0 8-2 12 0 3 0 4-.5"/><path d="M15 41h34v4a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4v-4z"/><path d="M25 22h.01M33 20h.01M39 23h.01"/></svg>',
+    pizza:  '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M32 13 50 47a38 38 0 0 1-36 0L32 13z"/><path d="M18.5 39a32 32 0 0 0 27 0"/><circle cx="29" cy="30" r="2.2"/><circle cx="37" cy="34" r="2.2"/><circle cx="27" cy="40" r="1.8"/></svg>',
+    bowl:   '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31h40a20 20 0 0 1-40 0z"/><path d="M22 51h20"/><path d="M21 24c0-3 2-3 2-6"/><path d="M32 24c0-3 2-3 2-6"/><path d="M43 24c0-3 2-3 2-6"/></svg>',
+    cake:   '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30h36v19H14z"/><path d="M14 37c4 3 8-3 12 0s8-3 12 0 8-3 12 0"/><path d="M32 15v8"/><circle cx="32" cy="13" r="2"/><path d="M10 49h44"/></svg>'
+};
 
 // ── Helpers ──────────────────────────────────────────────────
 function esc(str) {
@@ -549,37 +730,57 @@ function formatBirr(num) {
 }
 
 function shortestDeltaDeg(fromDeg, toDeg) {
-    var diff = ((toDeg - fromDeg) % 360 + 540) % 360 - 180;
-    return diff;
+    return ((toDeg - fromDeg) % 360 + 540) % 360 - 180;
 }
 
-// ── Layout & Camera Math ─────────────────────────────────────
+function createPlateContent(item, eager) {
+    var wrap = document.createElement('div');
+    wrap.className = 'ts-plate-media';
+
+    if (item.img) {
+        var img = document.createElement('img');
+        img.src = item.img;
+        img.alt = item.name;
+        img.draggable = false;
+        img.loading = eager ? 'eager' : 'lazy';
+        wrap.appendChild(img);
+    } else {
+        var ph = document.createElement('div');
+        ph.className = 'ts-emblem';
+        ph.setAttribute('aria-hidden', 'true');
+        ph.innerHTML = (EMBLEM_SVGS[item.icon] || EMBLEM_SVGS.cloche)
+            + '<span class="ts-emblem-ring"></span>';
+        wrap.appendChild(ph);
+    }
+
+    var glaze = document.createElement('span');
+    glaze.className = 'ts-plate-glaze';
+    glaze.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(glaze);
+    return wrap;
+}
+
+// ── Layout & Turntable Geometry ──────────────────────────────
 function calcLayout() {
     var W = showcase.clientWidth || window.innerWidth;
     var isMobile = W <= 900;
     var stageW = stage.clientWidth || W;
-    var stageH = stage.clientHeight || (isMobile ? 340 : 720);
+    var stageH = stage.clientHeight || (isMobile ? 310 : 720);
 
-    var size, cx, cy, activeAngleRad, ringRatio, plateSize, targetX, targetY, targetPlate, zoomScale;
+    var size, cx, cy, activeAngleRad, ringRatio, plateSize;
 
     if (!isMobile) {
-        activeAngleRad = Math.PI; // 9 o'clock facing left editorial panel
+        activeAngleRad = Math.PI; // 9 o'clock facing editorial copy
         size = Math.round(Math.max(540, Math.min(stageH * 1.32, stageW * 0.80, 1260)));
         cx = stageW > 1500 ? stageW * 0.81 : stageW * 0.87;
         cy = stageH * 0.50;
         ringRatio = 0.345;
-        targetX = stageW > 1500 ? stageW * 0.66 : stageW * 0.70;
-        targetY = stageH * 0.50;
-        targetPlate = Math.min(stageH * 0.58, stageW * 0.33, 490);
     } else {
         activeAngleRad = -Math.PI / 2; // 12 o'clock rising from bottom
         size = Math.round(Math.max(360, Math.min(stageW * 1.32, 680)));
         cx = stageW * 0.50;
         cy = stageH + size * 0.16;
         ringRatio = 0.36;
-        targetX = stageW * 0.50;
-        targetY = stageH * 0.50;
-        targetPlate = Math.min(stageH * 0.78, stageW * 0.58, 300);
     }
 
     var ringR = Math.round(size * ringRatio);
@@ -591,13 +792,6 @@ function calcLayout() {
         plateSize = Math.round(Math.max(120, Math.min(size * 0.34, 290)));
     }
 
-    zoomScale = Math.max(isMobile ? 1.25 : 1.48, Math.min(2.25, targetPlate / plateSize));
-
-    var localX = Math.cos(activeAngleRad) * ringR;
-    var localY = Math.sin(activeAngleRad) * ringR;
-    var zoomDx = (targetX - cx) - localX * zoomScale;
-    var zoomDy = (targetY - cy) - localY * zoomScale;
-
     layout = {
         isMobile: isMobile,
         stageW: stageW,
@@ -607,10 +801,7 @@ function calcLayout() {
         plateSize: plateSize,
         cx: cx,
         cy: cy,
-        activeAngleRad: activeAngleRad,
-        zoomScale: zoomScale,
-        zoomDx: zoomDx,
-        zoomDy: zoomDy
+        activeAngleRad: activeAngleRad
     };
 }
 
@@ -625,9 +816,37 @@ function applyLayout() {
     tableEl.style.height = s + 'px';
 
     positionPlates();
-    applyCameraTransform();
     applyWheelRotation(rotDeg);
-    applyTilt();
+    applyTableTilt();
+}
+
+function rebuildProgressBars() {
+    var ovHtml = '';
+    var dtHtml = '';
+    ITEMS.forEach(function(item, i) {
+        var act = i === currentIndex;
+        ovHtml += '<button type="button" class="ts-seg' + (act ? ' active' : '') + '"'
+            + ' data-idx="' + i + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '"'
+            + ' aria-label="View ' + esc(item.name) + '"></button>';
+        dtHtml += '<button type="button" class="ts-seg' + (act ? ' active' : '') + '"'
+            + ' data-idx="' + i + '" tabindex="-1"></button>';
+    });
+    if (progressWrap) progressWrap.innerHTML = ovHtml;
+    if (detailProgWrap) detailProgWrap.innerHTML = dtHtml;
+
+    progressBtns = progressWrap ? Array.prototype.slice.call(progressWrap.querySelectorAll('.ts-seg')) : [];
+    detailProgBtns = detailProgWrap ? Array.prototype.slice.call(detailProgWrap.querySelectorAll('.ts-seg')) : [];
+
+    progressBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            goToIndex(parseInt(btn.dataset.idx, 10));
+        });
+    });
+    detailProgBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            goToIndex(parseInt(btn.dataset.idx, 10), { animateHeroSwap: isDetailOpen });
+        });
+    });
 }
 
 function buildPlates() {
@@ -640,58 +859,41 @@ function buildPlates() {
         slot.type = 'button';
         slot.className = 'ts-item' + (i === currentIndex ? ' active' : '');
         slot.dataset.index = String(i);
-        slot.setAttribute('aria-label', 'Inspect ' + item.name);
+        slot.style.setProperty('--deal-delay', (i * 42) + 'ms');
+        slot.setAttribute('aria-label', 'Inspect ' + item.name + ' in 3D');
 
         var shadow = document.createElement('div');
         shadow.className = 'ts-plate-shadow';
         shadow.setAttribute('aria-hidden', 'true');
+
+        var ao = document.createElement('div');
+        ao.className = 'ts-plate-ao';
+        ao.setAttribute('aria-hidden', 'true');
 
         var upright = document.createElement('div');
         upright.className = 'ts-plate-upright';
 
         var plate = document.createElement('div');
         plate.className = 'ts-plate';
-
-        if (item.img) {
-            var img = document.createElement('img');
-            img.src = item.img;
-            img.alt = item.name;
-            img.draggable = false;
-            img.loading = i < 4 ? 'eager' : 'lazy';
-            plate.appendChild(img);
-        } else {
-            var ph = document.createElement('div');
-            ph.className = 'ts-emoji';
-            ph.setAttribute('aria-hidden', 'true');
-            ph.textContent = item.emoji;
-            plate.appendChild(ph);
-        }
-
-        var glaze = document.createElement('span');
-        glaze.className = 'ts-plate-glaze';
-        glaze.setAttribute('aria-hidden', 'true');
-        plate.appendChild(glaze);
+        plate.appendChild(createPlateContent(item, i < 4));
 
         var label = document.createElement('span');
         label.className = 'ts-plate-label';
         label.textContent = item.name;
 
         upright.appendChild(shadow);
+        upright.appendChild(ao);
         upright.appendChild(plate);
         upright.appendChild(label);
         slot.appendChild(upright);
         itemsEl.appendChild(slot);
 
-        slot.addEventListener('pointerenter', function() {
-            isHoverPlate = true;
-        });
-        slot.addEventListener('pointerleave', function() {
-            isHoverPlate = false;
-        });
+        slot.addEventListener('pointerenter', function() { isHoverPlate = true; });
+        slot.addEventListener('pointerleave', function() { isHoverPlate = false; });
         slot.addEventListener('click', function(e) {
             e.stopPropagation();
             if (pointerMoved > 8) return;
-            openDetail(i);
+            openDetail(i, slot);
         });
 
         plateNodes.push(slot);
@@ -723,21 +925,12 @@ function applyWheelRotation(deg) {
     }
 }
 
-function applyCameraTransform() {
-    if (isZoomed) {
-        camera.style.transform =
-            'translate3d(' + layout.zoomDx.toFixed(1) + 'px, ' + layout.zoomDy.toFixed(1) + 'px, 0) scale(' + layout.zoomScale.toFixed(4) + ')';
-    } else {
-        camera.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
-    }
-}
-
-function applyTilt() {
-    if (layout.isMobile || isZoomed || prefersReduced) {
+function applyTableTilt() {
+    if (layout.isMobile || isDetailOpen || prefersReduced) {
         tableTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
     } else {
         tableTilt.style.transform =
-            'rotateX(' + (7.5 + tiltY).toFixed(2) + 'deg) rotateY(' + (-4.5 + tiltX).toFixed(2) + 'deg)';
+            'rotateX(' + (6.5 + tiltY).toFixed(2) + 'deg) rotateY(' + (-3.5 + tiltX).toFixed(2) + 'deg)';
     }
 }
 
@@ -766,7 +959,7 @@ function animateRotationTo(target, instant) {
             rafId = null;
             return;
         }
-        rotDeg += diff * 0.105;
+        rotDeg += diff * 0.115;
         applyWheelRotation(rotDeg);
         rafId = requestAnimationFrame(tick);
     })();
@@ -780,10 +973,32 @@ function goToIndex(idx, opts) {
     targetRotDeg = rotDeg + delta;
 
     animateRotationTo(targetRotDeg, !!opts.instant);
-    setActiveDish(normalized, !!opts.forceDetailRefresh);
+    setActiveDish(normalized, {
+        forceRefresh: !!opts.forceDetailRefresh,
+        animateHeroSwap: !!opts.animateHeroSwap
+    });
 }
 
-function setActiveDish(idx, forceRefresh) {
+function applyDescription(el, text) {
+    if (!el) return;
+    var clean = String(text || '').trim();
+    if (clean) {
+        el.textContent = clean;
+        el.hidden = false;
+    } else {
+        el.textContent = '';
+        el.hidden = true;
+    }
+}
+
+function populateHeroPlate(item) {
+    if (!heroPlate) return;
+    heroPlate.innerHTML = '';
+    heroPlate.appendChild(createPlateContent(item, true));
+}
+
+function setActiveDish(idx, opts) {
+    opts = opts || {};
     var changed = idx !== currentIndex;
     currentIndex = idx;
 
@@ -799,23 +1014,25 @@ function setActiveDish(idx, forceRefresh) {
         btn.classList.toggle('active', i === idx);
     });
 
-    if (!changed && !forceRefresh) return;
+    if (!changed && !opts.forceRefresh) return;
 
     var item = ITEMS[idx];
     clearTimeout(swapTimer);
 
     var applyText = function() {
         if (elCourseNum) elCourseNum.textContent = String(idx + 1);
+        if (elCourseTotal) elCourseTotal.textContent = String(N);
         if (elName) elName.innerHTML = formatTitleHtml(item.name);
         if (elCat) elCat.textContent = item.category;
-        if (elDesc) elDesc.textContent = item.desc || 'Select this dish on the table to customize and order.';
+        applyDescription(elDesc, item.desc);
         if (elPrice) elPrice.textContent = 'Birr ' + item.price;
 
-        if (elDetailCourseNum) elDetailCourseNum.textContent = String(idx + 1);
+        if (elDetailNum) elDetailNum.textContent = String(idx + 1);
+        if (elDetailTotal) elDetailTotal.textContent = String(N);
         if (elDetailName) elDetailName.innerHTML = formatTitleHtml(item.name);
-        if (elDetailDesc) elDetailDesc.textContent = item.desc || 'Freshly prepared to order.';
         if (elDetailCat) elDetailCat.textContent = item.category;
-        if (elDetailBasePrice) elDetailBasePrice.textContent = 'Birr ' + item.price;
+        if (elDetailPrice) elDetailPrice.textContent = 'Birr ' + item.price;
+        applyDescription(elDetailDesc, item.desc);
         if (viewFullLink) viewFullLink.href = '/menu.php?search=' + encodeURIComponent(item.name);
 
         overviewCopy.classList.remove('is-swapping');
@@ -827,55 +1044,337 @@ function setActiveDish(idx, forceRefresh) {
     } else {
         overviewCopy.classList.add('is-swapping');
         detailCopy.classList.add('is-swapping');
-        swapTimer = setTimeout(applyText, 190);
+        swapTimer = setTimeout(applyText, 180);
     }
 
-    if (isZoomed) {
+    if (isDetailOpen) {
         resetOrderState();
         loadCustomizations(idx);
+
+        if (opts.animateHeroSwap && !prefersReduced && changed) {
+            clearTimeout(heroSwapTimer);
+            heroRotor.classList.add('is-swapping');
+            heroSwapTimer = setTimeout(function() {
+                populateHeroPlate(item);
+                resetHeroTilt();
+                heroRotor.classList.remove('is-swapping');
+            }, 220);
+        } else {
+            populateHeroPlate(item);
+        }
     }
 }
 
-// ── Overview <-> Zoomed Detail Mode ──────────────────────────
-function openDetail(idx) {
-    if (typeof idx === 'number') {
-        var normalized = ((idx % N) + N) % N;
-        var needLoad = !isZoomed || normalized !== currentIndex;
-        isZoomed = true;
-        showcase.dataset.mode = 'detail';
-        showcase.classList.add('is-zoomed');
-        overviewView.setAttribute('aria-hidden', 'true');
-        detailView.setAttribute('aria-hidden', 'false');
-        goToIndex(normalized, { forceDetailRefresh: needLoad });
-    } else {
-        isZoomed = true;
-        showcase.dataset.mode = 'detail';
-        showcase.classList.add('is-zoomed');
-        overviewView.setAttribute('aria-hidden', 'true');
-        detailView.setAttribute('aria-hidden', 'false');
-        resetOrderState();
-        loadCustomizations(currentIndex);
+// ── Scalable Category Filter & Table Set Pagination ──────────
+function updatePagerUI() {
+    if (setPager) {
+        setPager.hidden = totalPages <= 1;
+        if (setLabel) {
+            setLabel.textContent = 'Table ' + currentPage + ' of ' + totalPages + ' · ' + totalItems + ' items';
+        }
+        if (setPrevBtn) setPrevBtn.disabled = currentPage <= 1 || loadingSlice;
+        if (setNextBtn) setNextBtn.disabled = currentPage >= totalPages || loadingSlice;
+    }
+    if (fullMenuLink) {
+        var href = '/menu.php' + (currentCatId > 0 ? '?category=' + encodeURIComponent(currentCatId) : '');
+        fullMenuLink.href = href;
+        fullMenuLink.textContent = totalItems > TABLE_SLOTS
+            ? ('Search all ' + totalItems + ' →')
+            : 'Full Menu →';
+    }
+}
+
+function applySliceData(data, direction) {
+    if (!data || !Array.isArray(data.items) || !data.items.length) return;
+
+    ITEMS = data.items.slice();
+    N = ITEMS.length;
+    STEP_DEG = 360 / N;
+    STEP_RAD = (2 * Math.PI) / N;
+    currentCatId = Number(data.category_id) || 0;
+    currentPage = Number(data.page) || 1;
+    totalPages = Math.max(1, Number(data.total_pages) || 1);
+    totalItems = Number(data.total) || N;
+    currentIndex = 0;
+
+    if (elCourseTotal) elCourseTotal.textContent = String(N);
+    if (elDetailTotal) elDetailTotal.textContent = String(N);
+
+    // Subtle dealing transition: sink old plates, swap, spin slightly into place
+    showcase.classList.add('is-dealing');
+    var spinIn = direction === 'prev' ? -22 : 22;
+
+    setTimeout(function() {
+        calcLayout();
+        buildPlates();
+        rebuildProgressBars();
+        rotDeg = prefersReduced ? 0 : spinIn;
+        targetRotDeg = 0;
+        applyLayout();
+        setActiveDish(0, { forceRefresh: true });
+        updatePagerUI();
+
+        requestAnimationFrame(function() {
+            showcase.classList.remove('is-dealing');
+            if (!prefersReduced) {
+                animateRotationTo(0, false);
+            }
+        });
+    }, prefersReduced ? 0 : 210);
+}
+
+function loadTableSlice(catId, page, direction) {
+    if (loadingSlice) return;
+    if (isDetailOpen) closeDetail();
+    stopAutoLoop();
+
+    var key = catId + ':' + page;
+    if (Object.prototype.hasOwnProperty.call(sliceCache, key)) {
+        applySliceData(sliceCache[key], direction);
+        if (autoEnabled) startAutoLoop();
+        return;
     }
 
-    applyCameraTransform();
-    applyTilt();
+    loadingSlice = true;
+    var seq = ++sliceReqSeq;
+    showcase.classList.add('is-loading-slice');
+    updatePagerUI();
+
+    var url = window.location.pathname + '?ts_feed=1&category=' + encodeURIComponent(catId) + '&page=' + encodeURIComponent(page);
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (seq !== sliceReqSeq) return;
+            loadingSlice = false;
+            showcase.classList.remove('is-loading-slice');
+            if (data && Array.isArray(data.items) && data.items.length) {
+                sliceCache[key] = data;
+                applySliceData(data, direction);
+            }
+            updatePagerUI();
+            if (autoEnabled) startAutoLoop();
+        })
+        .catch(function() {
+            if (seq !== sliceReqSeq) return;
+            loadingSlice = false;
+            showcase.classList.remove('is-loading-slice');
+            updatePagerUI();
+            if (autoEnabled) startAutoLoop();
+        });
+}
+
+if (catRail) {
+    var catChips = Array.prototype.slice.call(catRail.querySelectorAll('.ts-cat-chip'));
+    catChips.forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            var nextCat = parseInt(chip.dataset.cat, 10) || 0;
+            if (nextCat === currentCatId && currentPage === 1) return;
+            catChips.forEach(function(c) {
+                var active = c === chip;
+                c.classList.toggle('active', active);
+                c.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            loadTableSlice(nextCat, 1, 'next');
+        });
+    });
+}
+
+if (setPrevBtn) {
+    setPrevBtn.addEventListener('click', function() {
+        if (currentPage > 1) loadTableSlice(currentCatId, currentPage - 1, 'prev');
+    });
+}
+if (setNextBtn) {
+    setNextBtn.addEventListener('click', function() {
+        if (currentPage < totalPages) loadTableSlice(currentCatId, currentPage + 1, 'next');
+    });
+}
+
+// ── True 3D Plate Lift Detail Mode (Origin-Aware) ────────────
+function openDetail(idx, sourceEl) {
+    var normalized = (typeof idx === 'number') ? ((idx % N) + N) % N : currentIndex;
+    var item = ITEMS[normalized];
+    if (!item) return;
+
+    // Capture exact screen position of the clicked plate while mid-rotation
+    var originRect = null;
+    var plateEl = sourceEl || plateNodes[normalized];
+    if (plateEl && !isDetailOpen) {
+        originRect = plateEl.getBoundingClientRect();
+    }
+
+    // Lock turntable rotation smoothly onto the selected dish
+    clearTimeout(closeTimer);
+    cancelAnimationFrame(rafId);
+    rafId = null;
     stopAutoLoop();
-    setTimeout(function() { if (isZoomed && backBtn) backBtn.focus({ preventScroll: true }); }, 120);
+
+    var alreadyOpen = isDetailOpen;
+    isDetailOpen = true;
+    showcase.dataset.mode = 'detail';
+    showcase.classList.add('is-detail-open');
+    detailLayer.setAttribute('aria-hidden', 'false');
+    if (layout.isMobile) document.body.style.overflow = 'hidden';
+
+    // Rotate blurred background turntable smoothly to active seat
+    goToIndex(normalized, {
+        forceDetailRefresh: true,
+        animateHeroSwap: alreadyOpen && normalized !== currentIndex
+    });
+    applyTableTilt();
+
+    if (!alreadyOpen) {
+        populateHeroPlate(item);
+        resetHeroTilt();
+
+        if (!prefersReduced && originRect && heroRotor) {
+            isTransitioning = true;
+            // Measure hero plate destination
+            var destRect = heroRotor.getBoundingClientRect();
+            var ox = (originRect.left + originRect.width / 2) - (destRect.left + destRect.width / 2);
+            var oy = (originRect.top + originRect.height / 2) - (destRect.top + destRect.height / 2);
+            var os = Math.max(0.28, Math.min(0.85, originRect.width / Math.max(1, destRect.width)));
+
+            heroRotor.style.transition = 'none';
+            heroRotor.style.transform =
+                'translate3d(' + ox.toFixed(1) + 'px, ' + oy.toFixed(1) + 'px, -160px) scale(' + os.toFixed(3) + ') rotateY(-24deg) rotateX(18deg)';
+            heroRotor.style.opacity = '0.82';
+
+            // Trigger reflow then lift smoothly into foreground 3D spotlight
+            void heroRotor.offsetWidth;
+            heroRotor.style.transition = '';
+            heroRotor.style.transform = '';
+            heroRotor.style.opacity = '';
+            setTimeout(function() { isTransitioning = false; }, 760);
+        }
+    }
+
+    setTimeout(function() {
+        if (isDetailOpen && backBtn) backBtn.focus({ preventScroll: true });
+    }, 160);
 }
 
 function closeDetail() {
-    if (!isZoomed) return;
-    isZoomed = false;
+    if (!isDetailOpen) return;
+    isDetailOpen = false;
+    isTransitioning = true;
+    resetHeroTilt();
+
+    // Lower plate smoothly back toward the active seat on the turntable
+    if (!prefersReduced && plateNodes[currentIndex] && heroRotor) {
+        var targetRect = plateNodes[currentIndex].getBoundingClientRect();
+        var curRect = heroRotor.getBoundingClientRect();
+        var tx = (targetRect.left + targetRect.width / 2) - (curRect.left + curRect.width / 2);
+        var ty = (targetRect.top + targetRect.height / 2) - (curRect.top + curRect.height / 2);
+        var ts = Math.max(0.28, Math.min(0.85, targetRect.width / Math.max(1, curRect.width)));
+        heroRotor.style.transform =
+            'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, -140px) scale(' + ts.toFixed(3) + ') rotateY(16deg) rotateX(-12deg)';
+        heroRotor.style.opacity = '0';
+    }
+
     showcase.dataset.mode = 'overview';
-    showcase.classList.remove('is-zoomed');
-    overviewView.setAttribute('aria-hidden', 'false');
-    detailView.setAttribute('aria-hidden', 'true');
-    applyCameraTransform();
-    applyTilt();
-    if (autoEnabled) startAutoLoop();
+    showcase.classList.remove('is-detail-open');
+    detailLayer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    applyTableTilt();
+
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function() {
+        if (heroRotor) {
+            heroRotor.style.transition = 'none';
+            heroRotor.style.transform = '';
+            heroRotor.style.opacity = '';
+            void heroRotor.offsetWidth;
+            heroRotor.style.transition = '';
+        }
+        isTransitioning = false;
+        if (autoEnabled && !isDetailOpen) startAutoLoop();
+    }, prefersReduced ? 0 : 480);
 }
 
-// ── Polar Pointer Drag with Inertia ──────────────────────────
+// ── Interactive 3D Tilt & Specular Sheen on Lifted Hero Plate ─
+function applyHeroTilt() {
+    if (!heroSlab) return;
+    var rx = heroTiltY;
+    var ry = heroTiltX;
+    heroSlab.style.transform =
+        'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(26px)';
+    if (heroShadow) {
+        var sx = -ry * 2.1;
+        var sy = 26 + rx * 1.4;
+        var sc = 0.94 - Math.min(0.08, (Math.abs(rx) + Math.abs(ry)) * 0.0025);
+        heroShadow.style.transform =
+            'translate3d(' + sx.toFixed(1) + 'px, ' + sy.toFixed(1) + 'px, -60px) scale(' + sc.toFixed(3) + ')';
+    }
+    if (heroSpecular) {
+        var gx = 32 + ry * 2.6;
+        var gy = 22 - rx * 2.6;
+        heroSpecular.style.background =
+            'radial-gradient(ellipse 64% 50% at ' + gx.toFixed(1) + '% ' + gy.toFixed(1) + '%, rgba(255,244,226,0.28) 0%, rgba(255,220,175,0.08) 38%, transparent 72%)';
+    }
+}
+
+function stepHeroTilt() {
+    heroTiltX += (heroTiltTargetX - heroTiltX) * 0.12;
+    heroTiltY += (heroTiltTargetY - heroTiltY) * 0.12;
+    applyHeroTilt();
+    if (Math.abs(heroTiltTargetX - heroTiltX) > 0.04 || Math.abs(heroTiltTargetY - heroTiltY) > 0.04) {
+        heroTiltRaf = requestAnimationFrame(stepHeroTilt);
+    } else {
+        heroTiltRaf = null;
+    }
+}
+
+function resetHeroTilt() {
+    heroTiltTargetX = 0;
+    heroTiltTargetY = 0;
+    if (!heroTiltRaf) heroTiltRaf = requestAnimationFrame(stepHeroTilt);
+}
+
+if (heroStage) {
+    heroStage.addEventListener('pointermove', function(e) {
+        if (!isDetailOpen || prefersReduced) return;
+        if (heroDragging) {
+            var dx = e.clientX - heroDragStartX;
+            var dy = e.clientY - heroDragStartY;
+            heroTiltTargetX = Math.max(-22, Math.min(22, heroDragBaseX + dx * 0.16));
+            heroTiltTargetY = Math.max(-18, Math.min(18, heroDragBaseY - dy * 0.16));
+        } else if (e.pointerType === 'mouse') {
+            var rect = heroStage.getBoundingClientRect();
+            var nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+            var ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+            heroTiltTargetX = nx * 24;
+            heroTiltTargetY = -ny * 20;
+        } else {
+            return;
+        }
+        if (!heroTiltRaf) heroTiltRaf = requestAnimationFrame(stepHeroTilt);
+    });
+
+    heroStage.addEventListener('pointerdown', function(e) {
+        if (!isDetailOpen || prefersReduced) return;
+        heroDragging = true;
+        heroDragStartX = e.clientX;
+        heroDragStartY = e.clientY;
+        heroDragBaseX = heroTiltTargetX;
+        heroDragBaseY = heroTiltTargetY;
+        heroStage.classList.add('is-tilting');
+    });
+
+    var endHeroDrag = function() {
+        if (!heroDragging) return;
+        heroDragging = false;
+        heroStage.classList.remove('is-tilting');
+        resetHeroTilt();
+    };
+    heroStage.addEventListener('pointerup', endHeroDrag);
+    heroStage.addEventListener('pointercancel', endHeroDrag);
+    heroStage.addEventListener('pointerleave', function() {
+        if (!heroDragging) resetHeroTilt();
+    });
+}
+
+// ── Polar Pointer Drag with Inertia on Turntable ─────────────
 function getTableCenterScreen() {
     var rect = tableEl.getBoundingClientRect();
     return {
@@ -890,8 +1389,8 @@ function angleFromCenter(clientX, clientY) {
 }
 
 stage.addEventListener('pointerdown', function(e) {
+    if (isDetailOpen) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if (isZoomed && !e.target.closest('.ts-item')) return;
 
     activePointerId = e.pointerId;
     pointerCaptured = false;
@@ -930,7 +1429,7 @@ stage.addEventListener('pointermove', function(e) {
 
     if (N > 1) {
         var ni = nearestIndex(rotDeg);
-        if (ni !== currentIndex) setActiveDish(ni, false);
+        if (ni !== currentIndex) setActiveDish(ni);
     }
 });
 
@@ -948,33 +1447,27 @@ function finishDrag(e) {
         var delta = shortestDeltaDeg(rotDeg, desired);
         targetRotDeg = rotDeg + delta;
         animateRotationTo(targetRotDeg, false);
-        setActiveDish(ni, false);
+        setActiveDish(ni);
     }
 }
 
 stage.addEventListener('pointerup', finishDrag);
 stage.addEventListener('pointercancel', finishDrag);
 
-// Click empty backdrop in zoomed mode returns to overview
-stage.addEventListener('click', function(e) {
-    if (isZoomed && pointerMoved <= 8 && !e.target.closest('.ts-item')) {
-        closeDetail();
-    }
-});
-
 // ── Wheel Scrolling (horizontal anywhere; vertical on table) ─
 showcase.addEventListener('wheel', function(e) {
+    if (isDetailOpen) return;
     if (N <= 1) return;
-    if (e.target.closest('.ts-view-detail')) return;
+    if (e.target.closest('.ts-cat-rail') || e.target.closest('.ts-detail-info')) return;
+
     var horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     var overTable = !!e.target.closest('.ts-table');
-    if (!horiz && !overTable && !isZoomed) return;
+    if (!horiz && !overTable) return;
 
     var rawDelta = horiz ? e.deltaX : e.deltaY;
     if (Math.abs(rawDelta) < 0.5) return;
 
-    // Allow normal page scroll at edges when scrolling vertically in overview
-    if (!horiz && !isZoomed) {
+    if (!horiz) {
         if (rawDelta > 0 && currentIndex === N - 1) return;
         if (rawDelta < 0 && currentIndex === 0) return;
     }
@@ -989,7 +1482,7 @@ showcase.addEventListener('wheel', function(e) {
     applyWheelRotation(rotDeg);
 
     var ni = nearestIndex(rotDeg);
-    if (ni !== currentIndex) setActiveDish(ni, false);
+    if (ni !== currentIndex) setActiveDish(ni);
 
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(function() {
@@ -997,33 +1490,31 @@ showcase.addEventListener('wheel', function(e) {
     }, 150);
 }, { passive: false });
 
-// ── Subtle 3D Mouse Tilt Parallax (desktop overview) ─────────
+// ── Subtle 3D Table Tilt Parallax (desktop overview) ─────────
 showcase.addEventListener('pointermove', function(e) {
-    if (layout.isMobile || isZoomed || isDragging || prefersReduced) return;
+    if (layout.isMobile || isDetailOpen || isDragging || prefersReduced) return;
     var rect = showcase.getBoundingClientRect();
-    var nx = (e.clientX - rect.left) / rect.width - 0.5;
-    var ny = (e.clientY - rect.top) / rect.height - 0.5;
-    tiltTargetX = nx * 6.5;
-    tiltTargetY = -ny * 5.0;
-    if (!tiltRaf) {
-        tiltRaf = requestAnimationFrame(stepTilt);
-    }
+    var nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    var ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    tiltTargetX = nx * 5.5;
+    tiltTargetY = -ny * 4.5;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(stepTableTilt);
 });
 
 showcase.addEventListener('pointerleave', function() {
     tiltTargetX = 0;
     tiltTargetY = 0;
-    if (!tiltRaf && !layout.isMobile && !isZoomed && !prefersReduced) {
-        tiltRaf = requestAnimationFrame(stepTilt);
+    if (!tiltRaf && !layout.isMobile && !isDetailOpen && !prefersReduced) {
+        tiltRaf = requestAnimationFrame(stepTableTilt);
     }
 });
 
-function stepTilt() {
+function stepTableTilt() {
     tiltX += (tiltTargetX - tiltX) * 0.08;
     tiltY += (tiltTargetY - tiltY) * 0.08;
-    applyTilt();
+    applyTableTilt();
     if (Math.abs(tiltTargetX - tiltX) > 0.02 || Math.abs(tiltTargetY - tiltY) > 0.02) {
-        tiltRaf = requestAnimationFrame(stepTilt);
+        tiltRaf = requestAnimationFrame(stepTableTilt);
     } else {
         tiltRaf = null;
     }
@@ -1032,9 +1523,9 @@ function stepTilt() {
 // ── Auto-turn toggle ─────────────────────────────────────────
 function startAutoLoop() {
     stopAutoLoop();
-    if (!autoEnabled || N <= 1 || isZoomed) return;
+    if (!autoEnabled || N <= 1 || isDetailOpen) return;
     autoTimer = setInterval(function() {
-        if (document.hidden || isDragging || isHoverPlate || isZoomed) return;
+        if (document.hidden || isDragging || isHoverPlate || isDetailOpen || loadingSlice) return;
         goToIndex(currentIndex + 1);
     }, 4600);
 }
@@ -1056,52 +1547,42 @@ if (autoToggleBtn) {
 }
 
 // ── Controls & Keyboard ──────────────────────────────────────
-if (inspectBtn) inspectBtn.addEventListener('click', function() { openDetail(currentIndex); });
+if (inspectBtn) inspectBtn.addEventListener('click', function() { openDetail(currentIndex, plateNodes[currentIndex]); });
 if (backBtn) backBtn.addEventListener('click', closeDetail);
+if (detailScrim) detailScrim.addEventListener('click', closeDetail);
 
 if (prevBtn) prevBtn.addEventListener('click', function() { goToIndex(currentIndex - 1); });
 if (nextBtn) nextBtn.addEventListener('click', function() { goToIndex(currentIndex + 1); });
-if (detailPrevBtn) detailPrevBtn.addEventListener('click', function() { goToIndex(currentIndex - 1); });
-if (detailNextBtn) detailNextBtn.addEventListener('click', function() { goToIndex(currentIndex + 1); });
-
-progressBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        goToIndex(parseInt(btn.dataset.idx, 10));
-    });
-});
-detailProgBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        goToIndex(parseInt(btn.dataset.idx, 10));
-    });
-});
+if (detailPrevBtn) detailPrevBtn.addEventListener('click', function() { goToIndex(currentIndex - 1, { animateHeroSwap: true }); });
+if (detailNextBtn) detailNextBtn.addEventListener('click', function() { goToIndex(currentIndex + 1, { animateHeroSwap: true }); });
 
 document.addEventListener('keydown', function(e) {
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-    if (e.key === 'Escape' && isZoomed) {
+    if (e.key === 'Escape' && isDetailOpen) {
         e.preventDefault();
         closeDetail();
         return;
     }
-    if (!isZoomed) {
+    if (!isDetailOpen) {
         var r = showcase.getBoundingClientRect();
         var inView = r.bottom > 100 && r.top < window.innerHeight - 100;
         if (!inView) return;
     }
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        if (isZoomed || document.activeElement === showcase || showcase.contains(document.activeElement)) {
+        if (isDetailOpen || document.activeElement === showcase || showcase.contains(document.activeElement)) {
             e.preventDefault();
-            goToIndex(currentIndex + 1);
+            goToIndex(currentIndex + 1, { animateHeroSwap: isDetailOpen });
         }
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        if (isZoomed || document.activeElement === showcase || showcase.contains(document.activeElement)) {
+        if (isDetailOpen || document.activeElement === showcase || showcase.contains(document.activeElement)) {
             e.preventDefault();
-            goToIndex(currentIndex - 1);
+            goToIndex(currentIndex - 1, { animateHeroSwap: isDetailOpen });
         }
-    } else if (e.key === 'Enter' && !isZoomed && document.activeElement === showcase) {
+    } else if (e.key === 'Enter' && !isDetailOpen && document.activeElement === showcase) {
         e.preventDefault();
-        openDetail(currentIndex);
+        openDetail(currentIndex, plateNodes[currentIndex]);
     }
 });
 
@@ -1271,7 +1752,6 @@ if (addBtn) {
             return;
         }
 
-        // Client-side required/min check
         for (var i = 0; i < custGroups.length; i++) {
             var g = custGroups[i];
             var count = (selectedOpts[Number(g.id)] || []).length;
@@ -1360,6 +1840,7 @@ window.addEventListener('resize', function() {
     resizeTimer = setTimeout(function() {
         calcLayout();
         applyLayout();
+        if (!layout.isMobile) document.body.style.overflow = '';
     }, 100);
 });
 
@@ -1367,8 +1848,10 @@ window.addEventListener('resize', function() {
 showcase.setAttribute('tabindex', '0');
 calcLayout();
 buildPlates();
+rebuildProgressBars();
 applyLayout();
-setActiveDish(0, false);
+setActiveDish(0, { forceRefresh: true });
+updatePagerUI();
 
 })();
 </script>
