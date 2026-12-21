@@ -95,12 +95,13 @@ switch ($action) {
             ? null
             : json_encode(['option_ids' => $selectedOptionIds, 'extra_price' => $extraPrice]);
 
+        $addQty = max(1, min(99, $quantity));
         $ins = $pdo->prepare(
             "INSERT INTO cart_items (user_id, menu_item_id, quantity, customization_data)
-             VALUES (?, ?, 1, ?)
-             ON DUPLICATE KEY UPDATE quantity = quantity + 1, customization_data = VALUES(customization_data)"
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE quantity = LEAST(99, quantity + ?), customization_data = VALUES(customization_data)"
         );
-        $ins->execute([$userId, $menuItemId, $custData]);
+        $ins->execute([$userId, $menuItemId, $addQty, $custData, $addQty]);
 
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
         $countStmt->execute([$userId]);
