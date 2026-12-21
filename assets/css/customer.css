@@ -607,6 +607,71 @@ img { display: block; max-width: 100%; }
 }
 .food-card-placeholder svg { width: 48px; height: 48px; fill: var(--text-muted); opacity: .35; }
 
+/* ── 3D tilt card effect ────────────────────────────────────
+   The card itself is the perspective container.
+   food-card-img-wrap gets the 3D transform.
+   A specular highlight overlay moves with the cursor.
+   ─────────────────────────────────────────────────────────── */
+
+/* Perspective on each card — isolates 3D context per card */
+.food-card {
+    perspective: 800px;
+    perspective-origin: 50% 50%;
+}
+
+/* The image wrapper is what actually tilts */
+.food-card-img-wrap {
+    transform-style: preserve-3d;
+    transition: transform .08s ease-out, box-shadow .2s ease;
+    will-change: transform;
+    transform: rotateX(0deg) rotateY(0deg) scale(1);
+}
+
+/* During tilt — applied by JS */
+.food-card-img-wrap.tilting {
+    transition: none;   /* instant follow while moving */
+    box-shadow: 0 20px 50px rgba(0,0,0,.18), 0 8px 16px rgba(0,0,0,.1);
+}
+
+/* Reset spring — applied on mouseleave */
+.food-card-img-wrap.resetting {
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+}
+
+/* Specular highlight overlay — moves opposite to tilt direction */
+.food-card-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity .2s ease;
+    background: radial-gradient(ellipse at 50% 50%,
+        rgba(255,255,255,.35) 0%,
+        rgba(255,255,255,.08) 40%,
+        transparent 70%);
+}
+.food-card-img-wrap.tilting::after { opacity: 1; }
+
+/* Modal image — same 3D tilt treatment */
+.modal-img-wrap {
+    transform-style: preserve-3d;
+    perspective: 900px;
+    cursor: crosshair;
+}
+.modal-img {
+    transition: transform .08s ease-out;
+    will-change: transform;
+    display: block;
+    position: relative;
+}
+.modal-img-wrap.tilting .modal-img { transition: none; }
+.modal-img-wrap.resetting .modal-img {
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1);
+}
+
 /* -- Card rating (average stars under price) --------------- */
 .card-rating {
     display: flex;
