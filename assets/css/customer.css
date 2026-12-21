@@ -2157,23 +2157,28 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 /* ============================================================
    Interactive 3D Dining Table Showcase
-   Editorial dark linen stage, rotating smoked-walnut lazy-susan,
-   and smooth Overview <-> Zoomed Dish Detail transitions.
+   Photorealistic Belgian dark linen, oiled solid walnut lazy-susan,
+   artisanal stoneware plates, scalable 8-seat category/page sets,
+   and origin-aware 3D lifted plate detail stage.
    ============================================================ */
 
 .ts-showcase {
-    --ts-bg: #0c0d10;
-    --ts-ink: #f6f2eb;
-    --ts-ink-soft: rgba(246, 242, 235, 0.72);
-    --ts-ink-muted: rgba(246, 242, 235, 0.48);
-    --ts-border: rgba(246, 242, 235, 0.22);
-    --ts-border-soft: rgba(246, 242, 235, 0.13);
-    --ts-glass: rgba(16, 17, 21, 0.62);
+    --ts-bg: #0b0c0e;
+    --ts-ink: #f6f1e9;
+    --ts-ink-soft: rgba(246, 241, 233, 0.74);
+    --ts-ink-muted: rgba(246, 241, 233, 0.48);
+    --ts-border: rgba(246, 241, 233, 0.22);
+    --ts-border-soft: rgba(246, 241, 233, 0.13);
     --ts-amber: #d9a15b;
     --ts-accent: var(--primary, #e94560);
     --ts-serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
     --ts-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Tactile organic SVG noise textures (pure data URIs, zero external files) */
+    --ts-linen-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    --ts-walnut-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.135' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.34 0 0 0 0.22  0.20 0 0 0 0.10  0.10 0 0 0 0.04  0 0 0 0.58 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+    --ts-stoneware-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.2 0 0 0 0.2  0.18 0 0 0 0.17  0.15 0 0 0 0.14  0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
 
     position: relative;
     width: 100%;
@@ -2191,138 +2196,142 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     box-shadow: inset 0 0 0 2px rgba(217, 161, 91, 0.45);
 }
 
-/* ── Dark draped linen backdrop (pure CSS, zero external images) ── */
+/* ── Dark woven linen drapery backdrop ── */
 .ts-backdrop {
     position: absolute;
-    inset: -8%;
+    inset: -6%;
     pointer-events: none;
     z-index: 0;
-    background:
-        /* Soft diagonal linen folds catching cool moonlight */
-        radial-gradient(ellipse 68% 42% at 24% 28%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 38%, transparent 72%),
-        radial-gradient(ellipse 52% 60% at 6% 74%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
-        radial-gradient(ellipse 46% 32% at 44% 58%, rgba(0, 0, 0, 0.55) 0%, transparent 70%),
-        linear-gradient(124deg,
+    background-image:
+        var(--ts-linen-noise),
+        radial-gradient(ellipse 64% 38% at 24% 26%, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.028) 40%, transparent 74%),
+        radial-gradient(ellipse 46% 58% at 8% 78%, rgba(255, 255, 255, 0.065) 0%, transparent 66%),
+        radial-gradient(ellipse 38% 28% at 38% 58%, rgba(0, 0, 0, 0.58) 0%, transparent 72%),
+        linear-gradient(126deg,
             #090a0d 0%,
-            #181b20 14%,
-            #0f1115 26%,
-            #21242b 38%,
-            #0c0d11 52%,
-            #16191f 66%,
-            #0a0b0e 100%),
-        /* Fine woven linen crosshatch */
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px);
-    background-blend-mode: screen, screen, multiply, normal, overlay, overlay;
-    transform: translate3d(0, 0, 0) scale(1.02);
-    transition: transform 0.9s var(--ts-ease), filter 0.9s var(--ts-ease);
+            #1a1d23 13%,
+            #0d0f13 24%,
+            #22262e 37%,
+            #0b0c10 51%,
+            #171a20 67%,
+            #090a0d 100%);
+    background-size: 220px 220px, cover, cover, cover, cover;
+    transform: translate3d(0, 0, 0) scale(1.01);
+    transition: transform 0.85s var(--ts-ease), filter 0.7s var(--ts-ease);
 }
 
-.ts-showcase.is-zoomed .ts-backdrop {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1.08);
-    filter: brightness(0.86);
+.ts-showcase.is-detail-open .ts-backdrop {
+    transform: translate3d(-1.8%, -1%, 0) scale(1.06);
+    filter: brightness(0.76) blur(2px);
 }
 
-/* Warm right-side studio key light & left-side readability scrim */
+/* Directional tungsten spotlight & readability scrim */
 .ts-vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 2;
     background:
-        radial-gradient(ellipse 55% 70% at 76% 48%, rgba(214, 146, 82, 0.14) 0%, rgba(120, 72, 32, 0.05) 45%, transparent 72%),
+        radial-gradient(ellipse 56% 74% at 78% 48%, rgba(220, 152, 86, 0.16) 0%, rgba(120, 72, 32, 0.055) 45%, transparent 72%),
         linear-gradient(90deg,
-            rgba(7, 8, 10, 0.88) 0%,
-            rgba(7, 8, 10, 0.68) 32%,
-            rgba(7, 8, 10, 0.24) 52%,
-            rgba(7, 8, 10, 0.06) 72%,
-            rgba(7, 8, 10, 0.32) 100%),
+            rgba(7, 8, 10, 0.90) 0%,
+            rgba(7, 8, 10, 0.70) 31%,
+            rgba(7, 8, 10, 0.22) 52%,
+            rgba(7, 8, 10, 0.04) 72%,
+            rgba(7, 8, 10, 0.34) 100%),
         linear-gradient(180deg,
             rgba(7, 8, 10, 0.50) 0%,
             transparent 16%,
             transparent 82%,
             rgba(7, 8, 10, 0.62) 100%);
-    transition: background 0.7s var(--ts-ease), opacity 0.7s var(--ts-ease);
+    transition: opacity 0.55s var(--ts-ease);
 }
 
-.ts-showcase.is-zoomed .ts-vignette {
-    background:
-        radial-gradient(ellipse 48% 66% at 72% 50%, rgba(214, 146, 82, 0.16) 0%, transparent 70%),
-        linear-gradient(90deg,
-            rgba(7, 8, 10, 0.94) 0%,
-            rgba(7, 8, 10, 0.84) 38%,
-            rgba(7, 8, 10, 0.30) 58%,
-            rgba(7, 8, 10, 0.10) 80%,
-            rgba(7, 8, 10, 0.36) 100%),
-        linear-gradient(180deg,
-            rgba(7, 8, 10, 0.45) 0%,
-            transparent 15%,
-            transparent 84%,
-            rgba(7, 8, 10, 0.55) 100%);
-}
-
-/* ── Left editorial column (Overview & Focused Detail crossfade) ── */
+/* ── Left Editorial Column (Overview mode) ── */
 .ts-left {
     position: relative;
     z-index: 4;
     width: min(46%, 600px);
     height: 100%;
-    padding: clamp(2rem, 5vh, 4rem) clamp(1.5rem, 3vw, 2.75rem) clamp(1.75rem, 4vh, 3.25rem) clamp(1.75rem, 4.5vw, 4.75rem);
+    padding: clamp(1.75rem, 4.5vh, 3.5rem) clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 4vh, 3rem) clamp(1.75rem, 4.5vw, 4.75rem);
     display: flex;
     align-items: center;
     pointer-events: none;
 }
 
-.ts-view {
-    position: absolute;
-    left: clamp(1.75rem, 4.5vw, 4.75rem);
-    right: clamp(1rem, 2.5vw, 2.25rem);
+.ts-view-overview {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    transition: opacity 0.48s var(--ts-ease), transform 0.58s var(--ts-ease), filter 0.48s var(--ts-ease);
-}
-
-.ts-view-overview {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0px);
     pointer-events: auto;
+    transition: opacity 0.42s var(--ts-ease), transform 0.52s var(--ts-ease), filter 0.42s var(--ts-ease);
 }
 
-.ts-view-detail {
+.ts-showcase.is-detail-open .ts-view-overview {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
-    filter: blur(6px);
-    pointer-events: none;
-    max-height: calc(100% - 2.5rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(246, 242, 235, 0.2) transparent;
-    padding: 0.25rem 0.25rem 0.5rem 0;
-}
-
-.ts-showcase.is-zoomed .ts-view-overview {
-    opacity: 0;
-    transform: translate3d(0, -20px, 0);
-    filter: blur(6px);
+    transform: translate3d(-18px, 0, 0) scale(0.97);
+    filter: blur(8px);
     pointer-events: none;
 }
 
-.ts-showcase.is-zoomed .ts-view-detail {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0px);
-    pointer-events: auto;
-    transition-delay: 0.12s;
+/* Compact scrollable category rail for hundreds of foods & drinks */
+.ts-cat-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 0 0.2rem;
+    margin-bottom: 1.35rem;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+}
+.ts-cat-rail::-webkit-scrollbar { display: none; }
+
+.ts-cat-chip {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.32rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--ts-border-soft);
+    background: rgba(16, 17, 21, 0.54);
+    color: var(--ts-ink-soft);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-/* Course counter + thin progress segment bar */
+.ts-cat-chip:hover {
+    border-color: rgba(246, 241, 233, 0.38);
+    color: var(--ts-ink);
+}
+
+.ts-cat-chip.active {
+    background: rgba(246, 241, 233, 0.94);
+    border-color: rgba(246, 241, 233, 0.94);
+    color: #111214;
+}
+
+.ts-chip-count {
+    font-size: 0.64rem;
+    opacity: 0.62;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Course counter + clickable dash segments */
 .ts-course-row {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-bottom: 1.35rem;
+    margin-bottom: 1.05rem;
     flex-wrap: wrap;
 }
 
@@ -2337,7 +2346,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-progress {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.38rem;
 }
 
 .ts-seg {
@@ -2357,24 +2366,58 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     width: 100%;
     height: 1.5px;
     border-radius: 99px;
-    background: rgba(246, 242, 235, 0.26);
-    transition: background 0.3s ease, transform 0.3s var(--ts-ease), height 0.2s ease;
+    background: rgba(246, 241, 233, 0.26);
+    transition: background 0.3s ease, height 0.2s ease;
 }
 
-.ts-seg:hover::after {
-    background: rgba(246, 242, 235, 0.65);
+.ts-seg:hover::after { background: rgba(246, 241, 233, 0.66); }
+.ts-seg.active { width: 28px; }
+.ts-seg.active::after { height: 2px; background: var(--ts-ink); }
+
+/* Table set pager (shown automatically when items > 8) */
+.ts-set-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.22rem 0.3rem;
+    margin-bottom: 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(217, 161, 91, 0.26);
+    background: rgba(217, 161, 91, 0.08);
 }
 
-.ts-seg.active {
-    width: 26px;
+.ts-set-pager[hidden] { display: none; }
+
+.ts-pager-label {
+    font-size: 0.71rem;
+    font-weight: 500;
+    color: rgba(246, 241, 233, 0.82);
+    letter-spacing: 0.02em;
+    padding: 0 0.2rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.ts-seg.active::after {
-    height: 2px;
-    background: var(--ts-ink);
+.ts-pager-btn {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(246, 241, 233, 0.09);
+    color: var(--ts-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s ease, opacity 0.18s ease;
 }
 
-/* Editorial dish title & copy with blur-crossfade swap */
+.ts-pager-btn:hover:not(:disabled) { background: rgba(217, 161, 91, 0.34); }
+.ts-pager-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.ts-pager-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* Editorial serif dish copy with blur crossfade */
 .ts-dish-copy {
     width: 100%;
     transition: opacity 0.24s ease, transform 0.28s var(--ts-ease), filter 0.24s ease;
@@ -2393,19 +2436,18 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     line-height: 0.98;
     letter-spacing: -0.02em;
     color: var(--ts-ink);
-    margin: 0 0 0.9rem;
-    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    margin: 0 0 0.82rem;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.5);
 }
 
 .ts-dish-name em {
     font-style: italic;
     font-weight: 400;
-    color: rgba(246, 242, 235, 0.94);
 }
 
 .ts-dish-name-detail {
-    font-size: clamp(2.4rem, 4.4vw, 4.05rem);
-    margin-bottom: 0.85rem;
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    margin-bottom: 0.78rem;
 }
 
 .ts-dish-cat {
@@ -2419,31 +2461,32 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .ts-dish-desc {
     font-size: clamp(0.92rem, 1.15vw, 1.02rem);
-    line-height: 1.62;
+    line-height: 1.65;
     color: var(--ts-ink-soft);
     max-width: 440px;
-    margin: 0 0 1.85rem;
+    margin: 0 0 1.65rem;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
+.ts-dish-desc[hidden] { display: none; }
+
 .ts-dish-desc-detail {
-    margin-bottom: 1.15rem;
-    -webkit-line-clamp: 4;
+    margin: 0.2rem 0 1.25rem;
+    -webkit-line-clamp: 5;
 }
 
-/* Overview primary action row */
+/* Primary action row */
 .ts-overview-actions {
     display: flex;
     align-items: center;
     gap: 0.95rem;
     flex-wrap: wrap;
-    margin-bottom: 2.25rem;
+    margin: 0.6rem 0 2rem;
 }
 
-/* Auto-turn tactile pill toggle */
 .ts-toggle-pill {
     display: inline-flex;
     align-items: center;
@@ -2457,19 +2500,17 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition: color 0.2s ease;
 }
 
-.ts-toggle-pill:hover {
-    color: var(--ts-ink);
-}
+.ts-toggle-pill:hover { color: var(--ts-ink); }
 
 .ts-toggle-track {
     width: 38px;
     height: 22px;
     border-radius: 999px;
-    background: rgba(246, 242, 235, 0.16);
-    border: 1px solid rgba(246, 242, 235, 0.22);
+    background: rgba(246, 241, 233, 0.16);
+    border: 1px solid rgba(246, 241, 233, 0.22);
     position: relative;
     transition: background 0.25s ease, border-color 0.25s ease;
 }
@@ -2486,52 +2527,37 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transition: transform 0.25s var(--ts-ease), background 0.25s ease;
 }
 
-.ts-toggle-pill.is-on .ts-toggle-track {
-    background: var(--ts-amber);
-    border-color: var(--ts-amber);
-}
+.ts-toggle-pill.is-on .ts-toggle-track { background: var(--ts-amber); border-color: var(--ts-amber); }
+.ts-toggle-pill.is-on .ts-toggle-thumb { transform: translateX(16px); background: #14110e; }
 
-.ts-toggle-pill.is-on .ts-toggle-thumb {
-    transform: translateX(16px);
-    background: #14110e;
-}
-
-/* Primary high-contrast ivory pill CTA */
 .ts-btn-primary {
     appearance: none;
     border: none;
     border-radius: 999px;
     background: var(--ts-ink);
     color: #111214;
-    padding: 0.82rem 1.65rem;
+    padding: 0.84rem 1.7rem;
     font-family: inherit;
     font-size: 0.88rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
     transition: transform 0.22s var(--ts-ease), background 0.2s ease, box-shadow 0.22s ease;
 }
 
 .ts-btn-primary:hover {
     background: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-}
-
-.ts-btn-primary:active {
-    transform: translateY(0);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
 }
 
 .ts-price-inline {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 500;
     color: var(--ts-ink-soft);
-    letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
 }
 
-/* Bottom control hint pill & menu link */
 .ts-overview-footer {
     display: flex;
     align-items: center;
@@ -2546,7 +2572,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.38rem 0.45rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(14, 15, 19, 0.56);
+    background: rgba(14, 15, 19, 0.58);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -2562,13 +2588,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     white-space: nowrap;
 }
 
-.ts-hint-text svg {
-    width: 14px;
-    height: 14px;
-    fill: currentColor;
-    opacity: 0.78;
-    flex-shrink: 0;
-}
+.ts-hint-text svg { width: 14px; height: 14px; fill: currentColor; opacity: 0.78; flex-shrink: 0; }
 
 .ts-step-btn {
     appearance: none;
@@ -2576,7 +2596,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     height: 28px;
     border-radius: 50%;
     border: 1px solid transparent;
-    background: rgba(246, 242, 235, 0.06);
+    background: rgba(246, 241, 233, 0.06);
     color: var(--ts-ink-soft);
     display: inline-flex;
     align-items: center;
@@ -2586,16 +2606,11 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .ts-step-btn:hover {
-    background: rgba(246, 242, 235, 0.16);
+    background: rgba(246, 241, 233, 0.16);
     border-color: var(--ts-border);
     color: var(--ts-ink);
 }
-
-.ts-step-btn svg {
-    width: 17px;
-    height: 17px;
-    fill: currentColor;
-}
+.ts-step-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
 .ts-full-menu-link {
     font-size: 0.84rem;
@@ -2604,19 +2619,477 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transition: color 0.2s ease;
     white-space: nowrap;
 }
+.ts-full-menu-link:hover { color: var(--ts-ink); }
 
-.ts-full-menu-link:hover {
-    color: var(--ts-ink);
+/* ── 3D Rotating Walnut Turntable Stage ── */
+.ts-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: filter 0.65s var(--ts-ease), transform 0.75s var(--ts-ease), opacity 0.6s var(--ts-ease);
 }
 
-/* ── Focused Detail View Controls ── */
+.ts-showcase.is-dragging .ts-stage { cursor: grabbing; }
+
+/* Shallow depth-of-field bokeh recession when dish plate lifts into 3D Detail mode */
+.ts-showcase.is-detail-open .ts-stage {
+    filter: blur(7px) brightness(0.46) saturate(0.88);
+    transform: scale(0.955) translate3d(2%, 0, 0);
+}
+
+.ts-showcase.is-loading-slice .ts-items {
+    opacity: 0.35;
+}
+
+.ts-camera-wrap {
+    position: absolute;
+    pointer-events: none;
+}
+
+.ts-camera {
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    perspective: 1500px;
+}
+
+.ts-table-tilt {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.75s var(--ts-ease);
+}
+
+.ts-showcase:not(.is-detail-open):not(.is-dragging) .ts-table-tilt {
+    transition: transform 0.14s ease-out;
+}
+
+.ts-table {
+    position: relative;
+    border-radius: 50%;
+    pointer-events: auto;
+}
+
+/* Grounded soft contact shadow resting on dark linen */
+.ts-table-shadow {
+    position: absolute;
+    inset: -3.2%;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow:
+        -32px 26px 86px rgba(0, 0, 0, 0.94),
+        0 46px 110px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(0, 0, 0, 0.72);
+}
+
+/* Chamfered solid oiled-walnut outer edge bevel catching upper-left light */
+.ts-table-bevel {
+    position: absolute;
+    inset: -1.6%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 215deg,
+        #6d4528 0deg,
+        #8a5934 38deg,
+        #3a200f 110deg,
+        #150a04 190deg,
+        #1c0d05 265deg,
+        #4e2d17 325deg,
+        #6d4528 360deg);
+    box-shadow:
+        inset 0 2px 4px rgba(255, 214, 170, 0.25),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.75),
+        0 2px 0 #140903;
+}
+
+.ts-wheel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* Oiled walnut wood disc with organic SVG grain + non-uniform joined planks */
+.ts-wood-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 42% 38%,
+            #704427 0%,
+            #57321a 32%,
+            #3e2110 64%,
+            #261308 88%,
+            #160a04 100%);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 224, 188, 0.24),
+        inset 0 0 0 9px rgba(26, 12, 5, 0.42),
+        inset 0 0 80px rgba(0, 0, 0, 0.56);
+}
+
+/* Realistic non-uniform joined walnut planks */
+.ts-wood-planks {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        linear-gradient(90deg,
+            rgba(0, 0, 0, 0.14) 0%,
+            rgba(255, 198, 138, 0.05) 9.4%,
+            rgba(8, 3, 1, 0.46) 9.7%,
+            rgba(255, 214, 168, 0.05) 10.1%,
+            rgba(18, 8, 3, 0.07) 24.5%,
+            rgba(8, 3, 1, 0.42) 24.8%,
+            rgba(255, 200, 145, 0.04) 25.1%,
+            rgba(0, 0, 0, 0.10) 41.2%,
+            rgba(8, 3, 1, 0.48) 41.5%,
+            rgba(255, 210, 160, 0.04) 41.9%,
+            rgba(15, 6, 2, 0.04) 59.6%,
+            rgba(8, 3, 1, 0.40) 59.9%,
+            rgba(255, 198, 140, 0.04) 60.2%,
+            rgba(0, 0, 0, 0.12) 77.1%,
+            rgba(8, 3, 1, 0.44) 77.4%,
+            rgba(255, 205, 150, 0.03) 77.8%,
+            rgba(0, 0, 0, 0.08) 100%);
+    opacity: 0.78;
+}
+
+/* Organic SVG fractalNoise walnut wood grain (zero synthetic stripe look) */
+.ts-wood-grain {
+    position: absolute;
+    inset: -6%;
+    border-radius: 50%;
+    background-image:
+        var(--ts-walnut-grain),
+        radial-gradient(ellipse 90% 18% at 38% 34%, rgba(255, 200, 138, 0.065) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 22% at 62% 68%, rgba(16, 6, 2, 0.24) 0%, transparent 72%);
+    background-size: 460px 260px, cover, cover;
+    mix-blend-mode: soft-light;
+    opacity: 0.96;
+}
+
+/* Recessed perimeter inlay groove */
+.ts-wood-grooves {
+    position: absolute;
+    inset: 3.1%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 212, 164, 0.09);
+    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.44);
+}
+
+/* Recessed center walnut socket with antique brushed brass ring */
+.ts-center-inlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 17.5%;
+    height: 17.5%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.48);
+    box-shadow:
+        inset 0 3px 14px rgba(0, 0, 0, 0.62),
+        0 1px 0 rgba(255, 216, 170, 0.09);
+    background: radial-gradient(circle at 40% 34%, rgba(124, 76, 38, 0.28) 0%, rgba(24, 11, 5, 0.56) 100%);
+    pointer-events: none;
+}
+
+.ts-brass-ring {
+    position: absolute;
+    inset: 27%;
+    border-radius: 50%;
+    background: conic-gradient(from 38deg, #6b4c24, #ebd09e, #593d1d, #f5e0b8, #4d3316, #cfa86e, #6b4c24);
+    padding: 3.5px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.86;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Stationary overhead tungsten directional lighting over revolving wood */
+.ts-lighting {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 68% 64% at 24% 24%, rgba(255, 226, 186, 0.16) 0%, rgba(255, 194, 130, 0.05) 36%, transparent 66%),
+        radial-gradient(circle at 80% 74%, rgba(0, 0, 0, 0.48) 0%, transparent 60%);
+    box-shadow: inset 18px 18px 48px rgba(255, 216, 170, 0.06), inset -28px -28px 74px rgba(0, 0, 0, 0.52);
+}
+
+/* ── Dish Plates on Turntable ── */
+.ts-items {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transition: opacity 0.28s ease;
+}
+
+.ts-item {
+    position: absolute;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 50%;
+    outline: none;
+    transition: opacity 0.34s var(--ts-ease), transform 0.42s var(--ts-ease);
+    transition-delay: var(--deal-delay, 0ms);
+}
+
+.ts-showcase.is-dealing .ts-item {
+    opacity: 0;
+    transform: scale(0.78);
+    transition-delay: 0ms;
+}
+
+.ts-plate-upright {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* Soft directional cast shadow */
+.ts-plate-shadow {
+    position: absolute;
+    inset: 2%;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(11%, 14%) scale(1.04);
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.44) 52%, transparent 74%);
+    filter: blur(11px);
+    opacity: 0.92;
+    transition: transform 0.38s var(--ts-ease), filter 0.38s ease;
+}
+
+/* Tight ambient occlusion ring grounding the ceramic foot on walnut */
+.ts-plate-ao {
+    position: absolute;
+    inset: 1%;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.76);
+}
+
+.ts-item:hover .ts-plate-shadow {
+    transform: translate(14%, 18%) scale(1.09);
+    filter: blur(15px);
+}
+
+/* Artisanal speckled matte stoneware plate */
+.ts-plate {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 4.4%;
+    overflow: hidden;
+    background-image:
+        var(--ts-stoneware-speckle),
+        radial-gradient(circle at 30% 24%, #f4ede2 0%, #dcd2c4 38%, #a99e90 74%, #6a6056 100%);
+    background-size: 140px 140px, cover;
+    box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.42),
+        0 2px 6px rgba(0, 0, 0, 0.48);
+    transition: transform 0.42s var(--ts-ease), box-shadow 0.42s var(--ts-ease);
+}
+
+.ts-plate-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(0, 0, 0, 0.24);
+}
+
+.ts-plate-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+    filter: contrast(1.05) saturate(1.07);
+    pointer-events: none;
+    transition: filter 0.35s ease;
+}
+
+.ts-plate-glaze {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse 68% 42% at 30% 18%, rgba(255, 250, 240, 0.20) 0%, transparent 68%);
+}
+
+/* Engraved fine-dining SVG emblem on plates without photos */
+.ts-emblem {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(232, 214, 186, 0.74);
+    background: radial-gradient(circle at 36% 28%, #352922 0%, #1e1612 56%, #110c09 100%);
+    box-shadow: inset 0 8px 22px rgba(0, 0, 0, 0.62);
+}
+
+.ts-emblem svg {
+    width: 46%;
+    height: 46%;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.ts-emblem-ring {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    border: 1px solid rgba(217, 161, 91, 0.16);
+    pointer-events: none;
+}
+
+.ts-item:hover .ts-plate,
+.ts-item:focus-visible .ts-plate {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.36),
+        0 0 0 2px rgba(217, 161, 91, 0.56),
+        0 18px 36px rgba(0, 0, 0, 0.68);
+}
+
+.ts-item:hover .ts-plate-media img { filter: contrast(1.07) saturate(1.13) brightness(1.05); }
+
+.ts-item.active .ts-plate {
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.86),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.34),
+        0 0 0 2px rgba(246, 241, 233, 0.52),
+        0 18px 40px rgba(0, 0, 0, 0.72);
+}
+
+.ts-plate-label {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translate(-50%, 6px);
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(12, 13, 16, 0.88);
+    border: 1px solid rgba(246, 241, 233, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--ts-ink);
+    font-family: var(--ts-sans);
+    font-size: 0.68rem;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.22s ease, transform 0.26s var(--ts-ease);
+}
+
+.ts-showcase:not(.is-detail-open) .ts-item:hover .ts-plate-label,
+.ts-showcase:not(.is-detail-open) .ts-item:focus-visible .ts-plate-label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ── Dedicated 3D Lifted Plate Detail Stage (aside description) ── */
+.ts-detail-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s var(--ts-ease), visibility 0.45s ease;
+}
+
+.ts-showcase.is-detail-open .ts-detail-layer {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.ts-detail-scrim {
+    position: absolute;
+    inset: 0;
+    cursor: zoom-out;
+    background:
+        radial-gradient(ellipse 52% 62% at 68% 50%, rgba(217, 161, 91, 0.14) 0%, transparent 66%),
+        linear-gradient(90deg, rgba(6, 7, 9, 0.88) 0%, rgba(6, 7, 9, 0.72) 44%, rgba(6, 7, 9, 0.36) 76%, rgba(6, 7, 9, 0.54) 100%);
+}
+
+.ts-detail-grid {
+    position: relative;
+    z-index: 2;
+    width: min(1280px, 100%);
+    height: 100%;
+    padding: clamp(1.5rem, 4vh, 3rem) clamp(1.75rem, 4.5vw, 4.5rem);
+    display: grid;
+    grid-template-columns: minmax(320px, 46%) minmax(280px, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+    pointer-events: none;
+}
+
+.ts-detail-info {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-height: calc(100% - 1rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 233, 0.2) transparent;
+    padding: 0.4rem 0.5rem 0.6rem 0;
+    transform: translate3d(-24px, 0, 0);
+    opacity: 0;
+    transition: transform 0.62s var(--ts-ease), opacity 0.48s var(--ts-ease);
+}
+
+.ts-showcase.is-detail-open .ts-detail-info {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition-delay: 0.1s;
+}
+
 .ts-detail-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.45rem;
 }
 
 .ts-back-pill {
@@ -2627,7 +3100,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.52rem 1.05rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border);
-    background: rgba(16, 17, 21, 0.62);
+    background: rgba(16, 17, 21, 0.68);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--ts-ink);
@@ -2639,36 +3112,25 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .ts-back-pill:hover {
-    background: rgba(246, 242, 235, 0.14);
-    border-color: rgba(246, 242, 235, 0.45);
+    background: rgba(246, 241, 233, 0.14);
+    border-color: rgba(246, 241, 233, 0.45);
     transform: translateX(-2px);
 }
+.ts-back-pill svg { width: 15px; height: 15px; fill: currentColor; }
 
-.ts-back-pill svg {
-    width: 15px;
-    height: 15px;
-    fill: currentColor;
-}
-
-.ts-detail-nav {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
+.ts-detail-nav { display: flex; align-items: center; gap: 0.4rem; }
 .ts-detail-nav .ts-step-btn {
     width: 34px;
     height: 34px;
     border-color: var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.56);
+    background: rgba(16, 17, 21, 0.62);
 }
 
-/* Outlined metadata pills */
 .ts-pill-strip {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1rem;
 }
 
 .ts-meta-pill {
@@ -2677,30 +3139,22 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.34rem 0.82rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.48);
+    background: rgba(16, 17, 21, 0.54);
     color: var(--ts-ink-soft);
     font-size: 0.76rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
 }
 
 .ts-meta-price {
     color: var(--ts-ink);
-    border-color: rgba(217, 161, 91, 0.42);
-    background: rgba(217, 161, 91, 0.09);
+    border-color: rgba(217, 161, 91, 0.44);
+    background: rgba(217, 161, 91, 0.10);
     font-variant-numeric: tabular-nums;
 }
 
-/* Customization pills inside focused detail view */
-.ts-cust-area {
-    width: 100%;
-    margin-bottom: 1rem;
-}
-
-.ts-cust-group {
-    margin-bottom: 0.85rem;
-}
-
+/* Customizations */
+.ts-cust-area { width: 100%; margin-bottom: 0.9rem; }
+.ts-cust-group { margin-bottom: 0.85rem; }
 .ts-cust-group-name {
     font-size: 0.68rem;
     font-weight: 600;
@@ -2709,23 +3163,15 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     color: var(--ts-ink-muted);
     margin-bottom: 0.45rem;
 }
-
-.ts-req {
-    color: var(--ts-accent);
-}
-
-.ts-cust-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-}
+.ts-req { color: var(--ts-accent); }
+.ts-cust-options { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
 .ts-opt {
     appearance: none;
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.56);
+    background: rgba(16, 17, 21, 0.58);
     color: var(--ts-ink-soft);
     font-family: inherit;
     font-size: 0.78rem;
@@ -2733,26 +3179,11 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
+.ts-opt:hover { border-color: rgba(246, 241, 233, 0.5); color: var(--ts-ink); }
+.ts-opt.checked { background: var(--ts-ink); border-color: var(--ts-ink); color: #111214; }
+.ts-opt-price { font-size: 0.72rem; opacity: 0.78; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
 
-.ts-opt:hover {
-    border-color: rgba(246, 242, 235, 0.48);
-    color: var(--ts-ink);
-}
-
-.ts-opt.checked {
-    background: var(--ts-ink);
-    border-color: var(--ts-ink);
-    color: #111214;
-}
-
-.ts-opt-price {
-    font-size: 0.72rem;
-    opacity: 0.78;
-    margin-left: 0.15rem;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Inline quantity & add to cart row */
+/* Order row */
 .ts-order-row {
     display: flex;
     align-items: center;
@@ -2769,7 +3200,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.28rem 0.35rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border);
-    background: rgba(16, 17, 21, 0.68);
+    background: rgba(16, 17, 21, 0.72);
 }
 
 .ts-qty button {
@@ -2778,29 +3209,17 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     height: 30px;
     border-radius: 50%;
     border: none;
-    background: rgba(246, 242, 235, 0.10);
+    background: rgba(246, 241, 233, 0.10);
     color: var(--ts-ink);
     font-size: 1.05rem;
-    line-height: 1;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: background 0.18s ease;
 }
-
-.ts-qty button:hover {
-    background: rgba(246, 242, 235, 0.24);
-}
-
-.ts-qty span {
-    min-width: 24px;
-    text-align: center;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ts-ink);
-    font-variant-numeric: tabular-nums;
-}
+.ts-qty button:hover { background: rgba(246, 241, 233, 0.24); }
+.ts-qty span { min-width: 24px; text-align: center; font-size: 0.9rem; font-weight: 600; color: var(--ts-ink); font-variant-numeric: tabular-nums; }
 
 .ts-btn-add {
     appearance: none;
@@ -2813,33 +3232,18 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     border: none;
     border-radius: 999px;
     background: var(--ts-accent);
-    color: #ffffff;
+    color: #fff;
     font-family: inherit;
     font-size: 0.88rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
     cursor: pointer;
     box-shadow: 0 10px 28px rgba(233, 69, 96, 0.28);
     transition: transform 0.2s var(--ts-ease), opacity 0.2s ease, box-shadow 0.2s ease;
     font-variant-numeric: tabular-nums;
 }
-
-.ts-btn-add:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 14px 32px rgba(233, 69, 96, 0.40);
-}
-
-.ts-btn-add.loading {
-    opacity: 0.65;
-    pointer-events: none;
-}
-
-.ts-btn-add svg {
-    width: 17px;
-    height: 17px;
-    fill: currentColor;
-    flex-shrink: 0;
-}
+.ts-btn-add:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(233, 69, 96, 0.42); }
+.ts-btn-add.loading { opacity: 0.65; pointer-events: none; }
+.ts-btn-add svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
 
 .ts-feedback {
     min-height: 1.2rem;
@@ -2850,14 +3254,9 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transform: translateY(3px);
     transition: opacity 0.22s ease, transform 0.22s ease;
 }
-
-.ts-feedback.show {
-    opacity: 1;
-    transform: translateY(0);
-}
-
+.ts-feedback.show { opacity: 1; transform: translateY(0); }
 .ts-feedback.success { color: #6ee7b7; }
-.ts-feedback.error   { color: #fca5a5; }
+.ts-feedback.error { color: #fca5a5; }
 
 .ts-detail-footer {
     display: flex;
@@ -2866,393 +3265,123 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     flex-wrap: wrap;
     margin-top: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px solid rgba(246, 242, 235, 0.12);
+    border-top: 1px solid rgba(246, 241, 233, 0.12);
     width: 100%;
 }
+.ts-detail-link { font-size: 0.82rem; font-weight: 500; color: var(--ts-ink-soft); transition: color 0.2s ease; }
+.ts-detail-link:hover { color: var(--ts-ink); }
+.ts-login-note { font-size: 0.76rem; color: var(--ts-ink-muted); }
 
-.ts-detail-link {
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--ts-ink-soft);
-    transition: color 0.2s ease;
-}
-
-.ts-detail-link:hover {
-    color: var(--ts-ink);
-}
-
-.ts-login-note {
-    font-size: 0.76rem;
-    color: var(--ts-ink-muted);
-}
-
-/* ── 3D Stage & Camera Dolly ── */
-.ts-stage {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.ts-showcase.is-dragging .ts-stage {
-    cursor: grabbing;
-}
-
-.ts-showcase.is-zoomed .ts-stage {
-    cursor: zoom-out;
-}
-
-.ts-camera-wrap {
-    position: absolute;
-    pointer-events: none;
-}
-
-.ts-camera {
-    width: 100%;
-    height: 100%;
-    transform-origin: center center;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition: transform 0.9s var(--ts-ease);
-    perspective: 1500px;
-}
-
-.ts-table-tilt {
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.8s var(--ts-ease);
-}
-
-.ts-showcase:not(.is-zoomed):not(.is-dragging) .ts-table-tilt {
-    transition: transform 0.14s ease-out;
-}
-
-.ts-table {
+/* Elevated 3D Ceramic Hero Pedestal */
+.ts-hero-stage {
     position: relative;
-    border-radius: 50%;
     pointer-events: auto;
-}
-
-/* Stationary ambient contact shadow cast onto the dark linen */
-.ts-table-shadow {
-    position: absolute;
-    inset: -3.5%;
-    border-radius: 50%;
-    pointer-events: none;
-    box-shadow:
-        0 42px 90px rgba(0, 0, 0, 0.92),
-        -26px 24px 68px rgba(0, 0, 0, 0.78),
-        0 0 0 1px rgba(0, 0, 0, 0.65);
-}
-
-/* Rotating wooden wheel */
-.ts-wheel {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    transform-origin: center center;
-    will-change: transform;
-}
-
-/* Smoked walnut circular tabletop with plank seams & fine grain */
-.ts-wood-disc {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    overflow: hidden;
-    background:
-        radial-gradient(circle at 46% 42%,
-            #6a4126 0%,
-            #533019 30%,
-            #3d2111 62%,
-            #261308 86%,
-            #160a04 100%);
-    border: 1px solid rgba(255, 212, 168, 0.12);
-    box-shadow:
-        inset 0 2px 10px rgba(255, 214, 170, 0.16),
-        inset 0 0 0 10px rgba(28, 13, 6, 0.42),
-        inset 0 0 70px rgba(0, 0, 0, 0.58);
-}
-
-/* Subtle horizontal walnut plank divisions */
-.ts-wood-planks {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-        repeating-linear-gradient(
-            90deg,
-            rgba(255, 200, 145, 0.025) 0%,
-            rgba(255, 200, 145, 0.025) 11.8%,
-            rgba(10, 4, 2, 0.34) 12%,
-            rgba(20, 9, 4, 0.06) 12.4%,
-            rgba(0, 0, 0, 0.08) 23.8%,
-            rgba(10, 4, 2, 0.38) 24%,
-            rgba(255, 205, 155, 0.035) 24.3%,
-            transparent 35.8%,
-            rgba(10, 4, 2, 0.30) 36%
-        );
-    opacity: 0.72;
-}
-
-/* Fine organic wood grain striations */
-.ts-wood-grain {
-    position: absolute;
-    inset: -10%;
-    border-radius: 50%;
-    background:
-        repeating-linear-gradient(
-            89deg,
-            transparent 0px,
-            transparent 5px,
-            rgba(18, 7, 2, 0.14) 5px,
-            rgba(18, 7, 2, 0.14) 6.5px,
-            transparent 6.5px,
-            transparent 16px,
-            rgba(255, 200, 140, 0.032) 16px,
-            rgba(255, 200, 140, 0.032) 17.5px
-        ),
-        repeating-radial-gradient(
-            ellipse 140% 24% at 48% 22%,
-            transparent 0px,
-            transparent 10px,
-            rgba(14, 5, 1, 0.11) 10px,
-            rgba(14, 5, 1, 0.11) 12px
-        );
-    mix-blend-mode: soft-light;
-    opacity: 0.85;
-}
-
-/* Recessed outer rim groove */
-.ts-wood-ring {
-    position: absolute;
-    inset: 3.2%;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 208, 158, 0.08);
-    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.36);
-}
-
-/* Center inlaid brass ring (matching minimalist fine-dining lazy-susan detail) */
-.ts-center-inlay {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 17.5%;
-    height: 17.5%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.42);
-    box-shadow:
-        inset 0 2px 12px rgba(0, 0, 0, 0.55),
-        0 1px 0 rgba(255, 214, 168, 0.08);
-    background: radial-gradient(circle at 42% 38%, rgba(120, 74, 38, 0.25) 0%, rgba(28, 13, 6, 0.45) 100%);
-    pointer-events: none;
-}
-
-.ts-brass-ring {
-    position: absolute;
-    inset: 28%;
-    border-radius: 50%;
-    background:
-        conic-gradient(from 32deg, #7c5b32, #e5c48d, #6b4c27, #f1d9ad, #5c3f1f, #c9a36a, #7c5b32);
-    padding: 3px;
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    opacity: 0.78;
-}
-
-/* Stationary overhead warm-left lighting overlay (does not rotate with wood) */
-.ts-lighting {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse 68% 68% at 24% 26%, rgba(255, 224, 184, 0.14) 0%, rgba(255, 194, 132, 0.04) 38%, transparent 66%),
-        radial-gradient(circle at 78% 72%, rgba(0, 0, 0, 0.44) 0%, transparent 62%);
-    box-shadow: inset 18px 18px 46px rgba(255, 214, 168, 0.05), inset -28px -28px 72px rgba(0, 0, 0, 0.46);
-}
-
-/* ── Dish Plates Container ── */
-.ts-items {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-}
-
-.ts-item {
-    position: absolute;
-    appearance: none;
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    border-radius: 50%;
-    outline: none;
-}
-
-.ts-plate-upright {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-origin: center center;
-    will-change: transform;
-}
-
-/* Consistent directional cast shadow resting on the walnut wood */
-.ts-plate-shadow {
-    position: absolute;
-    inset: 3%;
-    border-radius: 50%;
-    pointer-events: none;
-    transform: translate(11%, 14%) scale(1.03);
-    background: radial-gradient(circle, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.44) 55%, transparent 74%);
-    filter: blur(10px);
-    opacity: 0.9;
-    transition: transform 0.38s var(--ts-ease), opacity 0.38s ease, filter 0.38s ease;
-}
-
-.ts-item:hover .ts-plate-shadow {
-    transform: translate(13%, 17%) scale(1.08);
-    filter: blur(14px);
-}
-
-/* Matte stoneware ceramic plate */
-.ts-plate {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    padding: 5.5%;
-    overflow: hidden;
-    background:
-        radial-gradient(circle at 32% 28%, #f2ece2 0%, #cfc6b8 42%, #8e8579 78%, #5e564c 100%);
-    box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.6),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.38),
-        0 3px 10px rgba(0, 0, 0, 0.55);
-    transition: transform 0.42s var(--ts-ease), box-shadow 0.42s var(--ts-ease), background 0.35s ease;
-}
-
-/* Subtle glossy specular rim glaze across every ceramic plate */
-.ts-plate-glaze {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(ellipse 68% 44% at 32% 18%, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
-}
-
-.ts-plate img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 50%;
-    box-shadow:
-        inset 0 0 0 1px rgba(0, 0, 0, 0.18),
-        0 0 0 1px rgba(0, 0, 0, 0.22);
-    filter: contrast(1.04) saturate(1.06);
-    pointer-events: none;
-    transition: filter 0.35s ease, transform 0.42s var(--ts-ease);
-}
-
-.ts-emoji {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: clamp(2rem, 3.6vw, 3.2rem);
-    background:
-        radial-gradient(circle at 38% 32%, #3a2d24 0%, #221813 58%, #130c09 100%);
-    box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.55);
+    perspective: 1400px;
+    touch-action: none;
+    cursor: grab;
+    min-height: 360px;
 }
 
-/* Hover / focus / active states */
-.ts-item:hover .ts-plate,
-.ts-item:focus-visible .ts-plate {
-    transform: translateY(-4px) scale(1.035);
-    box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.72),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.32),
-        0 0 0 2px rgba(217, 161, 91, 0.52),
-        0 16px 34px rgba(0, 0, 0, 0.65);
-}
+.ts-hero-stage.is-tilting { cursor: grabbing; }
 
-.ts-item:hover .ts-plate img {
-    filter: contrast(1.06) saturate(1.12) brightness(1.05);
-}
-
-.ts-item.active .ts-plate {
-    background:
-        radial-gradient(circle at 32% 28%, #fbf7f0 0%, #e0d6c7 44%, #9c9183 80%, #635a4f 100%);
-    box-shadow:
-        inset 0 2px 5px rgba(255, 255, 255, 0.8),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.32),
-        0 0 0 2px rgba(246, 242, 235, 0.48),
-        0 16px 38px rgba(0, 0, 0, 0.72);
-}
-
-/* Hide hover label in zoomed mode so hero plate stays pure */
-.ts-plate-label {
+.ts-hero-floor-shadow {
     position: absolute;
-    bottom: -14px;
-    left: 50%;
-    transform: translate(-50%, 6px);
-    padding: 0.24rem 0.68rem;
-    border-radius: 999px;
-    background: rgba(12, 13, 16, 0.86);
-    border: 1px solid rgba(246, 242, 235, 0.2);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--ts-ink);
-    font-family: var(--ts-sans);
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    max-width: 165px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    opacity: 0;
+    width: min(440px, 78%);
+    aspect-ratio: 1;
+    border-radius: 50%;
     pointer-events: none;
-    z-index: 3;
-    transition: opacity 0.22s ease, transform 0.26s var(--ts-ease);
+    transform: translate3d(0, 26px, -60px) scale(0.94);
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 74%);
+    filter: blur(28px);
+    transition: opacity 0.5s ease;
 }
 
-.ts-showcase:not(.is-zoomed) .ts-item:hover .ts-plate-label,
-.ts-showcase:not(.is-zoomed) .ts-item:focus-visible .ts-plate-label {
-    opacity: 1;
-    transform: translate(-50%, 0);
+.ts-hero-rotor {
+    position: relative;
+    width: min(460px, 38vw, 62vh);
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    transition: transform 0.76s var(--ts-ease), opacity 0.45s var(--ts-ease), filter 0.35s ease;
+    will-change: transform, opacity;
 }
 
-/* Zoomed focus: gently soften non-active neighboring dishes peeking at the edges */
-.ts-showcase.is-zoomed .ts-item:not(.active) {
-    opacity: 0.62;
-    transition: opacity 0.6s var(--ts-ease);
+.ts-hero-rotor.is-swapping {
+    opacity: 0;
+    transform: translate3d(0, 18px, -110px) rotateY(22deg) scale(0.88);
+    filter: blur(8px);
 }
 
-.ts-showcase.is-zoomed .ts-item.active .ts-plate {
+.ts-hero-slab {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(26px);
+    will-change: transform;
+}
+
+/* Genuine 3D underside ceramic thickness rim */
+.ts-hero-rim-depth {
+    position: absolute;
+    inset: 0.5%;
+    border-radius: 50%;
+    transform: translateZ(-16px);
+    background: radial-gradient(circle at 50% 60%, #4b433a 0%, #2a241f 70%, #171310 100%);
     box-shadow:
-        inset 0 2px 5px rgba(255, 255, 255, 0.82),
-        inset 0 -3px 10px rgba(0, 0, 0, 0.36),
-        0 18px 46px rgba(0, 0, 0, 0.78);
+        0 6px 0 rgba(20, 16, 13, 0.92),
+        0 14px 28px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
 }
 
-/* ── Tablet & Mobile Responsive Stacked Layout ── */
+.ts-hero-plate {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 4.5%;
+    overflow: hidden;
+    background-image:
+        var(--ts-stoneware-speckle),
+        radial-gradient(circle at 30% 24%, #faf4eb 0%, #e1d7c9 38%, #aba092 74%, #6a6056 100%);
+    background-size: 160px 160px, cover;
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.85),
+        inset 0 -4px 12px rgba(0, 0, 0, 0.36),
+        0 0 0 1px rgba(255, 244, 224, 0.28),
+        0 18px 44px rgba(0, 0, 0, 0.56);
+}
+
+.ts-hero-plate .ts-emblem svg { width: 42%; height: 42%; }
+
+.ts-hero-specular {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse 64% 50% at 32% 22%, rgba(255, 244, 226, 0.24) 0%, transparent 70%);
+    mix-blend-mode: screen;
+}
+
+.ts-hero-caption {
+    margin-top: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ts-ink-muted);
+    pointer-events: none;
+}
+
+.ts-hero-caption svg { width: 13px; height: 13px; fill: currentColor; opacity: 0.7; }
+
+/* ── Tablet & Mobile Responsive Layout ── */
 @media (max-width: 900px) {
     .ts-showcase {
         height: auto;
@@ -3264,46 +3393,23 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     .ts-vignette {
         background:
             radial-gradient(ellipse 85% 55% at 50% 82%, rgba(214, 146, 82, 0.16) 0%, transparent 72%),
-            linear-gradient(180deg, rgba(7, 8, 10, 0.82) 0%, rgba(7, 8, 10, 0.56) 50%, rgba(7, 8, 10, 0.18) 100%);
+            linear-gradient(180deg, rgba(7, 8, 10, 0.84) 0%, rgba(7, 8, 10, 0.58) 50%, rgba(7, 8, 10, 0.18) 100%);
     }
 
     .ts-left {
         width: 100%;
         height: auto;
-        min-height: 300px;
-        padding: 2rem 1.5rem 1.25rem;
-        align-items: flex-start;
+        min-height: 290px;
+        padding: 1.85rem 1.35rem 1.15rem;
         justify-content: center;
     }
 
-    .ts-view {
-        position: relative;
-        left: auto;
-        right: auto;
-        width: 100%;
+    .ts-view-overview {
         align-items: center;
         text-align: center;
     }
 
-    .ts-view-detail {
-        display: none;
-        max-height: none;
-        overflow: visible;
-        padding: 0;
-    }
-
-    .ts-showcase.is-zoomed .ts-view-overview {
-        display: none;
-    }
-
-    .ts-showcase.is-zoomed .ts-view-detail {
-        display: flex;
-        opacity: 1;
-        transform: none;
-        filter: none;
-        pointer-events: auto;
-    }
-
+    .ts-cat-rail,
     .ts-course-row,
     .ts-overview-actions,
     .ts-overview-footer,
@@ -3314,14 +3420,13 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         justify-content: center;
     }
 
-    .ts-dish-name {
-        font-size: clamp(2.4rem, 9.2vw, 3.6rem);
+    .ts-cat-rail {
+        justify-content: flex-start;
+        width: 100%;
     }
 
-    .ts-dish-desc {
-        max-width: 520px;
-        margin-bottom: 1.35rem;
-    }
+    .ts-dish-name { font-size: clamp(2.4rem, 9vw, 3.6rem); }
+    .ts-dish-desc { max-width: 520px; margin-bottom: 1.25rem; }
 
     .ts-stage {
         position: relative;
@@ -3331,39 +3436,70 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         flex-shrink: 0;
     }
 
-    .ts-detail-top {
-        margin-bottom: 1rem;
+    .ts-detail-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(8, 9, 12, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        overflow-y: auto;
+        align-items: flex-start;
     }
+
+    .ts-detail-grid {
+        height: auto;
+        min-height: 100%;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1.25rem 1.25rem 2.25rem;
+        align-items: start;
+    }
+
+    .ts-hero-stage {
+        order: -1;
+        min-height: auto;
+        padding-top: 0.4rem;
+    }
+
+    .ts-hero-rotor {
+        width: min(270px, 68vw);
+    }
+
+    .ts-hero-caption {
+        margin-top: 0.85rem;
+    }
+
+    .ts-detail-info {
+        max-height: none;
+        overflow: visible;
+        align-items: center;
+        text-align: center;
+        padding: 0;
+    }
+
+    .ts-dish-name-detail { font-size: clamp(2.1rem, 8vw, 3rem); }
 }
 
 @media (max-width: 520px) {
-    .ts-left {
-        padding: 1.5rem 1.15rem 1rem;
-    }
-
-    .ts-stage {
-        height: 260px;
-    }
-
-    .ts-hint-text {
-        font-size: 0.72rem;
-    }
-
-    .ts-btn-add {
-        flex-basis: 100%;
-    }
+    .ts-left { padding: 1.45rem 1.1rem 1rem; }
+    .ts-stage { height: 260px; }
+    .ts-hint-text { font-size: 0.72rem; }
+    .ts-btn-add { flex-basis: 100%; }
 }
 
-/* ── Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
     .ts-backdrop,
     .ts-vignette,
-    .ts-view,
+    .ts-view-overview,
+    .ts-stage,
     .ts-dish-copy,
-    .ts-camera,
     .ts-table-tilt,
+    .ts-item,
     .ts-plate,
-    .ts-plate-shadow,
+    .ts-detail-layer,
+    .ts-detail-info,
+    .ts-hero-rotor,
     .ts-plate-label {
         transition-duration: 0.01ms !important;
     }
