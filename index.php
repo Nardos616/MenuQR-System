@@ -564,13 +564,13 @@ function calcLayout() {
 
     if (!isMobile) {
         activeAngleRad = Math.PI; // 9 o'clock facing left editorial panel
-        size = Math.round(Math.max(540, Math.min(stageH * 1.28, stageW * 0.80, 1080)));
-        cx = stageW * 0.87;
+        size = Math.round(Math.max(540, Math.min(stageH * 1.32, stageW * 0.80, 1260)));
+        cx = stageW > 1500 ? stageW * 0.81 : stageW * 0.87;
         cy = stageH * 0.50;
         ringRatio = 0.345;
-        targetX = stageW * 0.70;
+        targetX = stageW > 1500 ? stageW * 0.66 : stageW * 0.70;
         targetY = stageH * 0.50;
-        targetPlate = Math.min(stageH * 0.58, stageW * 0.33, 460);
+        targetPlate = Math.min(stageH * 0.58, stageW * 0.33, 490);
     } else {
         activeAngleRad = -Math.PI / 2; // 12 o'clock rising from bottom
         size = Math.round(Math.max(360, Math.min(stageW * 1.32, 680)));
