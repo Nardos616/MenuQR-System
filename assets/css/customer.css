@@ -2031,20 +2031,20 @@ textarea.form-control { resize: vertical; min-height: 90px; }
    ============================================================ */
 
 .ts-showcase {
-    --ts-bg: #0b0c0e;
-    --ts-ink: #f6f1e9;
-    --ts-ink-soft: rgba(246, 241, 233, 0.74);
-    --ts-ink-muted: rgba(246, 241, 233, 0.48);
-    --ts-border: rgba(246, 241, 233, 0.22);
-    --ts-border-soft: rgba(246, 241, 233, 0.13);
-    --ts-amber: #d9a15b;
+    --ts-bg: #ffffff;
+    --ts-ink: #111111;
+    --ts-ink-soft: #52525b;
+    --ts-ink-muted: #71717a;
+    --ts-border: #d4d4d8;
+    --ts-border-soft: #e5e7eb;
+    --ts-amber: #d98200;
     --ts-accent: #f5a30a;
     --ts-serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
     --ts-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Tactile organic SVG noise textures (pure data URIs, zero external files) */
-    --ts-linen-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    --ts-linen-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
     --ts-walnut-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.135' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.34 0 0 0 0.22  0.20 0 0 0 0.10  0.10 0 0 0 0.04  0 0 0 0.58 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
     --ts-stoneware-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.2 0 0 0 0.2  0.18 0 0 0 0.17  0.15 0 0 0 0.14  0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
 
@@ -2058,13 +2058,14 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     font-family: var(--ts-sans);
     outline: none;
     isolation: isolate;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .ts-showcase:focus-visible {
-    box-shadow: inset 0 0 0 2px rgba(217, 161, 91, 0.45);
+    box-shadow: inset 0 0 0 2px rgba(245, 163, 10, 0.45);
 }
 
-/* ── Dark woven linen drapery backdrop ── */
+/* ── Clean white studio backdrop ── */
 .ts-backdrop {
     position: absolute;
     inset: -6%;
@@ -2072,46 +2073,31 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     z-index: 0;
     background-image:
         var(--ts-linen-noise),
-        radial-gradient(ellipse 64% 38% at 24% 26%, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.028) 40%, transparent 74%),
-        radial-gradient(ellipse 46% 58% at 8% 78%, rgba(255, 255, 255, 0.065) 0%, transparent 66%),
-        radial-gradient(ellipse 38% 28% at 38% 58%, rgba(0, 0, 0, 0.58) 0%, transparent 72%),
-        linear-gradient(126deg,
-            #090a0d 0%,
-            #1a1d23 13%,
-            #0d0f13 24%,
-            #22262e 37%,
-            #0b0c10 51%,
-            #171a20 67%,
-            #090a0d 100%);
-    background-size: 220px 220px, cover, cover, cover, cover;
+        radial-gradient(ellipse 62% 58% at 76% 48%, rgba(245, 163, 10, 0.06) 0%, transparent 66%),
+        radial-gradient(ellipse 58% 48% at 18% 24%, rgba(255, 255, 255, 0.96) 0%, transparent 72%),
+        linear-gradient(135deg, #ffffff 0%, #fcfcfa 48%, #f8f7f4 100%);
+    background-size: 220px 220px, cover, cover, cover;
     transform: translate3d(0, 0, 0) scale(1.01);
     transition: transform 0.85s var(--ts-ease), filter 0.7s var(--ts-ease);
 }
 
 .ts-showcase.is-detail-open .ts-backdrop {
     transform: translate3d(-1.8%, -1%, 0) scale(1.06);
-    filter: brightness(0.76) blur(2px);
+    filter: blur(2px);
 }
 
-/* Directional tungsten spotlight & readability scrim */
+/* Soft white readability wash on the left column */
 .ts-vignette {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 2;
     background:
-        radial-gradient(ellipse 56% 74% at 78% 48%, rgba(220, 152, 86, 0.16) 0%, rgba(120, 72, 32, 0.055) 45%, transparent 72%),
         linear-gradient(90deg,
-            rgba(7, 8, 10, 0.90) 0%,
-            rgba(7, 8, 10, 0.70) 31%,
-            rgba(7, 8, 10, 0.22) 52%,
-            rgba(7, 8, 10, 0.04) 72%,
-            rgba(7, 8, 10, 0.34) 100%),
-        linear-gradient(180deg,
-            rgba(7, 8, 10, 0.50) 0%,
-            transparent 16%,
-            transparent 82%,
-            rgba(7, 8, 10, 0.62) 100%);
+            rgba(255, 255, 255, 0.94) 0%,
+            rgba(255, 255, 255, 0.78) 32%,
+            rgba(255, 255, 255, 0.16) 52%,
+            rgba(255, 255, 255, 0.00) 68%);
     transition: opacity 0.55s var(--ts-ease);
 }
 
@@ -2164,28 +2150,29 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     display: inline-flex;
     align-items: center;
     gap: 0.38rem;
-    padding: 0.32rem 0.78rem;
+    padding: 0.34rem 0.82rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.54);
+    background: #ffffff;
     color: var(--ts-ink-soft);
     font-family: inherit;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
 .ts-cat-chip:hover {
-    border-color: rgba(246, 241, 233, 0.38);
-    color: var(--ts-ink);
+    border-color: var(--ts-accent);
+    color: var(--ts-amber);
 }
 
 .ts-cat-chip.active {
-    background: rgba(246, 241, 233, 0.94);
-    border-color: rgba(246, 241, 233, 0.94);
-    color: #111214;
+    background: var(--ts-accent);
+    border-color: var(--ts-accent);
+    color: #ffffff;
 }
 
 .ts-chip-count {
@@ -2232,36 +2219,36 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     content: '';
     display: block;
     width: 100%;
-    height: 1.5px;
+    height: 2px;
     border-radius: 99px;
-    background: rgba(246, 241, 233, 0.26);
+    background: #d4d4d8;
     transition: background 0.3s ease, height 0.2s ease;
 }
 
-.ts-seg:hover::after { background: rgba(246, 241, 233, 0.66); }
+.ts-seg:hover::after { background: #a1a1aa; }
 .ts-seg.active { width: 28px; }
-.ts-seg.active::after { height: 2px; background: var(--ts-ink); }
+.ts-seg.active::after { height: 2.5px; background: var(--ts-accent); }
 
 /* Table set pager (shown automatically when items > 8) */
 .ts-set-pager {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.22rem 0.3rem;
+    padding: 0.24rem 0.32rem;
     margin-bottom: 1.1rem;
     border-radius: 999px;
-    border: 1px solid rgba(217, 161, 91, 0.26);
-    background: rgba(217, 161, 91, 0.08);
+    border: 1px solid rgba(245, 163, 10, 0.36);
+    background: #fff8e7;
 }
 
 .ts-set-pager[hidden] { display: none; }
 
 .ts-pager-label {
-    font-size: 0.71rem;
-    font-weight: 500;
-    color: rgba(246, 241, 233, 0.82);
-    letter-spacing: 0.02em;
-    padding: 0 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #111111;
+    letter-spacing: 0.01em;
+    padding: 0 0.25rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -2272,16 +2259,16 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     height: 24px;
     border-radius: 50%;
     border: none;
-    background: rgba(246, 241, 233, 0.09);
-    color: var(--ts-ink);
+    background: rgba(245, 163, 10, 0.16);
+    color: #d98200;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.18s ease, opacity 0.18s ease;
+    transition: background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
 
-.ts-pager-btn:hover:not(:disabled) { background: rgba(217, 161, 91, 0.34); }
+.ts-pager-btn:hover:not(:disabled) { background: var(--ts-accent); color: #ffffff; }
 .ts-pager-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .ts-pager-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
@@ -2299,13 +2286,13 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .ts-dish-name {
     font-family: var(--ts-serif);
-    font-weight: 400;
+    font-weight: 500;
     font-size: clamp(2.85rem, 5.4vw, 4.9rem);
     line-height: 0.98;
     letter-spacing: -0.02em;
     color: var(--ts-ink);
     margin: 0 0 0.82rem;
-    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.5);
+    text-shadow: none;
 }
 
 .ts-dish-name em {
@@ -2377,8 +2364,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     width: 38px;
     height: 22px;
     border-radius: 999px;
-    background: rgba(246, 241, 233, 0.16);
-    border: 1px solid rgba(246, 241, 233, 0.22);
+    background: #e5e7eb;
+    border: 1px solid #d4d4d8;
     position: relative;
     transition: background 0.25s ease, border-color 0.25s ease;
 }
@@ -2390,39 +2377,40 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: var(--ts-ink);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
     transition: transform 0.25s var(--ts-ease), background 0.25s ease;
 }
 
-.ts-toggle-pill.is-on .ts-toggle-track { background: var(--ts-amber); border-color: var(--ts-amber); }
-.ts-toggle-pill.is-on .ts-toggle-thumb { transform: translateX(16px); background: #14110e; }
+.ts-toggle-pill.is-on .ts-toggle-track { background: var(--ts-accent); border-color: var(--ts-accent); }
+.ts-toggle-pill.is-on .ts-toggle-thumb { transform: translateX(16px); background: #ffffff; }
 
 .ts-btn-primary {
     appearance: none;
-    border: none;
+    border: 1.5px solid var(--ts-accent);
     border-radius: 999px;
-    background: var(--ts-ink);
-    color: #111214;
-    padding: 0.84rem 1.7rem;
+    background: var(--ts-accent);
+    color: #ffffff;
+    padding: 0.82rem 1.75rem;
     font-family: inherit;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-    transition: transform 0.22s var(--ts-ease), background 0.2s ease, box-shadow 0.22s ease;
+    box-shadow: 0 8px 20px rgba(245, 163, 10, 0.30);
+    transition: transform 0.22s var(--ts-ease), background 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
 }
 
 .ts-btn-primary:hover {
-    background: #ffffff;
+    background: #fffdf0;
+    color: var(--ts-amber);
     transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 10px 24px rgba(245, 163, 10, 0.22);
 }
 
 .ts-price-inline {
-    font-size: 0.94rem;
-    font-weight: 500;
-    color: var(--ts-ink-soft);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #111111;
     font-variant-numeric: tabular-nums;
 }
 
@@ -2440,9 +2428,10 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.38rem 0.45rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(14, 15, 19, 0.58);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
 .ts-hint-text {
@@ -2464,8 +2453,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     height: 28px;
     border-radius: 50%;
     border: 1px solid transparent;
-    background: rgba(246, 241, 233, 0.06);
-    color: var(--ts-ink-soft);
+    background: #f4f4f5;
+    color: #374151;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2474,9 +2463,9 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .ts-step-btn:hover {
-    background: rgba(246, 241, 233, 0.16);
-    border-color: var(--ts-border);
-    color: var(--ts-ink);
+    background: #fff8e7;
+    border-color: rgba(245, 163, 10, 0.4);
+    color: var(--ts-amber);
 }
 .ts-step-btn svg { width: 17px; height: 17px; fill: currentColor; }
 
@@ -2504,9 +2493,9 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .ts-showcase.is-dragging .ts-stage { cursor: grabbing; }
 
-/* Shallow depth-of-field bokeh recession when dish plate lifts into 3D Detail mode */
+/* Shallow depth-of-field daylight recession when dish plate lifts into 3D Detail mode */
 .ts-showcase.is-detail-open .ts-stage {
-    filter: blur(7px) brightness(0.46) saturate(0.88);
+    filter: blur(7px) opacity(0.45);
     transform: scale(0.955) translate3d(2%, 0, 0);
 }
 
@@ -2543,16 +2532,15 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     pointer-events: auto;
 }
 
-/* Grounded soft contact shadow resting on dark linen */
+/* Grounded soft studio shadow resting on crisp white backdrop */
 .ts-table-shadow {
     position: absolute;
-    inset: -3.2%;
+    inset: -2.4%;
     border-radius: 50%;
     pointer-events: none;
     box-shadow:
-        -32px 26px 86px rgba(0, 0, 0, 0.94),
-        0 46px 110px rgba(0, 0, 0, 0.88),
-        0 0 0 1px rgba(0, 0, 0, 0.72);
+        -22px 24px 56px rgba(15, 10, 5, 0.22),
+        0 34px 72px rgba(15, 10, 5, 0.14);
 }
 
 /* Chamfered solid oiled-walnut outer edge bevel catching upper-left light */
@@ -2853,7 +2841,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     box-shadow:
         inset 0 2px 4px rgba(255, 255, 255, 0.86),
         inset 0 -3px 7px rgba(0, 0, 0, 0.34),
-        0 0 0 2px rgba(246, 241, 233, 0.52),
+        0 0 0 2px rgba(245, 163, 10, 0.55),
         0 18px 40px rgba(0, 0, 0, 0.72);
 }
 
@@ -2862,16 +2850,15 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     bottom: -14px;
     left: 50%;
     transform: translate(-50%, 6px);
-    padding: 0.24rem 0.68rem;
+    padding: 0.26rem 0.72rem;
     border-radius: 999px;
-    background: rgba(12, 13, 16, 0.88);
-    border: 1px solid rgba(246, 241, 233, 0.22);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--ts-ink);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    color: #111111;
     font-family: var(--ts-sans);
-    font-size: 0.68rem;
-    font-weight: 500;
+    font-size: 0.7rem;
+    font-weight: 600;
     white-space: nowrap;
     max-width: 170px;
     overflow: hidden;
@@ -2913,8 +2900,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     inset: 0;
     cursor: zoom-out;
     background:
-        radial-gradient(ellipse 52% 62% at 68% 50%, rgba(217, 161, 91, 0.14) 0%, transparent 66%),
-        linear-gradient(90deg, rgba(6, 7, 9, 0.88) 0%, rgba(6, 7, 9, 0.72) 44%, rgba(6, 7, 9, 0.36) 76%, rgba(6, 7, 9, 0.54) 100%);
+        radial-gradient(ellipse 52% 62% at 68% 50%, rgba(245, 163, 10, 0.08) 0%, transparent 66%),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .ts-detail-grid {
@@ -2938,7 +2925,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     max-height: calc(100% - 1rem);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(246, 241, 233, 0.2) transparent;
+    scrollbar-color: rgba(17, 17, 17, 0.2) transparent;
     padding: 0.4rem 0.5rem 0.6rem 0;
     transform: translate3d(-24px, 0, 0);
     opacity: 0;
@@ -2968,20 +2955,20 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.52rem 1.05rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border);
-    background: rgba(16, 17, 21, 0.68);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     color: var(--ts-ink);
     font-family: inherit;
     font-size: 0.82rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ts-ease);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ts-ease);
 }
 
 .ts-back-pill:hover {
-    background: rgba(246, 241, 233, 0.14);
-    border-color: rgba(246, 241, 233, 0.45);
+    background: #fff8e7;
+    border-color: var(--ts-accent);
+    color: var(--ts-amber);
     transform: translateX(-2px);
 }
 .ts-back-pill svg { width: 15px; height: 15px; fill: currentColor; }
@@ -2991,7 +2978,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     width: 34px;
     height: 34px;
     border-color: var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.62);
+    background: #ffffff;
 }
 
 .ts-pill-strip {
@@ -3007,16 +2994,16 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.34rem 0.82rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.54);
+    background: #fafafa;
     color: var(--ts-ink-soft);
     font-size: 0.76rem;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .ts-meta-price {
-    color: var(--ts-ink);
-    border-color: rgba(217, 161, 91, 0.44);
-    background: rgba(217, 161, 91, 0.10);
+    color: #111111;
+    border-color: rgba(245, 163, 10, 0.45);
+    background: #fff8e7;
     font-variant-numeric: tabular-nums;
 }
 
@@ -3025,31 +3012,31 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-cust-group { margin-bottom: 0.85rem; }
 .ts-cust-group-name {
     font-size: 0.68rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--ts-ink-muted);
     margin-bottom: 0.45rem;
 }
-.ts-req { color: var(--ts-accent); }
+.ts-req { color: var(--ts-amber); }
 .ts-cust-options { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
 .ts-opt {
     appearance: none;
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
-    border: 1px solid var(--ts-border-soft);
-    background: rgba(16, 17, 21, 0.58);
+    border: 1px solid var(--ts-border);
+    background: #ffffff;
     color: var(--ts-ink-soft);
     font-family: inherit;
     font-size: 0.78rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
-.ts-opt:hover { border-color: rgba(246, 241, 233, 0.5); color: var(--ts-ink); }
-.ts-opt.checked { background: var(--ts-ink); border-color: var(--ts-ink); color: #111214; }
-.ts-opt-price { font-size: 0.72rem; opacity: 0.78; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
+.ts-opt:hover { border-color: var(--ts-accent); color: var(--ts-amber); }
+.ts-opt.checked { background: var(--ts-accent); border-color: var(--ts-accent); color: #ffffff; }
+.ts-opt-price { font-size: 0.72rem; opacity: 0.85; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
 
 /* Order row */
 .ts-order-row {
@@ -3068,7 +3055,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     padding: 0.28rem 0.35rem;
     border-radius: 999px;
     border: 1px solid var(--ts-border);
-    background: rgba(16, 17, 21, 0.72);
+    background: #ffffff;
 }
 
 .ts-qty button {
@@ -3077,17 +3064,17 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     height: 30px;
     border-radius: 50%;
     border: none;
-    background: rgba(246, 241, 233, 0.10);
-    color: var(--ts-ink);
+    background: #f4f4f5;
+    color: #111111;
     font-size: 1.05rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.18s ease;
+    transition: background 0.18s ease, color 0.18s ease;
 }
-.ts-qty button:hover { background: rgba(246, 241, 233, 0.24); }
-.ts-qty span { min-width: 24px; text-align: center; font-size: 0.9rem; font-weight: 600; color: var(--ts-ink); font-variant-numeric: tabular-nums; }
+.ts-qty button:hover { background: #fff8e7; color: var(--ts-amber); }
+.ts-qty span { min-width: 24px; text-align: center; font-size: 0.9rem; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; }
 
 .ts-btn-add {
     appearance: none;
@@ -3097,19 +3084,19 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     justify-content: center;
     gap: 0.5rem;
     padding: 0.82rem 1.4rem;
-    border: none;
+    border: 1.5px solid var(--ts-accent);
     border-radius: 999px;
     background: var(--ts-accent);
-    color: #111111;
+    color: #ffffff;
     font-family: inherit;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(245, 163, 10, 0.28);
-    transition: transform 0.2s var(--ts-ease), opacity 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 22px rgba(245, 163, 10, 0.30);
+    transition: transform 0.2s var(--ts-ease), background 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     font-variant-numeric: tabular-nums;
 }
-.ts-btn-add:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(245, 163, 10, 0.42); }
+.ts-btn-add:hover { background: #fffdf0; color: var(--ts-amber); transform: translateY(-1px); box-shadow: 0 12px 26px rgba(245, 163, 10, 0.24); }
 .ts-btn-add.loading { opacity: 0.65; pointer-events: none; }
 .ts-btn-add svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
 
@@ -3117,14 +3104,14 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     min-height: 1.2rem;
     margin-top: 0.6rem;
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: 600;
     opacity: 0;
     transform: translateY(3px);
     transition: opacity 0.22s ease, transform 0.22s ease;
 }
 .ts-feedback.show { opacity: 1; transform: translateY(0); }
-.ts-feedback.success { color: #6ee7b7; }
-.ts-feedback.error { color: #fca5a5; }
+.ts-feedback.success { color: #15803d; }
+.ts-feedback.error { color: #dc2626; }
 
 .ts-detail-footer {
     display: flex;
@@ -3133,7 +3120,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     flex-wrap: wrap;
     margin-top: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px solid rgba(246, 241, 233, 0.12);
+    border-top: 1px solid #e5e7eb;
     width: 100%;
 }
 .ts-detail-link { font-size: 0.82rem; font-weight: 500; color: var(--ts-ink-soft); transition: color 0.2s ease; }
@@ -3163,8 +3150,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     border-radius: 50%;
     pointer-events: none;
     transform: translate3d(0, 26px, -60px) scale(0.94);
-    background: radial-gradient(circle, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 74%);
-    filter: blur(28px);
+    background: radial-gradient(circle, rgba(15, 10, 5, 0.28) 0%, rgba(15, 10, 5, 0.12) 48%, transparent 74%);
+    filter: blur(24px);
     transition: opacity 0.5s ease;
 }
 
@@ -3260,8 +3247,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
     .ts-vignette {
         background:
-            radial-gradient(ellipse 85% 55% at 50% 82%, rgba(214, 146, 82, 0.16) 0%, transparent 72%),
-            linear-gradient(180deg, rgba(7, 8, 10, 0.84) 0%, rgba(7, 8, 10, 0.58) 50%, rgba(7, 8, 10, 0.18) 100%);
+            linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.72) 48%, rgba(255, 255, 255, 0.00) 76%);
     }
 
     .ts-left {
@@ -3308,7 +3294,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         position: fixed;
         inset: 0;
         z-index: 300;
-        background: rgba(8, 9, 12, 0.92);
+        background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         overflow-y: auto;

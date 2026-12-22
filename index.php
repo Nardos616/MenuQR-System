@@ -461,11 +461,11 @@ function renderCard(array $item, string $baseDir, array $itemRatings = [], array
 
 <?php else: ?>
 <!-- Fallback when menu is empty -->
-<section style="min-height:60vh;display:flex;align-items:center;justify-content:center;background:#0a0a0c;color:#fff;text-align:center;padding:3rem 1.5rem;">
+<section style="min-height:60vh;display:flex;align-items:center;justify-content:center;background:#ffffff;color:#111111;text-align:center;padding:3rem 1.5rem;">
     <div>
         <p style="font-size:3rem;margin-bottom:1rem">🍽️</p>
         <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">Menu coming soon</h2>
-        <p style="color:rgba(255,255,255,.5)">We're still adding items. <a href="/menu.php" style="color:#f5a30a">Check the menu →</a></p>
+        <p style="color:#52525b">We're still adding items. <a href="/menu.php" style="color:#d98200;font-weight:700;">Check the menu →</a></p>
     </div>
 </section>
 <?php endif; ?>
