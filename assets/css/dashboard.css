@@ -1506,3 +1506,20 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* Dark mode */
+
+/* Clickable dashboard stat cards */
+a.stat-card-link {
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+a.stat-card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: #cbd5e1;
+}
+a.stat-card-link:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+}
