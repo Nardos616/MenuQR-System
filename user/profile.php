@@ -178,20 +178,70 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
                     <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     Favorites
                 </a>
-                <div class="profile-nav-divider"></div>
-                <a href="/user/logout.php" class="profile-nav-item" style="color:#e94560;">
-                    <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-                    Sign Out
-                </a>
             </nav>
         </div>
 
-        <!-- Main panels -->
-        <div>
-            <!-- Update profile -->
-            <div class="profile-panel" style="margin-bottom:1.5rem;">
-                <h3>Personal Information</h3>
+        <!-- Compact Account Summary (no scrolling needed) -->
+        <div class="profile-panel">
+            <h3>Account Overview</h3>
 
+            <div class="profile-summary-grid">
+                <div class="profile-info-tile">
+                    <div class="profile-info-label">Full Name</div>
+                    <div class="profile-info-value"><?= e($user['full_name']) ?></div>
+                </div>
+                <div class="profile-info-tile">
+                    <div class="profile-info-label">Email Address</div>
+                    <div class="profile-info-value"><?= e($user['email']) ?></div>
+                </div>
+                <div class="profile-info-tile">
+                    <div class="profile-info-label">Phone Number</div>
+                    <div class="profile-info-value"><?= !empty($user['phone']) ? e($user['phone']) : '<span style="color:var(--text-muted);font-weight:500;">Not set</span>' ?></div>
+                </div>
+                <div class="profile-info-tile">
+                    <div class="profile-info-label">Member Since</div>
+                    <div class="profile-info-value"><?= e(date('F j, Y', strtotime($user['created_at']))) ?></div>
+                </div>
+            </div>
+
+            <div class="profile-action-row">
+                <button type="button" class="btn btn-primary" onclick="openProfileModal('edit')">Edit Profile</button>
+                <button type="button" class="btn btn-secondary" onclick="openProfileModal('password')">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Large Independent Edit Profile & Password Popup Card -->
+<?php
+$autoOpenPane = '';
+if (!empty($profileErrors)) $autoOpenPane = 'edit';
+elseif (!empty($passwordErrors)) $autoOpenPane = 'password';
+?>
+<div class="profile-modal-backdrop <?= $autoOpenPane !== '' ? 'open' : '' ?>" id="profileModal"
+     role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"
+     onclick="if(event.target===this)closeProfileModal()">
+    <div class="profile-modal-card">
+        <div class="profile-modal-head">
+            <button type="button" class="profile-back-btn" onclick="closeProfileModal()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                Back
+            </button>
+            <h2 class="profile-modal-title" id="profileModalTitle">
+                <?= $autoOpenPane === 'password' ? 'Change Password' : 'Edit Profile' ?>
+            </h2>
+        </div>
+
+        <div class="profile-modal-body">
+            <div class="profile-modal-tabs" role="tablist">
+                <button type="button" class="profile-tab-btn <?= $autoOpenPane !== 'password' ? 'active' : '' ?>"
+                        id="tabEditBtn" onclick="switchProfilePane('edit')">Personal Information</button>
+                <button type="button" class="profile-tab-btn <?= $autoOpenPane === 'password' ? 'active' : '' ?>"
+                        id="tabPasswordBtn" onclick="switchProfilePane('password')">Change Password</button>
+            </div>
+
+            <!-- Edit Profile pane -->
+            <div class="profile-modal-pane" id="paneEdit" <?= $autoOpenPane === 'password' ? 'hidden' : '' ?>>
                 <?php if (!empty($profileErrors)): ?>
                     <div class="alert alert-error">
                         <ul><?php foreach ($profileErrors as $e_): ?><li><?= e($e_) ?></li><?php endforeach; ?></ul>
@@ -232,18 +282,15 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
                         <?php endif; ?>
                     </div>
 
-                    <div class="form-group" style="color:var(--text-muted);font-size:.82rem;">
-                        Member since <?= e(date('F j, Y', strtotime($user['created_at']))) ?>
+                    <div class="profile-modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
                     </div>
-
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
                 </form>
             </div>
 
-            <!-- Change password -->
-            <div class="profile-panel">
-                <h3>Change Password</h3>
-
+            <!-- Change Password pane -->
+            <div class="profile-modal-pane" id="panePassword" <?= $autoOpenPane === 'password' ? '' : 'hidden' ?>>
                 <?php if (!empty($passwordErrors)): ?>
                     <div class="alert alert-error">
                         <ul><?php foreach ($passwordErrors as $e_): ?><li><?= e($e_) ?></li><?php endforeach; ?></ul>
@@ -284,12 +331,55 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
                         <?php endif; ?>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Change Password</button>
+                    <div class="profile-modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    var modal     = document.getElementById('profileModal');
+    var titleEl   = document.getElementById('profileModalTitle');
+    var paneEdit  = document.getElementById('paneEdit');
+    var panePw    = document.getElementById('panePassword');
+    var tabEdit   = document.getElementById('tabEditBtn');
+    var tabPw     = document.getElementById('tabPasswordBtn');
+
+    window.switchProfilePane = function(pane) {
+        var isPw = pane === 'password';
+        paneEdit.hidden = isPw;
+        panePw.hidden   = !isPw;
+        tabEdit.classList.toggle('active', !isPw);
+        tabPw.classList.toggle('active', isPw);
+        titleEl.textContent = isPw ? 'Change Password' : 'Edit Profile';
+    };
+
+    window.openProfileModal = function(pane) {
+        window.switchProfilePane(pane || 'edit');
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeProfileModal = function() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+            window.closeProfileModal();
+        }
+    });
+    <?php if ($autoOpenPane !== ''): ?>
+    document.body.style.overflow = 'hidden';
+    <?php endif; ?>
+})();
+</script>
 
 <?php require_once __DIR__ . '/../customer/includes/footer.php'; ?>
 </body>
