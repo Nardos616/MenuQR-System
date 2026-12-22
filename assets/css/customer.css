@@ -3358,3 +3358,20 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Clickable customer dashboard stat cards */
+a.stat-card-link {
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+a.stat-card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+a.stat-card-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
