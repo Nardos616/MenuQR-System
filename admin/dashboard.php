@@ -54,7 +54,7 @@ $adminUsername = $_SESSION['admin_username'];
         <!-- Stat cards -->
         <div class="stats-grid">
 
-            <div class="stat-card card-blue">
+            <a href="/admin/menu_items.php" class="stat-card card-blue stat-card-link" title="View all menu items">
                 <div class="stat-icon">
                     <svg viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg>
                 </div>
@@ -63,9 +63,9 @@ $adminUsername = $_SESSION['admin_username'];
                     <div class="stat-value"><?= $totalItems ?></div>
                     <div class="stat-sub">Across all categories</div>
                 </div>
-            </div>
+            </a>
 
-            <div class="stat-card card-purple">
+            <a href="/admin/categories.php" class="stat-card card-purple stat-card-link" title="View all categories">
                 <div class="stat-icon">
                     <svg viewBox="0 0 24 24"><path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"/></svg>
                 </div>
@@ -74,9 +74,9 @@ $adminUsername = $_SESSION['admin_username'];
                     <div class="stat-value"><?= $totalCategories ?></div>
                     <div class="stat-sub">Menu sections</div>
                 </div>
-            </div>
+            </a>
 
-            <div class="stat-card card-green">
+            <a href="/admin/menu_items.php?avail=1" class="stat-card card-green stat-card-link" title="View available menu items">
                 <div class="stat-icon">
                     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
                 </div>
@@ -85,9 +85,9 @@ $adminUsername = $_SESSION['admin_username'];
                     <div class="stat-value"><?= $availableItems ?></div>
                     <div class="stat-sub">Currently on the menu</div>
                 </div>
-            </div>
+            </a>
 
-            <div class="stat-card card-red">
+            <a href="/admin/menu_items.php?avail=0" class="stat-card card-red stat-card-link" title="View unavailable menu items">
                 <div class="stat-icon">
                     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>
                 </div>
@@ -96,7 +96,7 @@ $adminUsername = $_SESSION['admin_username'];
                     <div class="stat-value"><?= $unavailableItems ?></div>
                     <div class="stat-sub">Hidden from customers</div>
                 </div>
-            </div>
+            </a>
 
         </div>
 
