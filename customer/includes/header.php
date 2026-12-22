@@ -51,6 +51,9 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
             </a>
 
             <?php if ($_navLoggedIn): ?>
+                <!-- Standalone Logout button (separate from profile dropdown) -->
+                <a href="/user/logout.php" class="nav-btn nav-btn-logout" title="Logout">Logout</a>
+
                 <!-- Profile dropdown -->
                 <div class="profile-dropdown" id="profileDropdown">
                     <button type="button" class="profile-trigger" onclick="toggleProfileMenu()">
@@ -66,11 +69,6 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
                         <a href="/user/profile.php" class="dropdown-item">
                             <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                             Profile
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/user/logout.php" class="dropdown-item danger">
-                            <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-                            Logout
                         </a>
                     </div>
                 </div>
