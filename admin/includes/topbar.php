@@ -35,10 +35,10 @@ $currentDate   = date('l, F j, Y');
         <!-- Logout + Admin badge -->
         <div class="topbar-user-group">
             <a href="/admin/logout.php" class="topbar-logout" title="Logout">Logout</a>
-            <div class="topbar-admin">
+            <a href="/admin/profile.php" class="topbar-admin" title="Manage Profile">
                 <div class="avatar"><?= htmlspecialchars($avatarInitial, ENT_QUOTES, 'UTF-8') ?></div>
                 <span class="topbar-admin-name"><?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?></span>
-            </div>
+            </a>
         </div>
 
     </div>
