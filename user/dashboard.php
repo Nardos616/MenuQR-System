@@ -76,21 +76,21 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
 
     <!-- Stats -->
     <div class="stats-grid">
-        <div class="stat-card">
+        <a href="/user/cart.php" class="stat-card stat-card-link" title="View your cart">
             <div class="stat-icon stat-icon-primary">🛒</div>
             <div class="stat-value"><?= $cartCount ?></div>
             <div class="stat-label">Items in Cart</div>
-        </div>
-        <div class="stat-card">
+        </a>
+        <a href="/user/favorites.php" class="stat-card stat-card-link" title="View your favorites">
             <div class="stat-icon stat-icon-primary">❤️</div>
             <div class="stat-value"><?= $favCount ?></div>
             <div class="stat-label">Favorites</div>
-        </div>
-        <div class="stat-card">
+        </a>
+        <a href="/user/orders.php" class="stat-card stat-card-link" title="View your orders">
             <div class="stat-icon stat-icon-blue">📦</div>
             <div class="stat-value"><?= $ordCount ?></div>
             <div class="stat-label">Total Orders</div>
-        </div>
+        </a>
     </div>
 
     <!-- Quick actions -->
