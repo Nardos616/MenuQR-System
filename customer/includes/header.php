@@ -22,7 +22,6 @@ if ($_navLoggedIn) {
 // Determine initial for avatar
 $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '?';
 ?>
-<script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/customer.css">
 <nav class="cust-nav">
     <div class="nav-inner">
@@ -45,11 +44,6 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
 
         <!-- Right side -->
         <div class="nav-right">
-            <!-- Theme toggle -->
-            <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle theme">
-              <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
-            </button>
-
             <!-- Cart -->
             <a href="/user/cart.php" class="cart-btn" title="Shopping Cart">
                 <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
@@ -106,7 +100,7 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
         <?php if ($_navLoggedIn): ?>
             <a href="/user/dashboard.php" class="nav-link">Dashboard</a>
             <a href="/user/profile.php"   class="nav-link">Profile</a>
-            <a href="/user/logout.php"    class="nav-link" style="color:#e94560;">Logout</a>
+            <a href="/user/logout.php"    class="nav-link" style="color:#d98200;font-weight:700;">Logout</a>
         <?php else: ?>
             <div class="nav-mobile-auth">
                 <a href="/admin/login.php" class="nav-btn nav-btn-outline">Login</a>
