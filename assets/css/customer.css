@@ -306,10 +306,11 @@ img { display: block; max-width: 100%; }
 .footer-inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 3rem 1.5rem 2rem;
+    padding: 2.75rem 1.5rem 2rem;
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 2.5rem;
+    grid-template-columns: 1.5fr auto;
+    gap: 3rem;
+    align-items: start;
 }
 
 .footer-brand .footer-logo {
