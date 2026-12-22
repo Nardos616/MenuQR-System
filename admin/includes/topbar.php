@@ -1,4 +1,3 @@
-<script src="/assets/js/theme.js"></script>
 <?php
 // ============================================================
 // MenuQR - Reusable Topbar
@@ -33,15 +32,9 @@ $currentDate   = date('l, F j, Y');
             <?= htmlspecialchars($currentDate, ENT_QUOTES, 'UTF-8') ?>
         </div>
 
-        <!-- Theme toggle -->
-        <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle theme">
-            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
-        </button>
-
         <!-- Logout + Admin badge -->
         <div class="topbar-user-group">
-            <a href="/admin/logout.php" class="topbar-logout" title="Logout"
-               onclick="return confirm('Are you sure you want to log out?')">Logout</a>
+            <a href="/admin/logout.php" class="topbar-logout" title="Logout">Logout</a>
             <div class="topbar-admin">
                 <div class="avatar"><?= htmlspecialchars($avatarInitial, ENT_QUOTES, 'UTF-8') ?></div>
                 <span class="topbar-admin-name"><?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?></span>
