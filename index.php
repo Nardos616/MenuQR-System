@@ -474,81 +474,82 @@ function renderCard(array $item, string $baseDir, array $itemRatings = [], array
 <?php endif; ?>
 
 <!-- =========================================================
-     TODAY'S SPECIALS (Admin-managed daily featured dishes)
+     TODAY'S SPECIAL (Admin-managed daily featured dishes)
      ========================================================= -->
 <?php if (!empty($todaySpecials)): ?>
-<section class="dish-section">
-    <h2 class="dish-section-title">Today's Specials</h2>
-    <div class="dish-carousel-wrap" data-carousel>
-        <button type="button" class="carousel-arrow carousel-arrow-prev" aria-label="Scroll left">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-        </button>
-        <div class="dish-carousel">
-            <?php foreach ($todaySpecials as $sp):
-                $spId      = (int)$sp['menu_item_id'];
-                $imgFile   = $sp['image'] ?? '';
-                $hasImg    = $imgFile && file_exists(__DIR__ . '/uploads/menu/' . $imgFile);
-                $regPrice  = (float)$sp['regular_price'];
-                $specPrice = $sp['special_price'] !== null ? (float)$sp['special_price'] : $regPrice;
-                $hasDisc   = $sp['special_price'] !== null && $specPrice < $regPrice;
-                $rData     = $itemRatings[$spId] ?? null;
-                $avg       = ($rData && (float)$rData['avg_rating'] > 0) ? (float)$rData['avg_rating'] : 0;
-                $isCust    = in_array($spId, $customizableIds, true);
-                $menuUrl   = '/menu.php?search=' . rawurlencode($sp['food_name']);
-            ?>
-            <article class="food-card dish-card food-card-clickable" onclick="window.location='<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>'">
-                <div class="food-card-img-wrap dish-card-media">
-                    <?php if ($hasImg): ?>
-                        <img class="food-card-img dish-card-img"
-                             src="/uploads/menu/<?= rawurlencode($imgFile) ?>"
-                             alt="<?= htmlspecialchars($sp['food_name'], ENT_QUOTES, 'UTF-8') ?>"
-                             loading="lazy">
-                    <?php else: ?>
-                        <div class="food-card-placeholder dish-card-placeholder">
-                            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                        </div>
-                    <?php endif; ?>
+<section class="dish-section specials-band">
+    <div class="specials-head">
+        <span class="specials-eyebrow"><?= htmlspecialchars(date('l, M j'), ENT_QUOTES, 'UTF-8') ?></span>
+        <h2 class="dish-section-title specials-title">Today's Special</h2>
+        <div class="specials-rule" aria-hidden="true"></div>
+    </div>
+    <div class="specials-grid">
+        <?php foreach ($todaySpecials as $sp):
+            $spId      = (int)$sp['menu_item_id'];
+            $imgFile   = $sp['image'] ?? '';
+            $hasImg    = $imgFile && file_exists(__DIR__ . '/uploads/menu/' . $imgFile);
+            $regPrice  = (float)$sp['regular_price'];
+            $specPrice = $sp['special_price'] !== null ? (float)$sp['special_price'] : $regPrice;
+            $hasDisc   = $sp['special_price'] !== null && $specPrice < $regPrice && $regPrice > 0;
+            $discPct   = $hasDisc ? (int)round((($regPrice - $specPrice) / $regPrice) * 100) : 0;
+            $rData     = $itemRatings[$spId] ?? null;
+            $avg       = ($rData && (float)$rData['avg_rating'] > 0) ? (float)$rData['avg_rating'] : 0;
+            $isCust    = in_array($spId, $customizableIds, true);
+            $menuUrl   = '/menu.php?search=' . rawurlencode($sp['food_name']);
+        ?>
+        <article class="special-card food-card-clickable" onclick="window.location='<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>'">
+            <div class="special-card-media">
+                <?php if ($hasImg): ?>
+                    <img class="special-card-img"
+                         src="/uploads/menu/<?= rawurlencode($imgFile) ?>"
+                         alt="<?= htmlspecialchars($sp['food_name'], ENT_QUOTES, 'UTF-8') ?>"
+                         loading="lazy">
+                <?php else: ?>
+                    <div class="food-card-placeholder special-card-placeholder">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    </div>
+                <?php endif; ?>
+                <div class="special-card-badges">
                     <span class="dish-special-badge"><?= htmlspecialchars($sp['badge_label'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php if ($discPct > 0): ?>
+                        <span class="dish-discount-pill">-<?= $discPct ?>% OFF</span>
+                    <?php endif; ?>
                 </div>
-                <div class="dish-card-content">
-                    <div>
-                        <div class="dish-row-top">
-                            <h3 class="dish-card-name"><?= htmlspecialchars($sp['food_name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <?php if ($avg > 0): ?>
-                                <span class="dish-rating" aria-label="Rated <?= number_format($avg, 1) ?> out of 5">
-                                    <span class="dish-rating-star" aria-hidden="true">★</span>
-                                    <span class="dish-rating-val"><?= number_format($avg, 1) ?></span>
-                                </span>
-                            <?php endif; ?>
-                        </div>
-                        <?php if (!empty($sp['note'])): ?>
-                            <p class="dish-special-note"><?= htmlspecialchars($sp['note'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <?php endif; ?>
-                    </div>
-                    <div class="dish-row-bottom">
-                        <?php if ($isCust): ?>
-                            <a href="<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>"
-                               class="btn-add-cart dish-add-btn"
-                               onclick="event.stopPropagation()">Add to Cart</a>
-                        <?php else: ?>
-                            <button type="button"
-                                    class="btn-add-cart dish-add-btn"
-                                    onclick="event.stopPropagation(); quickAddToCart(this, <?= $spId ?>)">Add to Cart</button>
-                        <?php endif; ?>
-                        <span class="dish-price-group">
-                            <?php if ($hasDisc): ?>
-                                <span class="dish-price-old">Birr <?= number_format($regPrice, 2) ?></span>
-                            <?php endif; ?>
-                            <span class="dish-card-price">Birr <?= number_format($specPrice, 2) ?></span>
+            </div>
+            <div class="special-card-body">
+                <div class="dish-row-top">
+                    <h3 class="special-card-name"><?= htmlspecialchars($sp['food_name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <?php if ($avg > 0): ?>
+                        <span class="dish-rating" aria-label="Rated <?= number_format($avg, 1) ?> out of 5">
+                            <span class="dish-rating-star" aria-hidden="true">★</span>
+                            <span class="dish-rating-val"><?= number_format($avg, 1) ?></span>
                         </span>
-                    </div>
+                    <?php endif; ?>
                 </div>
-            </article>
-            <?php endforeach; ?>
-        </div>
-        <button type="button" class="carousel-arrow carousel-arrow-next" aria-label="Scroll right">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-        </button>
+                <div class="special-card-cat"><?= htmlspecialchars($sp['category_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                <?php if (!empty($sp['note'])): ?>
+                    <p class="dish-special-note"><?= htmlspecialchars($sp['note'], ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+                <div class="special-card-footer">
+                    <?php if ($isCust): ?>
+                        <a href="<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>"
+                           class="btn-add-cart dish-add-btn"
+                           onclick="event.stopPropagation()">Add to Cart</a>
+                    <?php else: ?>
+                        <button type="button"
+                                class="btn-add-cart dish-add-btn"
+                                onclick="event.stopPropagation(); quickAddToCart(this, <?= $spId ?>)">Add to Cart</button>
+                    <?php endif; ?>
+                    <span class="dish-price-group">
+                        <?php if ($hasDisc): ?>
+                            <span class="dish-price-old">Birr <?= number_format($regPrice, 2) ?></span>
+                        <?php endif; ?>
+                        <span class="special-card-price">Birr <?= number_format($specPrice, 2) ?></span>
+                    </span>
+                </div>
+            </div>
+        </article>
+        <?php endforeach; ?>
     </div>
 </section>
 <?php endif; ?>
