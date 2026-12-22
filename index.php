@@ -138,62 +138,90 @@ $totalMenuItems    = $initialTableSlice['total'];
 $tableTotalPages   = $initialTableSlice['total_pages'];
 
 if ($loggedIn) {
-    $recommendedItems = getPersonalRecommendations($pdo, $userId, 6);
+    $recommendedItems = getPersonalRecommendations($pdo, $userId, 8);
     $isPersonalised   = true;
 } else {
-    $recommendedItems = getPopularItems($pdo, 6);
+    $recommendedItems = getPopularItems($pdo, 8);
     $isPersonalised   = false;
 }
 $shownIds     = array_column($recommendedItems, 'id');
-$popularItems = getPopularItems($pdo, 6, $shownIds);
+$popularItems = getPopularItems($pdo, 8, $shownIds);
+
+// Real average ratings per item (visible/non-hidden reviews)
+$avgStmt = $pdo->query(
+    "SELECT menu_item_id,
+            ROUND(AVG(rating), 1) AS avg_rating,
+            COUNT(*)              AS review_count
+     FROM reviews
+     WHERE is_hidden = 0
+     GROUP BY menu_item_id"
+);
+$itemRatings = [];
+foreach ($avgStmt->fetchAll() as $r) {
+    $itemRatings[(int)$r['menu_item_id']] = $r;
+}
+
+// Items with customization groups (send to menu.php to customize before adding)
+$custIdsStmt     = $pdo->query("SELECT DISTINCT menu_item_id FROM menu_item_customizations");
+$customizableIds = array_map('intval', $custIdsStmt->fetchAll(PDO::FETCH_COLUMN));
 
 $featuredStmt = $pdo->query(
     "SELECT m.id, m.food_name, m.description, m.price, m.image, m.category_id,
             c.category_name
      FROM menu_items m JOIN categories c ON c.id = m.category_id
      WHERE m.availability = 1
-     ORDER BY m.created_at DESC, m.id DESC LIMIT 6"
+     ORDER BY m.created_at DESC, m.id DESC LIMIT 8"
 );
 $featuredItems = $featuredStmt->fetchAll();
 $catIcons = ['🍔','🍕','🌮','🍜','🥗','🍣','🥩','🍰','🥤','☕','🍺','🍷'];
 
-// Reusable card renderer — unchanged
-function renderCard(array $item, string $baseDir, bool $showReason = false): void {
+// Clean white dish card renderer matching the Popular Dishes design
+function renderCard(array $item, string $baseDir, array $itemRatings = [], array $customizableIds = []): void {
+    $id      = (int)$item['id'];
     $imgFile = $item['image'] ?? '';
     $hasImg  = $imgFile && file_exists($baseDir . '/uploads/menu/' . $imgFile);
-    $reason  = $item['rec_reason'] ?? '';
+    $rData   = $itemRatings[$id] ?? null;
+    $avg     = ($rData && (float)$rData['avg_rating'] > 0) ? (float)$rData['avg_rating'] : 0;
+    $isCust  = in_array($id, $customizableIds, true);
+    $menuUrl = '/menu.php?search=' . rawurlencode($item['food_name']);
     ?>
-    <div class="food-card food-card-clickable" onclick="window.location='/menu.php'">
-        <div class="food-card-img-wrap">
+    <article class="food-card dish-card food-card-clickable" onclick="window.location='<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>'">
+        <div class="food-card-img-wrap dish-card-media">
             <?php if ($hasImg): ?>
-                <img class="food-card-img"
-                     src="/uploads/menu/<?= htmlspecialchars($imgFile,ENT_QUOTES,'UTF-8') ?>"
-                     alt="<?= htmlspecialchars($item['food_name'],ENT_QUOTES,'UTF-8') ?>"
+                <img class="food-card-img dish-card-img"
+                     src="/uploads/menu/<?= rawurlencode($imgFile) ?>"
+                     alt="<?= htmlspecialchars($item['food_name'], ENT_QUOTES, 'UTF-8') ?>"
                      loading="lazy">
             <?php else: ?>
-                <div class="food-card-placeholder">
+                <div class="food-card-placeholder dish-card-placeholder">
                     <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
                 </div>
             <?php endif; ?>
-            <span class="food-card-cat"><?= htmlspecialchars($item['category_name'],ENT_QUOTES,'UTF-8') ?></span>
-            <?php if ($showReason && ($reason??'') && $reason !== 'popular'): ?>
-                <span class="rec-reason-badge"><?= recReasonLabel($reason) ?></span>
-            <?php endif; ?>
         </div>
-        <div class="food-card-body">
-            <div class="food-card-name"><?= htmlspecialchars($item['food_name'],ENT_QUOTES,'UTF-8') ?></div>
-            <div class="food-card-desc">
-                <?= $item['description'] ? htmlspecialchars($item['description'],ENT_QUOTES,'UTF-8') : '<em>No description.</em>' ?>
+        <div class="dish-card-content">
+            <div class="dish-row-top">
+                <h3 class="dish-card-name"><?= htmlspecialchars($item['food_name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                <?php if ($avg > 0): ?>
+                    <span class="dish-rating" aria-label="Rated <?= number_format($avg, 1) ?> out of 5">
+                        <span class="dish-rating-star" aria-hidden="true">★</span>
+                        <span class="dish-rating-val"><?= number_format($avg, 1) ?></span>
+                    </span>
+                <?php endif; ?>
+            </div>
+            <div class="dish-row-bottom">
+                <?php if ($isCust): ?>
+                    <a href="<?= htmlspecialchars($menuUrl, ENT_QUOTES, 'UTF-8') ?>"
+                       class="btn-add-cart dish-add-btn"
+                       onclick="event.stopPropagation()">Add to Cart</a>
+                <?php else: ?>
+                    <button type="button"
+                            class="btn-add-cart dish-add-btn"
+                            onclick="event.stopPropagation(); quickAddToCart(this, <?= $id ?>)">Add to Cart</button>
+                <?php endif; ?>
+                <span class="dish-card-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
             </div>
         </div>
-        <div class="food-card-footer">
-            <span class="food-price">Birr <?= number_format((float)$item['price'],2) ?></span>
-            <a href="/menu.php" class="btn-add-cart" onclick="event.stopPropagation()">
-                <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
-                Add
-            </a>
-        </div>
-    </div>
+    </article>
     <?php
 }
 ?>
@@ -206,7 +234,7 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
     <meta name="description" content="Browse our digital menu, save favorites, and place orders online.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -437,7 +465,78 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
     <div>
         <p style="font-size:3rem;margin-bottom:1rem">🍽️</p>
         <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">Menu coming soon</h2>
-        <p style="color:rgba(255,255,255,.5)">We're still adding items. <a href="/menu.php" style="color:#e94560">Check the menu →</a></p>
+        <p style="color:rgba(255,255,255,.5)">We're still adding items. <a href="/menu.php" style="color:#f5a30a">Check the menu →</a></p>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- =========================================================
+     RECOMMENDED / POPULAR DISHES (Clean White Carousel)
+     ========================================================= -->
+<?php if (!empty($recommendedItems)): ?>
+<section class="dish-section">
+    <h2 class="dish-section-title">
+        <?= $isPersonalised ? 'Recommended for You' : 'Popular Dishes' ?>
+    </h2>
+    <div class="dish-carousel-wrap" data-carousel>
+        <button type="button" class="carousel-arrow carousel-arrow-prev" aria-label="Scroll left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <div class="dish-carousel">
+            <?php foreach ($recommendedItems as $item): renderCard($item, __DIR__, $itemRatings, $customizableIds); endforeach; ?>
+        </div>
+        <button type="button" class="carousel-arrow carousel-arrow-next" aria-label="Scroll right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+    </div>
+    <div class="dish-section-cta">
+        <a href="/menu.php" class="btn-view-menu">
+            View Menu
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        </a>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if ($isPersonalised && !empty($popularItems)): ?>
+<section class="dish-section dish-section-alt">
+    <h2 class="dish-section-title">Popular Dishes</h2>
+    <div class="dish-carousel-wrap" data-carousel>
+        <button type="button" class="carousel-arrow carousel-arrow-prev" aria-label="Scroll left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <div class="dish-carousel">
+            <?php foreach ($popularItems as $item): renderCard($item, __DIR__, $itemRatings, $customizableIds); endforeach; ?>
+        </div>
+        <button type="button" class="carousel-arrow carousel-arrow-next" aria-label="Scroll right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- =========================================================
+     FEATURED / NEWEST
+     ========================================================= -->
+<?php if (!empty($featuredItems)): ?>
+<section class="dish-section">
+    <h2 class="dish-section-title">New on the Menu</h2>
+    <div class="dish-carousel-wrap" data-carousel>
+        <button type="button" class="carousel-arrow carousel-arrow-prev" aria-label="Scroll left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <div class="dish-carousel">
+            <?php foreach ($featuredItems as $item): renderCard($item, __DIR__, $itemRatings, $customizableIds); endforeach; ?>
+        </div>
+        <button type="button" class="carousel-arrow carousel-arrow-next" aria-label="Scroll right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+    </div>
+    <div class="dish-section-cta">
+        <a href="/menu.php" class="btn-view-menu">
+            View Menu
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        </a>
     </div>
 </section>
 <?php endif; ?>
@@ -446,15 +545,9 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
      CATEGORIES
      ========================================================= -->
 <?php if (!empty($categories)): ?>
-<div class="section">
-    <div class="section-header">
-        <div>
-            <h2 class="section-title">Browse by <span>Category</span></h2>
-            <p class="section-subtitle">Pick your favourite type of food</p>
-        </div>
-        <a href="/menu.php" class="section-link">View all →</a>
-    </div>
-    <div class="cat-quick">
+<section class="dish-section dish-section-alt">
+    <h2 class="dish-section-title">Browse by Category</h2>
+    <div class="cat-quick cat-quick-clean">
         <?php foreach ($categories as $i => $cat): ?>
         <a href="/menu.php?category=<?= (int)$cat['id'] ?>" class="cat-card">
             <div class="cat-card-icon"><?= $catIcons[$i % count($catIcons)] ?></div>
@@ -463,63 +556,7 @@ function renderCard(array $item, string $baseDir, bool $showReason = false): voi
         </a>
         <?php endforeach; ?>
     </div>
-</div>
-<?php endif; ?>
-
-<!-- =========================================================
-     RECOMMENDED / POPULAR
-     ========================================================= -->
-<?php if (!empty($recommendedItems)): ?>
-<div class="section" style="padding-top:0;">
-    <div class="section-header">
-        <div>
-            <?php if ($isPersonalised): ?>
-                <h2 class="section-title">👤 Recommended <span>for You</span></h2>
-                <p class="section-subtitle">Based on your order history with <?= e($userName) ?></p>
-            <?php else: ?>
-                <h2 class="section-title">🔥 <span>Popular</span> Items</h2>
-                <p class="section-subtitle">Most ordered by our customers</p>
-            <?php endif; ?>
-        </div>
-        <a href="/menu.php" class="section-link">See all →</a>
-    </div>
-    <div class="cards-grid">
-        <?php foreach ($recommendedItems as $item): renderCard($item,__DIR__,$isPersonalised); endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
-
-<?php if ($isPersonalised && !empty($popularItems)): ?>
-<div class="section" style="padding-top:0;">
-    <div class="section-header">
-        <div>
-            <h2 class="section-title">🔥 <span>Popular</span> Right Now</h2>
-            <p class="section-subtitle">What everyone is ordering today</p>
-        </div>
-        <a href="/menu.php" class="section-link">See all →</a>
-    </div>
-    <div class="cards-grid">
-        <?php foreach ($popularItems as $item): renderCard($item,__DIR__,false); endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
-
-<!-- =========================================================
-     FEATURED / NEWEST
-     ========================================================= -->
-<?php if (!empty($featuredItems)): ?>
-<div class="section" style="padding-top:0;">
-    <div class="section-header">
-        <div>
-            <h2 class="section-title">✨ <span>New</span> on the Menu</h2>
-            <p class="section-subtitle">The latest additions to our menu</p>
-        </div>
-        <a href="/menu.php" class="section-link">See all →</a>
-    </div>
-    <div class="cards-grid">
-        <?php foreach ($featuredItems as $item): renderCard($item,__DIR__,false); endforeach; ?>
-    </div>
-</div>
+</section>
 <?php endif; ?>
 
 <?php if (empty($recommendedItems) && empty($featuredItems)): ?>
@@ -1856,6 +1893,90 @@ updatePagerUI();
 })();
 </script>
 <?php endif; ?>
+
+<script>
+// ── Homepage Quick Add to Cart & Horizontal Dish Carousels ──
+(function() {
+    'use strict';
+    var MENU_CSRF   = <?= json_encode(csrfToken()) ?>;
+    var MENU_LOGGED = <?= $loggedIn ? 'true' : 'false' ?>;
+
+    window.quickAddToCart = function(btn, itemId) {
+        if (!MENU_LOGGED) {
+            window.location.href = '/admin/login.php';
+            return;
+        }
+        if (!btn || btn.dataset.busy === '1') return;
+        btn.dataset.busy = '1';
+        var orig = btn.textContent;
+        btn.textContent = 'Adding…';
+
+        var body = new URLSearchParams({
+            action: 'add',
+            menu_item_id: String(itemId),
+            quantity: '1',
+            csrf_token: MENU_CSRF
+        });
+        fetch('/user/cart_update.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: body.toString()
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data && data.error === 'login_required') {
+                window.location.href = '/admin/login.php';
+                return;
+            }
+            if (data && data.status === 'ok') {
+                var badge = document.getElementById('navCartBadge');
+                if (badge && data.cart_count !== undefined) badge.textContent = data.cart_count;
+                btn.textContent = 'Added ✓';
+                btn.classList.add('is-added');
+            } else {
+                btn.textContent = 'Try again';
+            }
+            setTimeout(function() {
+                btn.textContent = orig;
+                btn.classList.remove('is-added');
+                btn.dataset.busy = '';
+            }, 1500);
+        })
+        .catch(function() {
+            btn.textContent = orig;
+            btn.dataset.busy = '';
+        });
+    };
+
+    document.querySelectorAll('[data-carousel]').forEach(function(wrap) {
+        var track = wrap.querySelector('.dish-carousel');
+        var prev  = wrap.querySelector('.carousel-arrow-prev');
+        var next  = wrap.querySelector('.carousel-arrow-next');
+        if (!track || !prev || !next) return;
+
+        function updateArrows() {
+            var maxScroll = track.scrollWidth - track.clientWidth - 2;
+            prev.hidden = maxScroll <= 4 || track.scrollLeft <= 2;
+            next.hidden = maxScroll <= 4 || track.scrollLeft >= maxScroll;
+        }
+
+        function scrollStep(dir) {
+            var card = track.querySelector('.dish-card');
+            var step = card ? (card.getBoundingClientRect().width + 20) * 2 : track.clientWidth * 0.8;
+            track.scrollBy({ left: dir * step, behavior: 'smooth' });
+        }
+
+        prev.addEventListener('click', function() { scrollStep(-1); });
+        next.addEventListener('click', function() { scrollStep(1); });
+        track.addEventListener('scroll', updateArrows, { passive: true });
+        window.addEventListener('resize', updateArrows);
+        updateArrows();
+    });
+})();
+</script>
 
 </body>
 </html>
