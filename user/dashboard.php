@@ -21,6 +21,26 @@ $userId   = (int)$_SESSION['user_id'];
 $userName = $_SESSION['user_name'] ?? 'User';
 
 require_once __DIR__ . '/../config/recommendations.php';
+require_once __DIR__ . '/../config/daily_specials.php';
+
+// Today's active specials
+$todaySpecials = getSpecialsForDate($pdo, date('Y-m-d'), true);
+
+// Average ratings for today's specials
+$specialRatings = [];
+if (!empty($todaySpecials)) {
+    $rStmt = $pdo->query(
+        "SELECT menu_item_id, ROUND(AVG(rating), 1) AS avg_rating
+         FROM reviews
+         WHERE is_hidden = 0
+         GROUP BY menu_item_id"
+    );
+    foreach ($rStmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $specialRatings[(int)$r['menu_item_id']] = (float)$r['avg_rating'];
+    }
+}
+$custIdsStmt     = $pdo->query("SELECT DISTINCT menu_item_id FROM menu_item_customizations");
+$customizableIds = array_map('intval', $custIdsStmt->fetchAll(PDO::FETCH_COLUMN));
 
 // Stats
 $cartStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
@@ -101,6 +121,83 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
         <a href="/user/cart.php"      class="btn btn-secondary">🛒 Cart</a>
         <a href="/user/profile.php"   class="btn btn-secondary">👤 Profile</a>
     </div>
+
+    <?php if (!empty($todaySpecials)): ?>
+    <!-- Today's Special Showcase -->
+    <section class="dash-specials">
+        <div class="dash-specials-head">
+            <div>
+                <span class="specials-eyebrow"><?= e(date('l, M j')) ?></span>
+                <h2 class="dash-specials-title">Today's Special</h2>
+            </div>
+            <a href="/menu.php" class="section-link">Full Menu →</a>
+        </div>
+        <div class="specials-grid">
+            <?php foreach ($todaySpecials as $sp):
+                $spId      = (int)$sp['menu_item_id'];
+                $imgFile   = $sp['image'] ?? '';
+                $hasImg    = $imgFile && file_exists(__DIR__ . '/../uploads/menu/' . $imgFile);
+                $regPrice  = (float)$sp['regular_price'];
+                $specPrice = $sp['special_price'] !== null ? (float)$sp['special_price'] : $regPrice;
+                $hasDisc   = $sp['special_price'] !== null && $specPrice < $regPrice && $regPrice > 0;
+                $discPct   = $hasDisc ? (int)round((($regPrice - $specPrice) / $regPrice) * 100) : 0;
+                $avg       = $specialRatings[$spId] ?? 0;
+                $isCust    = in_array($spId, $customizableIds, true);
+                $menuUrl   = '/menu.php?search=' . rawurlencode($sp['food_name']);
+            ?>
+            <article class="special-card food-card-clickable" onclick="window.location='<?= e($menuUrl) ?>'">
+                <div class="special-card-media">
+                    <?php if ($hasImg): ?>
+                        <img class="special-card-img"
+                             src="/uploads/menu/<?= rawurlencode($imgFile) ?>"
+                             alt="<?= e($sp['food_name']) ?>"
+                             loading="lazy">
+                    <?php else: ?>
+                        <div class="food-card-placeholder special-card-placeholder">
+                            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        </div>
+                    <?php endif; ?>
+                    <div class="special-card-badges">
+                        <span class="dish-special-badge"><?= e($sp['badge_label']) ?></span>
+                        <?php if ($discPct > 0): ?>
+                            <span class="dish-discount-pill">-<?= $discPct ?>% OFF</span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="special-card-body">
+                    <div class="dish-row-top">
+                        <h3 class="special-card-name"><?= e($sp['food_name']) ?></h3>
+                        <?php if ($avg > 0): ?>
+                            <span class="dish-rating">
+                                <span class="dish-rating-star" aria-hidden="true">★</span>
+                                <span class="dish-rating-val"><?= number_format($avg, 1) ?></span>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="special-card-cat"><?= e($sp['category_name']) ?></div>
+                    <?php if (!empty($sp['note'])): ?>
+                        <p class="dish-special-note"><?= e($sp['note']) ?></p>
+                    <?php endif; ?>
+                    <div class="special-card-footer">
+                        <?php if ($isCust): ?>
+                            <a href="<?= e($menuUrl) ?>" class="btn-add-cart dish-add-btn" onclick="event.stopPropagation()">Add to Cart</a>
+                        <?php else: ?>
+                            <button type="button" class="btn-add-cart dish-add-btn"
+                                    onclick="event.stopPropagation(); dashAddToCart(this, <?= $spId ?>)">Add to Cart</button>
+                        <?php endif; ?>
+                        <span class="dish-price-group">
+                            <?php if ($hasDisc): ?>
+                                <span class="dish-price-old">Birr <?= number_format($regPrice, 2) ?></span>
+                            <?php endif; ?>
+                            <span class="special-card-price">Birr <?= number_format($specPrice, 2) ?></span>
+                        </span>
+                    </div>
+                </div>
+            </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
 
     <!-- Recent orders -->
     <h2 style="font-size:1.1rem;font-weight:800;color:var(--dark);margin-bottom:1rem;">Recent Orders</h2>
@@ -212,6 +309,51 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    var DASH_CSRF = <?= json_encode(csrfToken()) ?>;
+    window.dashAddToCart = function(btn, itemId) {
+        if (!btn || btn.dataset.busy === '1') return;
+        btn.dataset.busy = '1';
+        var orig = btn.textContent;
+        btn.textContent = 'Adding…';
+        fetch('/user/cart_update.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams({
+                action: 'add',
+                menu_item_id: String(itemId),
+                quantity: '1',
+                csrf_token: DASH_CSRF
+            }).toString()
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data && data.status === 'ok') {
+                var badge = document.getElementById('navCartBadge');
+                if (badge && data.cart_count !== undefined) badge.textContent = data.cart_count;
+                btn.textContent = 'Added ✓';
+                btn.classList.add('is-added');
+            } else {
+                btn.textContent = 'Try again';
+            }
+            setTimeout(function() {
+                btn.textContent = orig;
+                btn.classList.remove('is-added');
+                btn.dataset.busy = '';
+            }, 1500);
+        })
+        .catch(function() {
+            btn.textContent = orig;
+            btn.dataset.busy = '';
+        });
+    };
+})();
+</script>
 
 <?php require_once __DIR__ . '/../customer/includes/footer.php'; ?>
 </body>
