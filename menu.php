@@ -155,79 +155,62 @@ $customizableIds = array_map('intval', $customizableIds);
 
         <?php foreach ($items as $item): ?>
         <?php
+        $itemId  = (int)$item['id'];
         $imgFile = $item['image'];
         $hasImg  = $imgFile && file_exists(__DIR__ . '/uploads/menu/' . $imgFile);
         $isFav   = in_array($item['id'], $userFavs);
+        $rData   = $itemRatings[$itemId] ?? null;
+        $avg     = ($rData && (float)$rData['avg_rating'] > 0) ? (float)$rData['avg_rating'] : 0;
         ?>
-        <div class="food-card"
+        <article class="food-card dish-card"
              data-cat="<?= (int)$item['category_id'] ?>"
              data-name="<?= e(mb_strtolower($item['food_name'])) ?>"
              data-desc="<?= e(mb_strtolower($item['description'] ?? '')) ?>">
 
-            <div class="food-card-img-wrap" style="cursor:pointer;"
-                 onclick="openModal(<?= (int)$item['id'] ?>)">
+            <div class="food-card-img-wrap dish-card-media" style="cursor:pointer;"
+                 onclick="openModal(<?= $itemId ?>)">
                 <?php if ($hasImg): ?>
-                    <img class="food-card-img"
-                         src="/uploads/menu/<?= e($imgFile) ?>"
+                    <img class="food-card-img dish-card-img"
+                         src="/uploads/menu/<?= rawurlencode($imgFile) ?>"
                          alt="<?= e($item['food_name']) ?>" loading="lazy">
                 <?php else: ?>
-                    <div class="food-card-placeholder">
+                    <div class="food-card-placeholder dish-card-placeholder">
                         <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
                     </div>
                 <?php endif; ?>
-                <span class="food-card-cat"><?= e($item['category_name']) ?></span>
 
                 <!-- Favorite button -->
                 <button type="button"
                         class="fav-btn <?= $isFav ? 'active' : '' ?>"
-                        data-id="<?= (int)$item['id'] ?>"
-                        onclick="event.stopPropagation(); toggleFav(this, <?= (int)$item['id'] ?>)"
+                        data-id="<?= $itemId ?>"
+                        onclick="event.stopPropagation(); toggleFav(this, <?= $itemId ?>)"
                         title="<?= $isFav ? 'Remove from favorites' : 'Add to favorites' ?>">
                     <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                 </button>
             </div>
 
-            <div class="food-card-body" style="cursor:pointer;" onclick="openModal(<?= (int)$item['id'] ?>)">
-                <div class="food-card-name"><?= e($item['food_name']) ?></div>
-                <div class="food-card-desc">
-                    <?= $item['description'] ? e($item['description']) : '<em style="color:var(--text-muted)">No description available.</em>' ?>
-                </div>
-            </div>
-
-            <div class="food-card-footer">
-                <div>
-                    <span class="food-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
-                    <?php
-                    $rData = $itemRatings[(int)$item['id']] ?? null;
-                    if ($rData && (float)$rData['avg_rating'] > 0):
-                    ?>
-                    <div class="card-rating">
-                        <span class="card-stars">
-                            <?php
-                            $avg = (float)$rData['avg_rating'];
-                            for ($s = 1; $s <= 5; $s++) {
-                                echo $s <= round($avg) ? '<span class="cs-filled">★</span>' : '<span class="cs-empty">★</span>';
-                            }
-                            ?>
+            <div class="dish-card-content">
+                <div class="dish-row-top" style="cursor:pointer;" onclick="openModal(<?= $itemId ?>)">
+                    <h3 class="dish-card-name"><?= e($item['food_name']) ?></h3>
+                    <?php if ($avg > 0): ?>
+                        <span class="dish-rating" aria-label="Rated <?= number_format($avg, 1) ?> out of 5">
+                            <span class="dish-rating-star" aria-hidden="true">★</span>
+                            <span class="dish-rating-val"><?= number_format($avg, 1) ?></span>
                         </span>
-                        <span class="card-rating-num"><?= number_format($avg, 1) ?></span>
-                    </div>
                     <?php endif; ?>
                 </div>
-                <?php if (in_array((int)$item['id'], $customizableIds)): ?>
-                <button type="button" class="btn-customize"
-                        onclick="openCustomizeModal(<?= (int)$item['id'] ?>)">
-                    Customize &amp; Add
-                </button>
-                <?php else: ?>
-                <button type="button" class="btn-add-cart"
-                        onclick="addToCart(<?= (int)$item['id'] ?>)">
-                    <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
-                    Add to Cart
-                </button>
-                <?php endif; ?>
+                <div class="dish-row-bottom">
+                    <?php if (in_array($itemId, $customizableIds, true)): ?>
+                    <button type="button" class="btn-add-cart dish-add-btn"
+                            onclick="openCustomizeModal(<?= $itemId ?>)">Add to Cart</button>
+                    <?php else: ?>
+                    <button type="button" class="btn-add-cart dish-add-btn"
+                            onclick="addToCart(<?= $itemId ?>, this)">Add to Cart</button>
+                    <?php endif; ?>
+                    <span class="dish-card-price">Birr <?= number_format((float)$item['price'], 2) ?></span>
+                </div>
             </div>
-        </div>
+        </article>
         <?php endforeach; ?>
 
         <?php endif; ?>
@@ -366,27 +349,27 @@ function openModal(id) {
         var starPicker = '';
         for (var p = 1; p <= 5; p++) {
             starPicker += '<span class="mpick" data-val="' + p + '" '
-                + 'style="font-size:1.8rem;cursor:pointer;color:' + (p <= item.myRating ? '#f59e0b' : '#d1d5db') + ';" '
+                + 'style="font-size:1.8rem;cursor:pointer;color:' + (p <= item.myRating ? '#f5a30a' : '#d1d5db') + ';" '
                 + 'onclick="mPickStar(' + id + ',' + p + ')"'
                 + ' onmouseover="mHoverStar(' + p + ')" onmouseout="mUnhoverStar(' + id + ')">★</span>';
         }
         reviewHtml = '<div class="modal-review-section">'
-            + '<div class="modal-review-title">' + (item.myRating > 0 ? '✏️ Your Review' : '⭐ Rate this item') + '</div>'
+            + '<div class="modal-review-title">' + (item.myRating > 0 ? 'Your Review' : 'Rate this item') + '</div>'
             + '<div style="display:flex;gap:.2rem;margin-bottom:.5rem;" id="mStarRow-' + id + '">' + starPicker + '</div>'
             + '<input type="hidden" id="mRating-' + id + '" value="' + item.myRating + '">'
             + '<textarea id="mComment-' + id + '" class="form-control" rows="2" '
             + 'placeholder="Share your thoughts (optional)…" maxlength="1000" style="font-size:.85rem;">'
             + escHtml(item.myComment) + '</textarea>'
-            + '<div id="mErr-' + id + '" style="color:#e94560;font-size:.78rem;margin-top:.3rem;display:none;"></div>'
+            + '<div id="mErr-' + id + '" style="color:#dc2626;font-size:.78rem;margin-top:.3rem;display:none;"></div>'
             + '<button type="button" class="btn btn-primary" style="margin-top:.6rem;font-size:.85rem;" '
             + 'onclick="submitModalReview(' + id + ')">Save Review</button>'
             + (item.myRating > 0
-                ? ' <a href="/user/reviews.php" style="font-size:.78rem;color:var(--text-sec,#64748b);margin-left:.5rem;">My Reviews →</a>'
+                ? ' <a href="/user/reviews.php" style="font-size:.78rem;color:var(--text-sec,#52525b);margin-left:.5rem;">My Reviews →</a>'
                 : '')
             + '</div>';
     } else {
         reviewHtml = '<div class="modal-review-section">'
-            + '<a href="/admin/login.php" style="font-size:.85rem;color:#e94560;font-weight:600;">Sign in to rate this item</a>'
+            + '<a href="/admin/login.php" style="font-size:.85rem;color:#d98200;font-weight:600;">Sign in to rate this item</a>'
             + '</div>';
     }
 
@@ -494,24 +477,45 @@ function submitModalReview(itemId) {
 }
 
 // --- Add to cart ---
-function addToCart(id) {
+function addToCart(id, btn) {
     if (!LOGGED_IN) {
         window.location.href = '/admin/login.php';
         return;
     }
+    var orig = btn ? btn.textContent : '';
+    if (btn) {
+        if (btn.dataset.busy === '1') return;
+        btn.dataset.busy = '1';
+        btn.textContent = 'Adding…';
+    }
     fetch('/user/cart_update.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'action=add&menu_item_id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
+        body: 'action=add&menu_item_id=' + id + '&quantity=1&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
+        if (data.error === 'login_required') {
+            window.location.href = '/admin/login.php';
+            return;
+        }
         if (data.cart_count !== undefined) {
             var badge = document.getElementById('navCartBadge');
             if (badge) badge.textContent = data.cart_count;
         }
+        if (btn) {
+            btn.textContent = 'Added ✓';
+            btn.classList.add('is-added');
+            setTimeout(function() {
+                btn.textContent = orig;
+                btn.classList.remove('is-added');
+                btn.dataset.busy = '';
+            }, 1400);
+        }
     })
-    .catch(function() {});
+    .catch(function() {
+        if (btn) { btn.textContent = orig; btn.dataset.busy = ''; }
+    });
 }
 
 // --- Toggle favorite ---
