@@ -158,29 +158,29 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: .75rem;
             background: #ffffff;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.5rem;
+            padding: .7rem 1rem;
+            margin-bottom: 1.15rem;
             box-shadow: var(--shadow-sm);
         }
         .ds-date-pills {
             display: flex;
             align-items: center;
-            gap: .5rem;
+            gap: .45rem;
             flex-wrap: wrap;
         }
         .ds-pill {
             display: inline-flex;
             align-items: center;
-            padding: .45rem .95rem;
+            padding: .38rem .85rem;
             border-radius: 999px;
             border: 1px solid var(--border);
             background: #f8fafc;
             color: var(--text-secondary);
-            font-size: .84rem;
+            font-size: .82rem;
             font-weight: 600;
             text-decoration: none;
             transition: background .15s, border-color .15s, color .15s;
@@ -191,40 +191,99 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
             border-color: var(--brand-accent);
             color: #ffffff;
         }
+        .ds-date-meta {
+            font-size: .82rem;
+            color: var(--text-secondary);
+            margin-left: .25rem;
+        }
         .ds-date-form {
             display: flex;
             align-items: center;
-            gap: .5rem;
+            gap: .45rem;
         }
         .ds-date-form input[type="date"] {
-            height: 38px;
-            padding: 0 .75rem;
+            height: 34px;
+            padding: 0 .65rem;
             border: 1px solid var(--border);
             border-radius: 8px;
             font-family: inherit;
-            font-size: .86rem;
+            font-size: .82rem;
             color: var(--text-primary);
             background: #ffffff;
         }
+        .ds-date-form .btn { height: 34px; padding: 0 .85rem; font-size: .82rem; }
         .ds-grid {
             display: grid;
-            grid-template-columns: minmax(300px, 380px) 1fr;
-            gap: 1.5rem;
+            grid-template-columns: minmax(310px, 390px) 1fr;
+            gap: 1.25rem;
             align-items: start;
+        }
+        /* Sticky fixed Add Special card */
+        .ds-form-card {
+            position: sticky;
+            top: calc(var(--topbar-h) + 1rem);
+        }
+        .ds-form-card .form-card-header {
+            padding: .85rem 1.15rem;
+        }
+        .ds-form-card .form-card-header h2 {
+            font-size: .98rem;
+        }
+        .ds-form-body {
+            padding: 1rem 1.15rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+        }
+        .ds-field {
+            display: flex;
+            flex-direction: column;
+            gap: .3rem;
+        }
+        .ds-field label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .ds-field select,
+        .ds-field input[type="date"],
+        .ds-field input[type="number"],
+        .ds-field input[type="text"] {
+            width: 100%;
+            height: 38px;
+            padding: 0 .72rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: .85rem;
+            color: var(--text-primary);
+            background: #ffffff;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .ds-field select:focus,
+        .ds-field input:focus {
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(233, 69, 96, .10);
+        }
+        .ds-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .65rem;
         }
         .ds-presets {
             display: flex;
             flex-wrap: wrap;
-            gap: .4rem;
-            margin-top: .45rem;
+            gap: .32rem;
+            margin-top: .15rem;
         }
         .ds-preset-btn {
-            padding: .25rem .65rem;
+            padding: .2rem .55rem;
             border-radius: 999px;
             border: 1px solid var(--border);
             background: #f8fafc;
             color: var(--text-secondary);
-            font-size: .74rem;
+            font-size: .7rem;
             font-weight: 600;
             cursor: pointer;
             transition: border-color .15s, color .15s, background .15s;
@@ -235,24 +294,30 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
             background: #fff1f2;
         }
         .ds-discount-preview {
-            font-size: .78rem;
+            font-size: .74rem;
             font-weight: 600;
             color: #15803d;
-            margin-top: .35rem;
-            min-height: 1.1em;
+            line-height: 1.2;
+        }
+        .ds-discount-preview:empty { display: none; }
+        .ds-submit-btn {
+            width: 100%;
+            height: 40px;
+            margin-top: .15rem;
+            justify-content: center;
         }
         .ds-special-list {
             display: flex;
             flex-direction: column;
-            gap: .9rem;
-            padding: 1.25rem;
+            gap: .75rem;
+            padding: 1rem 1.15rem;
         }
         .ds-item {
             display: grid;
-            grid-template-columns: 72px 1fr auto;
-            gap: 1rem;
+            grid-template-columns: 64px 1fr auto;
+            gap: .9rem;
             align-items: center;
-            padding: .9rem;
+            padding: .8rem;
             border: 1px solid var(--border);
             border-radius: 10px;
             background: #ffffff;
@@ -264,16 +329,16 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
         }
         .ds-item.is-paused { opacity: .68; background: #f8fafc; }
         .ds-thumb {
-            width: 72px;
-            height: 72px;
+            width: 64px;
+            height: 64px;
             border-radius: 8px;
             object-fit: cover;
             border: 1px solid var(--border);
             background: #f1f5f9;
         }
         .ds-thumb-ph {
-            width: 72px;
-            height: 72px;
+            width: 64px;
+            height: 64px;
             border-radius: 8px;
             border: 1px solid var(--border);
             background: #f1f5f9;
@@ -281,81 +346,81 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
             align-items: center;
             justify-content: center;
             color: var(--text-muted);
-            font-size: 1.4rem;
+            font-size: 1.25rem;
         }
         .ds-item-meta {
             display: flex;
             align-items: center;
-            gap: .5rem;
+            gap: .4rem;
             flex-wrap: wrap;
-            margin-bottom: .25rem;
+            margin-bottom: .2rem;
         }
         .ds-badge {
             display: inline-flex;
             align-items: center;
-            padding: .18rem .58rem;
+            padding: .15rem .52rem;
             border-radius: 999px;
             background: #fff8e7;
             border: 1px solid #fde68a;
             color: #b45309;
-            font-size: .7rem;
+            font-size: .68rem;
             font-weight: 700;
         }
         .ds-name {
-            font-size: .98rem;
+            font-size: .95rem;
             font-weight: 700;
             color: var(--text-primary);
         }
         .ds-cat {
-            font-size: .75rem;
+            font-size: .74rem;
             color: var(--text-muted);
         }
         .ds-price-row {
             display: flex;
             align-items: baseline;
-            gap: .5rem;
-            margin-top: .25rem;
-            font-size: .88rem;
+            gap: .45rem;
+            margin-top: .2rem;
+            font-size: .86rem;
         }
         .ds-price-now { font-weight: 800; color: var(--text-primary); }
-        .ds-price-old { color: var(--text-muted); text-decoration: line-through; font-size: .8rem; }
+        .ds-price-old { color: var(--text-muted); text-decoration: line-through; font-size: .78rem; }
         .ds-discount-tag {
-            font-size: .7rem;
+            font-size: .68rem;
             font-weight: 700;
             color: #15803d;
             background: #f0fdf4;
             border: 1px solid #bbf7d0;
-            padding: .08rem .4rem;
+            padding: .06rem .38rem;
             border-radius: 999px;
         }
         .ds-note {
-            font-size: .8rem;
+            font-size: .78rem;
             color: var(--text-secondary);
-            margin-top: .3rem;
+            margin-top: .22rem;
         }
         .ds-actions {
             display: flex;
             align-items: center;
-            gap: .45rem;
+            gap: .4rem;
             flex-wrap: wrap;
             justify-content: flex-end;
         }
         .ds-summary-grid {
             display: flex;
             flex-wrap: wrap;
-            gap: .65rem;
-            padding: 1.15rem 1.25rem;
+            gap: .55rem;
+            padding: .9rem 1.15rem;
         }
         .ds-day-chip {
             display: inline-flex;
             align-items: center;
-            gap: .55rem;
-            padding: .5rem .9rem;
-            border-radius: 10px;
+            gap: .5rem;
+            padding: .42rem .8rem;
+            border-radius: 9px;
             border: 1px solid var(--border);
             background: #ffffff;
             color: var(--text-primary);
-            font-size: .82rem;
+            font-size: .8rem;
             font-weight: 600;
             text-decoration: none;
             transition: border-color .15s, background .15s;
@@ -363,19 +428,21 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
         .ds-day-chip:hover { border-color: var(--brand-accent); background: #fff1f2; }
         .ds-day-chip.active { border-color: var(--brand-accent); background: #fff1f2; color: var(--brand-accent); }
         .ds-day-count {
-            font-size: .72rem;
+            font-size: .7rem;
             font-weight: 700;
-            padding: .1rem .45rem;
+            padding: .08rem .4rem;
             border-radius: 999px;
             background: #f1f5f9;
             color: var(--text-secondary);
         }
         @media (max-width: 980px) {
             .ds-grid { grid-template-columns: 1fr; }
+            .ds-form-card { position: static; }
         }
         @media (max-width: 600px) {
-            .ds-item { grid-template-columns: 56px 1fr; }
-            .ds-thumb, .ds-thumb-ph { width: 56px; height: 56px; }
+            .ds-row-2 { grid-template-columns: 1fr; }
+            .ds-item { grid-template-columns: 52px 1fr; }
+            .ds-thumb, .ds-thumb-ph { width: 52px; height: 52px; }
             .ds-actions { grid-column: 1 / -1; justify-content: flex-start; }
         }
     </style>
@@ -388,29 +455,24 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
 
     <?php require_once __DIR__ . '/includes/topbar.php'; ?>
 
-    <main class="page-body">
-
-        <div class="page-heading">
-            <h1>Daily Specials</h1>
-            <p>Schedule and manage everyday featured dishes and special prices shown to customers.</p>
-        </div>
+    <main class="page-body" style="padding-top:1.15rem;">
 
         <?php if ($flashMsg !== ''): ?>
-            <div class="flash <?= $flashType === 'success' ? 'flash-success' : 'flash-error' ?>">
+            <div class="flash <?= $flashType === 'success' ? 'flash-success' : 'flash-error' ?>" style="margin-bottom:.9rem;padding:.65rem 1rem;">
                 <?= e($flashMsg) ?>
             </div>
         <?php endif; ?>
 
-        <!-- Date selector bar -->
+        <!-- Compact Date selector bar -->
         <div class="ds-date-bar">
             <div class="ds-date-pills">
                 <a href="/admin/daily_specials.php?date=<?= e($today) ?>"
                    class="ds-pill <?= $selectedDate === $today ? 'active' : '' ?>">Today</a>
                 <a href="/admin/daily_specials.php?date=<?= e($tomorrow) ?>"
                    class="ds-pill <?= $selectedDate === $tomorrow ? 'active' : '' ?>">Tomorrow</a>
-                <span style="font-size:.86rem;color:var(--text-secondary);margin-left:.35rem;">
-                    Showing: <strong><?= e(date('l, M j, Y', strtotime($selectedDate))) ?></strong>
-                    (<?= $activeCount ?> active)
+                <span class="ds-date-meta">
+                    <strong><?= e(date('D, M j, Y', strtotime($selectedDate))) ?></strong>
+                    · <?= $activeCount ?> active
                 </span>
             </div>
             <form method="GET" action="/admin/daily_specials.php" class="ds-date-form">
@@ -421,43 +483,44 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
 
         <div class="ds-grid">
 
-            <!-- Add / Schedule Special Form -->
-            <div class="form-card">
+            <!-- Fixed / Sticky Add Daily Special Card -->
+            <div class="form-card ds-form-card">
                 <div class="form-card-header">
                     <h2>Add Daily Special</h2>
                 </div>
-                <form method="POST" action="/admin/daily_specials.php?date=<?= urlencode($selectedDate) ?>" style="padding:1.25rem;">
+                <form method="POST" action="/admin/daily_specials.php?date=<?= urlencode($selectedDate) ?>" class="ds-form-body">
                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
                     <input type="hidden" name="action" value="add">
 
-                    <div class="field">
-                        <label for="dsItemSelect">Menu Item *</label>
+                    <div class="ds-field">
+                        <label for="dsItemSelect">Menu Item</label>
                         <select id="dsItemSelect" name="menu_item_id" required>
-                            <option value="">— Select a dish or drink —</option>
+                            <option value="">Select a dish or drink…</option>
                             <?php foreach ($allMenuItems as $mi): ?>
                                 <option value="<?= (int)$mi['id'] ?>" data-price="<?= htmlspecialchars((string)$mi['price'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?= e($mi['food_name']) ?> (<?= e($mi['category_name']) ?> — Birr <?= number_format((float)$mi['price'], 2) ?>)<?= $mi['availability'] ? '' : ' [Unavailable]' ?>
+                                    <?= e($mi['food_name']) ?> — Birr <?= number_format((float)$mi['price'], 2) ?><?= $mi['availability'] ? '' : ' (Hidden)' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
 
-                    <div class="field">
-                        <label for="dsDateInput">Date *</label>
-                        <input type="date" id="dsDateInput" name="special_date" value="<?= e($selectedDate) ?>" required>
+                    <div class="ds-row-2">
+                        <div class="ds-field">
+                            <label for="dsDateInput">Date</label>
+                            <input type="date" id="dsDateInput" name="special_date" value="<?= e($selectedDate) ?>" required>
+                        </div>
+                        <div class="ds-field">
+                            <label for="dsPriceInput">Special Price (Birr)</label>
+                            <input type="number" id="dsPriceInput" name="special_price" step="0.01" min="0"
+                                   placeholder="Optional">
+                        </div>
                     </div>
+                    <div class="ds-discount-preview" id="dsDiscountPreview"></div>
 
-                    <div class="field">
-                        <label for="dsPriceInput">Special Price (Birr, optional)</label>
-                        <input type="number" id="dsPriceInput" name="special_price" step="0.01" min="0"
-                               placeholder="Leave blank to keep regular price">
-                        <div class="ds-discount-preview" id="dsDiscountPreview"></div>
-                    </div>
-
-                    <div class="field">
-                        <label for="dsBadgeInput">Badge Label</label>
+                    <div class="ds-field">
+                        <label for="dsBadgeInput">Badge</label>
                         <input type="text" id="dsBadgeInput" name="badge_label" maxlength="40"
-                               value="Today's Special" placeholder="e.g. Chef's Pick">
+                               value="Today's Special" placeholder="Today's Special">
                         <div class="ds-presets">
                             <?php foreach ($badgePresets as $preset): ?>
                                 <button type="button" class="ds-preset-btn"
@@ -468,13 +531,13 @@ $badgePresets = ["Today's Special", "Chef's Pick", 'Limited Time', 'Happy Hour',
                         </div>
                     </div>
 
-                    <div class="field">
-                        <label for="dsNoteInput">Short Note (optional)</label>
-                        <textarea id="dsNoteInput" name="note" rows="2" maxlength="255"
-                                  placeholder="e.g. Served with fresh house salad while supplies last."></textarea>
+                    <div class="ds-field">
+                        <label for="dsNoteInput">Note (optional)</label>
+                        <input type="text" id="dsNoteInput" name="note" maxlength="255"
+                               placeholder="Short promo line…">
                     </div>
 
-                    <button type="submit" class="btn btn-primary" style="width:100%;">Save Daily Special</button>
+                    <button type="submit" class="btn btn-primary ds-submit-btn">Save Special</button>
                 </form>
             </div>
 
