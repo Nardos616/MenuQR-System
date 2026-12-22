@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    MenuQR â€“ Admin Dashboard Layout & Components
    ============================================================ */
 
@@ -239,17 +239,21 @@ a { text-decoration: none; color: inherit; }
     color: var(--text-primary);
 }
 
-/* Logout icon button in topbar */
+/* Logout text button in topbar */
 .topbar-logout {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px; height: 32px;
+    height: 32px;
+    padding: 0 .8rem;
     border-radius: 8px;
     background: rgba(233,69,96,.1);
     border: 1px solid rgba(233,69,96,.2);
     color: var(--brand-accent);
+    font-size: .8rem;
+    font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
     transition: background var(--transition), border-color var(--transition);
     flex-shrink: 0;
 }
@@ -259,7 +263,8 @@ a { text-decoration: none; color: inherit; }
 }
 .topbar-logout svg {
     width: 16px; height: 16px;
-    fill: currentColor;
+    fill: none;
+    stroke: currentColor;
 }
 
 /* Keep existing topbar-admin for the avatar+name part */
