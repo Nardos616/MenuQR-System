@@ -1523,3 +1523,13 @@ a.stat-card-link:focus-visible {
     outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
 }
+
+/* Clickable admin profile badge in topbar */
+a.topbar-admin {
+    text-decoration: none;
+    transition: border-color var(--transition), background var(--transition);
+}
+a.topbar-admin:hover {
+    border-color: var(--brand-accent);
+    background: #fff1f2;
+}
