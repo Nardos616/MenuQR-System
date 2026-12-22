@@ -81,3 +81,30 @@ CREATE TABLE IF NOT EXISTS menu_items (
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
+
+
+-- ------------------------------------------------------------
+-- Table: daily_specials
+-- Admin-managed everyday specials linked to menu items.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS daily_specials (
+    id             INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+    menu_item_id   INT UNSIGNED    NOT NULL,
+    special_date   DATE            NOT NULL,
+    special_price  DECIMAL(10, 2)  NULL DEFAULT NULL,
+    badge_label    VARCHAR(40)     NOT NULL DEFAULT 'Today''s Special',
+    note           VARCHAR(255)    NULL DEFAULT NULL,
+    is_active      TINYINT(1)      NOT NULL DEFAULT 1,
+    created_at     TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_daily_special_item_date (menu_item_id, special_date),
+    KEY idx_daily_special_date_active (special_date, is_active),
+    CONSTRAINT fk_daily_specials_menu_item
+        FOREIGN KEY (menu_item_id)
+        REFERENCES menu_items (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
