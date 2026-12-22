@@ -3567,3 +3567,167 @@ a.stat-card-link:focus-visible {
     text-decoration: line-through;
     font-variant-numeric: tabular-nums;
 }
+
+/* Standalone Logout button in customer navbar */
+.nav-btn-logout {
+    background: #ffffff;
+    color: #dc2626;
+    border: 1.5px solid #fecaca;
+}
+.nav-btn-logout:hover {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #b91c1c;
+}
+
+/* Profile summary + large independent Edit Profile / Password popup card */
+.profile-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+}
+.profile-info-tile {
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+}
+.profile-info-label {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    margin-bottom: .28rem;
+}
+.profile-info-value {
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-word;
+}
+.profile-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.profile-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+.profile-modal-backdrop.open {
+    display: flex;
+}
+.profile-modal-card {
+    width: 100%;
+    max-width: 680px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    animation: profileCardIn .2s ease both;
+}
+@keyframes profileCardIn {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.profile-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: #fafafa;
+}
+.profile-back-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+}
+.profile-back-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+}
+.profile-back-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+.profile-modal-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+}
+.profile-modal-body {
+    padding: 1.75rem 2rem;
+}
+.profile-modal-tabs {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: .75rem;
+}
+.profile-tab-btn {
+    appearance: none;
+    padding: .45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-sec);
+    font-family: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.profile-tab-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+}
+.profile-tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+.profile-modal-pane[hidden] {
+    display: none;
+}
+.profile-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+    .profile-summary-grid { grid-template-columns: 1fr; }
+    .profile-modal-body { padding: 1.25rem 1.15rem; }
+}
