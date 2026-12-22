@@ -70,6 +70,11 @@ function navClass(string $page, string $current): string {
             <span class="nav-label">Menu Items</span>
         </a>
 
+        <a href="/admin/daily_specials.php" class="<?= navClass('daily_specials', $activePage) ?>" title="Daily Specials">
+            <svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <span class="nav-label">Daily Specials</span>
+        </a>
+
         <a href="/admin/qrcode.php" class="<?= navClass('qrcode', $activePage) ?>" title="QR Code">
             <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm1 1v5h5V4H4zm1 1h3v3H5V5zM13 3h7v7h-7V3zm1 1v5h5V4h-5zm1 1h3v3h-3V5zM3 13h7v7H3v-7zm1 1v5h5v-5H4zm1 1h3v3H5v-3zm8 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm-4 4h2v2h-2v-2zm2 0h2v2h-2v-2zm2 0h2v2h-2v-2z"/></svg>
             <span class="nav-label">QR Code</span>
