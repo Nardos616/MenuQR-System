@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Customer Dashboard
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -23,10 +20,8 @@ $userName = $_SESSION['user_name'] ?? 'User';
 require_once __DIR__ . '/../config/recommendations.php';
 require_once __DIR__ . '/../config/daily_specials.php';
 
-// Today's active specials
 $todaySpecials = getSpecialsForDate($pdo, date('Y-m-d'), true);
 
-// Average ratings for today's specials
 $specialRatings = [];
 if (!empty($todaySpecials)) {
     $rStmt = $pdo->query(
@@ -42,7 +37,6 @@ if (!empty($todaySpecials)) {
 $custIdsStmt     = $pdo->query("SELECT DISTINCT menu_item_id FROM menu_item_customizations");
 $customizableIds = array_map('intval', $custIdsStmt->fetchAll(PDO::FETCH_COLUMN));
 
-// Stats
 $cartStmt = $pdo->prepare("SELECT COUNT(*) FROM cart_items WHERE user_id = ?");
 $cartStmt->execute([$userId]);
 $cartCount = (int)$cartStmt->fetchColumn();
@@ -55,7 +49,6 @@ $ordStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ?");
 $ordStmt->execute([$userId]);
 $ordCount = (int)$ordStmt->fetchColumn();
 
-// Last 3 orders
 $recentStmt = $pdo->prepare(
     "SELECT id, order_number, created_at, order_type, total_amount, status
      FROM orders
@@ -66,7 +59,6 @@ $recentStmt = $pdo->prepare(
 $recentStmt->execute([$userId]);
 $recentOrders = $recentStmt->fetchAll();
 
-// Personalised recommendations (4 items for the dashboard widget)
 $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
 ?>
 <!DOCTYPE html>
@@ -87,14 +79,12 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
 
 <div class="section">
 
-    <!-- Breadcrumb -->
     <div class="breadcrumb">
         <a href="/index.php">Home</a>
         <span class="breadcrumb-sep">›</span>
         <span>Dashboard</span>
     </div>
 
-    <!-- Stats -->
     <div class="stats-grid">
         <a href="/user/cart.php" class="stat-card stat-card-link" title="View your cart">
             <div class="stat-icon stat-icon-primary">🛒</div>
@@ -113,7 +103,6 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
         </a>
     </div>
 
-    <!-- Quick actions -->
     <div class="quick-actions">
         <a href="/menu.php"           class="btn btn-primary">🍽️ View Menu</a>
         <a href="/user/favorites.php" class="btn btn-secondary">❤️ Favorites</a>
@@ -123,7 +112,7 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
     </div>
 
     <?php if (!empty($todaySpecials)): ?>
-    <!-- Today's Special Showcase -->
+
     <section class="dash-specials">
         <div class="dash-specials-head">
             <div>
@@ -199,7 +188,6 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
     </section>
     <?php endif; ?>
 
-    <!-- Recent orders -->
     <h2 style="font-size:1.1rem;font-weight:800;color:var(--dark);margin-bottom:1rem;">Recent Orders</h2>
 
     <?php if (empty($recentOrders)): ?>
@@ -239,7 +227,6 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
     <p style="margin-top:.75rem;"><a href="/user/orders.php" style="font-size:.88rem;color:var(--primary);font-weight:600;">View all orders →</a></p>
     <?php endif; ?>
 
-    <!-- Recommendations widget -->
     <?php if (!empty($dashRecommendations)): ?>
     <h2 style="font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:1rem;margin-top:2rem;">
         🍽️ Recommended for You
@@ -284,7 +271,6 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
     </div>
     <?php endif; ?>
 
-    <!-- Logout -->
     <div style="margin-top:1.5rem;">
         <button type="button" class="btn btn-secondary" style="color:#e94560;border-color:#fecaca;"
                 onclick="document.getElementById('logoutModal').classList.add('active')">
@@ -294,7 +280,6 @@ $dashRecommendations = getPersonalRecommendations($pdo, $userId, 4);
 
 </div>
 
-<!-- Logout modal -->
 <div class="modal-backdrop" id="logoutModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="modal modal-sm">
         <div class="modal-icon">
