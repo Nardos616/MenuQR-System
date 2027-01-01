@@ -1,8 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Save Review (create or update) — POST only
-// Privacy: only the logged-in user's own reviews are written.
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -15,7 +11,6 @@ if (!defined('MENUQR_DB_LOADED')) {
 
 header('Content-Type: application/json');
 
-// Must be logged in
 if (empty($_SESSION['user_id'])) {
     http_response_code(401);
     echo json_encode(['error' => 'login_required']);
@@ -28,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// CSRF check
 $submitted = $_POST['csrf_token'] ?? '';
 $stored    = $_SESSION['csrf_token'] ?? '';
 if (!$submitted || !hash_equals($stored, $submitted)) {
@@ -42,7 +36,6 @@ $itemId     = (int)($_POST['menu_item_id'] ?? 0);
 $rating     = (int)($_POST['rating']       ?? 0);
 $comment    = trim($_POST['comment']       ?? '');
 
-// Validate inputs
 if ($itemId <= 0) {
     echo json_encode(['error' => 'invalid_item']);
     exit;
@@ -56,7 +49,6 @@ if (mb_strlen($comment) > 1000) {
     exit;
 }
 
-// Confirm the menu item exists and is available
 $chk = $pdo->prepare("SELECT id FROM menu_items WHERE id = ? LIMIT 1");
 $chk->execute([$itemId]);
 if (!$chk->fetch()) {
@@ -64,7 +56,6 @@ if (!$chk->fetch()) {
     exit;
 }
 
-// Upsert — one review per user per item (enforced by UNIQUE KEY)
 $stmt = $pdo->prepare(
     "INSERT INTO reviews (user_id, menu_item_id, rating, comment, is_hidden)
      VALUES (?, ?, ?, ?, 0)
@@ -76,7 +67,6 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([$userId, $itemId, $rating, $comment ?: null]);
 
-// Return updated average rating for this item (excludes hidden reviews)
 $avgStmt = $pdo->prepare(
     "SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS total_reviews
      FROM reviews
