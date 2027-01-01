@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Shopping Cart
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -40,14 +37,14 @@ foreach ($cartItems as &$ci) {
     $extraCost = 0.0;
     if (!empty($ci['customization_data'])) {
         $custInfo = json_decode($ci['customization_data'], true);
-        // Use stored extra_price (safe for display; server re-verifies at checkout)
+
         $extraCost = isset($custInfo['extra_price']) ? (float)$custInfo['extra_price'] : 0.0;
     }
     $ci['extra_price'] = $extraCost;
     $ci['unit_price']  = (float)$ci['price'] + $extraCost;
     $ci['subtotal']    = $ci['unit_price'] * (int)$ci['quantity'];
     $total += $ci['subtotal'];
-    // Fetch option details for display
+
     $ci['cust_options'] = [];
     if ($custInfo && !empty($custInfo['option_ids'])) {
         $ids   = array_map('intval', $custInfo['option_ids']);
@@ -98,7 +95,7 @@ unset($ci);
     </div>
     <?php else: ?>
     <div class="cart-layout">
-        <!-- Items -->
+
         <div class="cart-items-list" id="cartList">
             <?php foreach ($cartItems as $ci): ?>
             <?php $imgFile = $ci['image']; $hasImg = $imgFile && file_exists(__DIR__ . '/../uploads/menu/' . $imgFile); ?>
@@ -141,7 +138,6 @@ unset($ci);
             <?php endforeach; ?>
         </div>
 
-        <!-- Summary -->
         <div class="cart-summary">
             <h3>Order Summary</h3>
             <?php foreach ($cartItems as $ci): ?>
