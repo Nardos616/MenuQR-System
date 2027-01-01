@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Customer Favorites
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
