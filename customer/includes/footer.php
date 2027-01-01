@@ -1,6 +1,6 @@
 <footer class="cust-footer">
     <div class="footer-inner">
-        <!-- Brand -->
+
         <div class="footer-brand">
             <div class="footer-logo">
                 <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm1 1v5h5V4H4zm1 1h3v3H5V5zM13 3h7v7h-7V3zm1 1v5h5V4h-5zm1 1h3v3h-3V5zM3 13h7v7H3v-7zm1 1v5h5v-5H4zm1 1h3v3H5v-3zm8 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm-4 4h2v2h-2v-2zm2 0h2v2h-2v-2zm2 0h2v2h-2v-2z"/></svg>
@@ -9,7 +9,6 @@
             <p>Your favourite restaurant in the palm of your hand. Scan, browse, and order with ease.</p>
         </div>
 
-        <!-- Contact Info (replace placeholders with your details) -->
         <div class="footer-col">
             <h4>Contact</h4>
             <p>
