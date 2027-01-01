@@ -1,5 +1,5 @@
 <?php
-// Guard against double-inclusion of core configs
+
 if (!defined('MENUQR_DB_LOADED')) {
     require_once __DIR__ . '/../../config/database.php';
     define('MENUQR_DB_LOADED', true);
@@ -19,19 +19,17 @@ if ($_navLoggedIn) {
     $_navCartCount = (int)$__cartStmt->fetchColumn();
 }
 
-// Determine initial for avatar
 $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '?';
 ?>
 <link rel="stylesheet" href="/assets/css/customer.css">
 <nav class="cust-nav">
     <div class="nav-inner">
-        <!-- Logo -->
+
         <a href="/index.php" class="nav-logo">
             <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm1 1v5h5V4H4zm1 1h3v3H5V5zM13 3h7v7h-7V3zm1 1v5h5V4h-5zm1 1h3v3h-3V5zM3 13h7v7H3v-7zm1 1v5h5v-5H4zm1 1h3v3H5v-3zm8 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm-4 4h2v2h-2v-2zm2 0h2v2h-2v-2zm2 0h2v2h-2v-2z"/></svg>
             MenuQR
         </a>
 
-        <!-- Desktop links -->
         <div class="nav-links">
             <a href="/index.php"           class="nav-link">Home</a>
             <a href="/menu.php"            class="nav-link">Menu</a>
@@ -42,19 +40,17 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
             <a href="/contact.php"         class="nav-link">Contact</a>
         </div>
 
-        <!-- Right side -->
         <div class="nav-right">
-            <!-- Cart -->
+
             <a href="/user/cart.php" class="cart-btn" title="Shopping Cart">
                 <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zM7.17 14.75L7.2 15H19v-2H8.52L7 5H2V7h3.4l2.17 7.75z"/></svg>
                 <span class="cart-badge" id="navCartBadge"><?= (int)$_navCartCount ?></span>
             </a>
 
             <?php if ($_navLoggedIn): ?>
-                <!-- Standalone Logout button (separate from profile dropdown) -->
+
                 <a href="/user/logout.php" class="nav-btn nav-btn-logout" title="Logout">Logout</a>
 
-                <!-- Profile dropdown -->
                 <div class="profile-dropdown" id="profileDropdown">
                     <button type="button" class="profile-trigger" onclick="toggleProfileMenu()">
                         <div class="profile-avatar"><?= e($_navInitial) ?></div>
@@ -78,7 +74,6 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
             <?php endif; ?>
         </div>
 
-        <!-- Hamburger (mobile) -->
         <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()" aria-label="Toggle menu">
             <span></span>
             <span></span>
@@ -86,7 +81,6 @@ $_navInitial = $_navLoggedIn ? mb_strtoupper(mb_substr($_navUserName, 0, 1)) : '
         </button>
     </div>
 
-    <!-- Mobile nav -->
     <div class="nav-mobile" id="navMobile">
         <a href="/index.php"           class="nav-link">Home</a>
         <a href="/menu.php"            class="nav-link">Menu</a>
