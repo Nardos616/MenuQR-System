@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Order Confirmation
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -25,7 +22,6 @@ if ($orderNumber === '') {
     exit;
 }
 
-// Ownership check
 $orderStmt = $pdo->prepare(
     "SELECT * FROM orders WHERE order_number = ? AND user_id = ? LIMIT 1"
 );
@@ -37,11 +33,10 @@ if (!$order) {
     exit;
 }
 
-// Order items with customizations
 $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ?");
 $itemsStmt->execute([$order['id']]);
 $orderItems = $itemsStmt->fetchAll();
-// Fetch customizations for each item
+
 $custStmt = $pdo->prepare(
     "SELECT group_name, option_name, extra_price FROM order_item_customizations WHERE order_item_id = ?"
 );
@@ -64,14 +59,12 @@ unset($oi);
 
 <div class="section">
 
-    <!-- Success banner -->
     <div class="confirmation-banner">
         <div class="check-circle">✓</div>
         <h2>Order Placed!</h2>
         <p>Your order has been received. We'll start preparing it shortly.</p>
     </div>
 
-    <!-- Order info -->
     <div class="order-info-grid">
         <div class="order-info-card">
             <div class="label">Order Number</div>
@@ -106,7 +99,6 @@ unset($oi);
         </div>
     </div>
 
-    <!-- Items -->
     <h3 style="font-size:1rem;font-weight:800;color:var(--dark);margin-bottom:.75rem;">Items Ordered</h3>
     <div class="data-table-wrap" style="margin-bottom:1.5rem;">
         <table class="data-table">
@@ -153,7 +145,6 @@ unset($oi);
     </div>
     <?php endif; ?>
 
-    <!-- Actions -->
     <div style="display:flex;gap:1rem;flex-wrap:wrap;">
         <a href="/user/order_track.php?id=<?= (int)$order['id'] ?>" class="btn btn-primary">
             Track Order
