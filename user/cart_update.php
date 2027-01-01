@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Cart Update Handler (POST)
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -38,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// CSRF check — applies to both XHR and regular POST
 $submittedToken = $_POST['csrf_token'] ?? '';
 $storedToken    = $_SESSION['csrf_token'] ?? '';
 if (!$submittedToken || !hash_equals($storedToken, $submittedToken)) {
@@ -65,7 +61,7 @@ if ($menuItemId <= 0) {
 switch ($action) {
 
     case 'add':
-        // Verify item is available
+
         $chk = $pdo->prepare("SELECT id FROM menu_items WHERE id = ? AND availability = 1 LIMIT 1");
         $chk->execute([$menuItemId]);
         if (!$chk->fetch()) {
@@ -74,7 +70,6 @@ switch ($action) {
             exit;
         }
 
-        // Handle customization options
         if (!function_exists('getItemCustomizations')) {
             require_once __DIR__ . '/../config/customization.php';
         }
@@ -131,6 +126,5 @@ switch ($action) {
         break;
 }
 
-// Non-XHR redirect
 header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/menu.php'));
 exit;
