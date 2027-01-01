@@ -1,9 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - User Logout (with professional PHP confirmation card)
-// GET  : displays centered confirmation card
-// POST : verifies CSRF token, destroys session, redirects to login
-// ============================================================
 
 require_once __DIR__ . '/../config/auth.php';
 
