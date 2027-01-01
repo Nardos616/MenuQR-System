@@ -1,20 +1,5 @@
 <?php
 
-// ============================================================
-// MenuQR - Recommendation Engine
-// All queries exclude cancelled orders and unavailable items.
-// ============================================================
-
-/**
- * Get the most-ordered available items site-wide.
- * Counts only orders with status: pending, confirmed, preparing, ready, completed.
- * Orders with status 'cancelled' are excluded.
- *
- * @param PDO $pdo
- * @param int $limit  Number of items to return
- * @param array $excludeIds  Item IDs to exclude (e.g. already shown as personalised)
- * @return array
- */
 function getPopularItems(PDO $pdo, int $limit = 6, array $excludeIds = []): array
 {
     $excludeSql = '';
@@ -46,7 +31,6 @@ function getPopularItems(PDO $pdo, int $limit = 6, array $excludeIds = []): arra
     $params = array_merge($excludeIds, [$limit]);
     $stmt   = $pdo->prepare($sql);
 
-    // Bind integer types explicitly so LIMIT works correctly
     foreach ($params as $i => $val) {
         $stmt->bindValue($i + 1, (int) $val, PDO::PARAM_INT);
     }
@@ -55,27 +39,11 @@ function getPopularItems(PDO $pdo, int $limit = 6, array $excludeIds = []): arra
     return $stmt->fetchAll();
 }
 
-/**
- * Get personalised recommendations for a logged-in user.
- *
- * Logic (in priority order):
- *   1. Items the user has ordered before that they have NOT ordered recently
- *      (last 30 days) — "order it again" suggestions weighted by total order count.
- *   2. Items from the same categories the user orders most from, that the user
- *      has never ordered — "you might also like" cross-sells.
- *   3. Fall back to global popular items to fill up to $limit.
- *
- * @param PDO $pdo
- * @param int $userId
- * @param int $limit
- * @return array  Each row has the same columns as getPopularItems() plus 'rec_reason'
- */
 function getPersonalRecommendations(PDO $pdo, int $userId, int $limit = 6): array
 {
     $results = [];
     $seenIds = [];
 
-    // ── Step 1: Items the user has previously ordered (not in last 30 days) ──
     $reorderStmt = $pdo->prepare(
         "SELECT
              m.id,
@@ -108,7 +76,6 @@ function getPersonalRecommendations(PDO $pdo, int $userId, int $limit = 6): arra
         if (count($results) >= $limit) return $results;
     }
 
-    // ── Step 2: User's favourite categories → suggest unordered items ──
     $catStmt = $pdo->prepare(
         "SELECT m.category_id, COUNT(*) AS cat_count
          FROM order_items oi
@@ -124,7 +91,7 @@ function getPersonalRecommendations(PDO $pdo, int $userId, int $limit = 6): arra
     $topCats = array_column($catStmt->fetchAll(), 'category_id');
 
     if (!empty($topCats)) {
-        // Items in those categories that the user has never ordered
+
         $ordered = $pdo->prepare(
             "SELECT DISTINCT oi.menu_item_id
              FROM order_items oi
@@ -180,7 +147,6 @@ function getPersonalRecommendations(PDO $pdo, int $userId, int $limit = 6): arra
         }
     }
 
-    // ── Step 3: Fill remaining slots with global popular items ──
     if (count($results) < $limit) {
         $popular = getPopularItems($pdo, $limit - count($results), $seenIds);
         foreach ($popular as $row) {
@@ -192,9 +158,6 @@ function getPersonalRecommendations(PDO $pdo, int $userId, int $limit = 6): arra
     return $results;
 }
 
-/**
- * Return a human-readable label for a recommendation reason.
- */
 function recReasonLabel(string $reason): string
 {
     return match ($reason) {
