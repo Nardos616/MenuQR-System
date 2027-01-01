@@ -1,18 +1,10 @@
 <?php
-// ============================================================
-// MenuQR - Daily Specials Helper Functions
-// Automatically ensures the `daily_specials` table exists so
-// admins can schedule everyday specials without manual setup.
-// ============================================================
 
 if (!defined('MENUQR_DB_LOADED')) {
     require_once __DIR__ . '/database.php';
     define('MENUQR_DB_LOADED', true);
 }
 
-/**
- * Create the daily_specials table if it does not already exist.
- */
 function ensureDailySpecialsTable(PDO $pdo): void {
     static $ready = false;
     if ($ready) {
@@ -46,9 +38,6 @@ function ensureDailySpecialsTable(PDO $pdo): void {
     $ready = true;
 }
 
-/**
- * Validate a YYYY-MM-DD date string; falls back to today if invalid.
- */
 function normalizeSpecialDate(?string $input): string {
     $date = trim((string)$input);
     if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
@@ -60,9 +49,6 @@ function normalizeSpecialDate(?string $input): string {
     return date('Y-m-d');
 }
 
-/**
- * Fetch all specials scheduled for a specific date.
- */
 function getSpecialsForDate(PDO $pdo, string $date, bool $onlyActive = false): array {
     ensureDailySpecialsTable($pdo);
 
@@ -93,9 +79,6 @@ function getSpecialsForDate(PDO $pdo, string $date, bool $onlyActive = false): a
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-/**
- * Fetch summary counts for upcoming & recent dates (for planning overview).
- */
 function getSpecialsDateSummary(PDO $pdo, int $limit = 14): array {
     ensureDailySpecialsTable($pdo);
 
