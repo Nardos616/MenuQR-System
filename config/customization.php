@@ -1,17 +1,10 @@
 <?php
-// ============================================================
-// MenuQR - Customization Helper Functions
-// ============================================================
 
-// Load database connection if not already loaded
 if (!defined('MENUQR_DB_LOADED')) {
     require_once __DIR__ . '/database.php';
     define('MENUQR_DB_LOADED', true);
 }
 
-/**
- * Returns all customization groups and their options for a menu item.
- */
 function getItemCustomizations(PDO $pdo, int $menuItemId): array {
     $stmt = $pdo->prepare(
         "SELECT g.id, g.name, g.description, g.type, g.is_required,
@@ -37,9 +30,6 @@ function getItemCustomizations(PDO $pdo, int $menuItemId): array {
     return $groups;
 }
 
-/**
- * Calculates total extra price for the given option IDs, re-verified against DB.
- */
 function calculateCustomizationExtra(PDO $pdo, int $menuItemId, array $selectedOptionIds): float {
     if (empty($selectedOptionIds)) return 0.0;
     $placeholders = implode(',', array_fill(0, count($selectedOptionIds), '?'));
@@ -59,9 +49,6 @@ function calculateCustomizationExtra(PDO $pdo, int $menuItemId, array $selectedO
     return $total;
 }
 
-/**
- * Validates that customization selections satisfy all required groups and min/max rules.
- */
 function validateCustomizationSelections(PDO $pdo, int $menuItemId, array $selectedOptionIds, array &$errors): bool {
     $errors = [];
     $groups = getItemCustomizations($pdo, $menuItemId);
