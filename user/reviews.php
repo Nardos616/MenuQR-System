@@ -1,9 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - My Reviews
-// Shows ONLY the logged-in customer's own reviews.
-// No other customer's data is ever fetched or displayed.
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -21,7 +16,6 @@ if (empty($_SESSION['user_id'])) {
 
 $userId = (int)$_SESSION['user_id'];
 
-// Flash message from redirect
 $flashMsg  = '';
 $flashType = 'flash-success';
 if (!empty($_GET['msg'])) {
@@ -32,7 +26,6 @@ if (!empty($_GET['msg'])) {
     };
 }
 
-// Fetch ONLY this user's reviews — privacy enforced at SQL level
 $stmt = $pdo->prepare(
     "SELECT r.id, r.rating, r.comment, r.is_hidden, r.created_at, r.updated_at,
             m.id AS item_id, m.food_name, m.image, c.category_name
@@ -46,7 +39,7 @@ $stmt->execute([$userId]);
 $myReviews = $stmt->fetchAll();
 
 $csrfToken   = csrfToken();
-$activePage  = '';           // no sidebar — customer page
+$activePage  = '';
 $topbarTitle = 'My Reviews';
 ?>
 <!DOCTYPE html>
@@ -82,7 +75,6 @@ $topbarTitle = 'My Reviews';
         </div>
     <?php endif; ?>
 
-    <!-- Privacy notice -->
     <div class="alert alert-info" style="margin-bottom:1.5rem;">
         <strong>Privacy:</strong> Your reviews and comments are private.
         Only you can see what you have written. Average ratings are calculated
@@ -107,7 +99,6 @@ $topbarTitle = 'My Reviews';
             ?>
             <div class="review-card" id="review-<?= (int)$rev['id'] ?>">
 
-                <!-- Item info -->
                 <div class="review-item-row">
                     <?php if ($hasImg): ?>
                         <img src="/uploads/menu/<?= e($imgFile) ?>"
@@ -135,14 +126,12 @@ $topbarTitle = 'My Reviews';
                     </div>
                 </div>
 
-                <!-- Comment -->
                 <?php if ($rev['comment']): ?>
                     <div class="review-comment"><?= e($rev['comment']) ?></div>
                 <?php else: ?>
                     <div class="review-comment review-no-comment">No comment written.</div>
                 <?php endif; ?>
 
-                <!-- Actions -->
                 <div class="review-actions">
                     <button type="button"
                             class="btn btn-secondary btn-sm"
@@ -163,7 +152,6 @@ $topbarTitle = 'My Reviews';
 
 </div>
 
-<!-- Edit review modal -->
 <div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeEditModal()">
     <div class="modal" style="max-width:480px;">
         <button class="modal-close" onclick="closeEditModal()">✕</button>
@@ -174,7 +162,6 @@ $topbarTitle = 'My Reviews';
                 <input type="hidden" name="csrf_token"    id="editCsrf"   value="<?= e($csrfToken) ?>">
                 <input type="hidden" name="menu_item_id"  id="editItemId">
 
-                <!-- Star picker -->
                 <div class="star-picker" id="starPicker" aria-label="Select rating">
                     <?php for ($s = 1; $s <= 5; $s++): ?>
                         <span class="star-pick" data-val="<?= $s ?>"
@@ -186,7 +173,6 @@ $topbarTitle = 'My Reviews';
                     Please select a star rating.
                 </div>
 
-                <!-- Comment -->
                 <div class="form-group" style="margin-top:.75rem;">
                     <label for="editComment">Comment <span style="color:var(--text-muted,#94a3b8);font-weight:400">(optional)</span></label>
                     <textarea id="editComment" name="comment" rows="4"
@@ -207,7 +193,7 @@ $topbarTitle = 'My Reviews';
 </div>
 
 <style>
-/* Review card */
+
 .review-card {
     background: var(--white, #fff);
     border: 1px solid var(--border, #e2e8f0);
@@ -243,13 +229,11 @@ $topbarTitle = 'My Reviews';
 .review-no-comment{ font-style:italic; color:var(--text-muted,#94a3b8); }
 .review-actions   { display:flex; gap:.5rem; flex-wrap:wrap; }
 
-/* Star picker in modal */
 .star-picker      { display:flex; gap:.35rem; margin-bottom:.25rem; cursor:pointer; }
 .star-pick        { font-size:2rem; color:#d1d5db; transition:color .15s; user-select:none; }
 .star-pick.active { color:#f59e0b; }
 .star-pick:hover  { color:#fbbf24; }
 
-/* Dark mode adjustments */
 [data-theme="dark"] .review-card    { background:#161b22; border-color:#30363d; }
 [data-theme="dark"] .review-comment { background:#0d1117; border-color:#30363d; color:#8b949e; }
 [data-theme="dark"] .review-item-name { color:#e6edf3; }
@@ -267,7 +251,7 @@ function openEditModal(reviewId, itemId, rating, comment, foodName) {
     document.getElementById('editComment').value = comment || '';
     document.getElementById('editError').style.display   = 'none';
     document.getElementById('starError').style.display   = 'none';
-    // Store reviewId for reference (not sent — server uses upsert)
+
     pickStar(rating);
     document.getElementById('editModal').classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -313,13 +297,12 @@ function submitEdit() {
             document.getElementById('editError').style.display = 'block';
         } else {
             closeEditModal();
-            // Reload to reflect changes
+
             window.location.href = '/user/reviews.php?msg=saved';
         }
     });
 }
 
-// Hover effect on star picker
 document.querySelectorAll('.star-pick').forEach(function(s) {
     s.addEventListener('mouseover', function() {
         var val = parseInt(this.dataset.val);
