@@ -1,8 +1,3 @@
-/* ============================================================
-   MenuQR â€“ Admin Dashboard Layout & Components
-   ============================================================ */
-
-/* --- Reset & base ----------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -39,9 +34,6 @@ body {
 
 a { text-decoration: none; color: inherit; }
 
-/* ============================================================
-   SIDEBAR (White theme + smooth collapsible icon rail)
-   ============================================================ */
 .sidebar {
     position: fixed;
     top: 0; left: 0;
@@ -57,7 +49,6 @@ a { text-decoration: none; color: inherit; }
     overflow-x: hidden;
 }
 
-/* Brand / logo area */
 .sidebar-brand {
     display: flex;
     align-items: center;
@@ -103,7 +94,6 @@ a { text-decoration: none; color: inherit; }
     white-space: nowrap;
 }
 
-/* Desktop minimize / expand button */
 .sidebar-collapse-btn {
     width: 30px;
     height: 30px;
@@ -129,7 +119,6 @@ a { text-decoration: none; color: inherit; }
     transition: transform .22s ease;
 }
 
-/* Nav section label */
 .nav-section-label {
     font-size: .65rem;
     text-transform: uppercase;
@@ -139,13 +128,11 @@ a { text-decoration: none; color: inherit; }
     flex-shrink: 0;
 }
 
-/* Nav links — default */
 .sidebar-nav {
     padding: 0 .75rem;
     flex: 1;
 }
 
-/* Fill variant: items spread evenly across full remaining height */
 .sidebar-nav-fill {
     padding: .65rem .75rem;
     flex: 1;
@@ -198,10 +185,8 @@ a { text-decoration: none; color: inherit; }
     transition: opacity .15s ease;
 }
 
-/* Sidebar footer hidden */
 .sidebar-footer { display: none; }
 
-/* Logout link (legacy class kept neutral) */
 .nav-item.logout {
     color: rgba(233,69,96,.85);
     margin-top: auto;
@@ -211,9 +196,6 @@ a { text-decoration: none; color: inherit; }
     color: var(--brand-accent);
 }
 
-/* ============================================================
-   DESKTOP COLLAPSED SIDEBAR STATE
-   ============================================================ */
 @media (min-width: 769px) {
     body.sidebar-collapsed .sidebar {
         width: var(--sidebar-w-collapsed);
@@ -253,9 +235,6 @@ a { text-decoration: none; color: inherit; }
     .sidebar-collapse-btn { display: none; }
 }
 
-/* ============================================================
-   MAIN CONTENT AREA
-   ============================================================ */
 .main-content {
     margin-left: var(--sidebar-w);
     flex: 1;
@@ -265,9 +244,6 @@ a { text-decoration: none; color: inherit; }
     transition: margin-left .22s ease;
 }
 
-/* ============================================================
-   TOPBAR
-   ============================================================ */
 .topbar {
     position: sticky;
     top: 0;
@@ -284,7 +260,6 @@ a { text-decoration: none; color: inherit; }
 
 .topbar-left { display: flex; align-items: center; gap: .75rem; }
 
-/* Hamburger (mobile) */
 .sidebar-toggle {
     display: none;
     background: none;
@@ -319,7 +294,6 @@ a { text-decoration: none; color: inherit; }
 
 .topbar-date svg { width: 15px; height: 15px; color: var(--text-muted); }
 
-/* Topbar admin group: avatar + name + logout together */
 .topbar-user-group {
     display: flex;
     align-items: center;
@@ -332,7 +306,6 @@ a { text-decoration: none; color: inherit; }
     color: var(--text-primary);
 }
 
-/* Logout text button in topbar */
 .topbar-logout {
     display: inline-flex;
     align-items: center;
@@ -360,7 +333,6 @@ a { text-decoration: none; color: inherit; }
     stroke: currentColor;
 }
 
-/* Keep existing topbar-admin for the avatar+name part */
 .topbar-admin {
     display: flex;
     align-items: center;
@@ -385,9 +357,6 @@ a { text-decoration: none; color: inherit; }
     text-transform: uppercase;
 }
 
-/* ============================================================
-   PAGE BODY
-   ============================================================ */
 .page-body {
     padding: 1.75rem;
     flex: 1;
@@ -395,7 +364,6 @@ a { text-decoration: none; color: inherit; }
     width: 100%;
 }
 
-/* Page heading */
 .page-heading {
     margin-bottom: 1.75rem;
 }
@@ -413,9 +381,6 @@ a { text-decoration: none; color: inherit; }
     margin-top: .3rem;
 }
 
-/* ============================================================
-   STAT CARDS
-   ============================================================ */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -442,7 +407,6 @@ a { text-decoration: none; color: inherit; }
     box-shadow: var(--shadow-md);
 }
 
-/* Accent stripe on the left */
 .stat-card::before {
     content: '';
     position: absolute;
@@ -497,9 +461,6 @@ a { text-decoration: none; color: inherit; }
     margin-top: .3rem;
 }
 
-/* ============================================================
-   BOTTOM PANELS (Welcome + Quick Links)
-   ============================================================ */
 .panels-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -531,7 +492,6 @@ a { text-decoration: none; color: inherit; }
     flex-shrink: 0;
 }
 
-/* Welcome panel */
 .welcome-body p {
     font-size: .88rem;
     color: var(--text-secondary);
@@ -543,7 +503,6 @@ a { text-decoration: none; color: inherit; }
 
 .welcome-body strong { color: var(--text-primary); }
 
-/* Quick links panel */
 .quick-links { list-style: none; }
 
 .quick-links li + li { margin-top: .5rem; }
@@ -578,9 +537,6 @@ a { text-decoration: none; color: inherit; }
     fill: var(--text-muted);
 }
 
-/* ============================================================
-   OVERLAY (mobile sidebar backdrop)
-   ============================================================ */
 .sidebar-overlay {
     display: none;
     position: fixed;
@@ -591,16 +547,10 @@ a { text-decoration: none; color: inherit; }
 
 .sidebar-overlay.active { display: block; }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-
-/* Tablet: 2-col stat grid */
 @media (max-width: 1024px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Mobile: collapsible sidebar */
 @media (max-width: 768px) {
     .sidebar {
         transform: translateX(calc(-1 * var(--sidebar-w)));
@@ -629,11 +579,6 @@ a { text-decoration: none; color: inherit; }
     .topbar { padding: 0 1rem; }
 }
 
-/* ============================================================
-   Category Management â€“ shared admin table & form components
-   ============================================================ */
-
-/* --- Page toolbar (heading + action button on the right) --- */
 .page-toolbar {
     display: flex;
     align-items: flex-start;
@@ -645,7 +590,6 @@ a { text-decoration: none; color: inherit; }
 
 .page-toolbar .page-heading { margin-bottom: 0; }
 
-/* --- Buttons ---------------------------------------------- */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -677,7 +621,6 @@ a { text-decoration: none; color: inherit; }
 .btn-warning { background: #f59e0b; color: #fff; }
 .btn-sm { padding: .38rem .75rem; font-size: .8rem; }
 
-/* --- Flash / alert messages ------------------------------- */
 .flash {
     padding: .85rem 1.1rem;
     border-radius: 8px;
@@ -696,7 +639,6 @@ a { text-decoration: none; color: inherit; }
 .flash-error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 .flash-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
 
-/* --- Content card (white box containing table or form) ---- */
 .content-card {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -740,7 +682,6 @@ a { text-decoration: none; color: inherit; }
     border: 1px solid var(--border);
 }
 
-/* --- Data table ------------------------------------------- */
 .data-table-wrap { overflow-x: auto; }
 
 .data-table {
@@ -783,7 +724,6 @@ a { text-decoration: none; color: inherit; }
     white-space: nowrap;
 }
 
-/* Category name cell */
 .cat-name {
     font-weight: 600;
     color: var(--text-primary);
@@ -799,7 +739,6 @@ a { text-decoration: none; color: inherit; }
     white-space: nowrap;
 }
 
-/* Item count badge inside table */
 .count-badge {
     display: inline-flex;
     align-items: center;
@@ -814,14 +753,12 @@ a { text-decoration: none; color: inherit; }
     border: 1px solid #bfdbfe;
 }
 
-/* Action buttons group */
 .action-group {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
 }
 
-/* Empty state */
 .empty-state {
     text-align: center;
     padding: 3.5rem 1.5rem;
@@ -846,7 +783,6 @@ a { text-decoration: none; color: inherit; }
     color: var(--text-muted);
 }
 
-/* --- Form card -------------------------------------------- */
 .form-card {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -876,7 +812,6 @@ a { text-decoration: none; color: inherit; }
 
 .form-card-body { padding: 1.4rem 1.5rem; }
 
-/* Form fields */
 .field { margin-bottom: 1.1rem; }
 
 .field label {
@@ -932,7 +867,6 @@ a { text-decoration: none; color: inherit; }
     padding-top: .5rem;
 }
 
-/* --- Delete confirmation modal ---------------------------- */
 .modal-backdrop {
     display: none;
     position: fixed;
@@ -989,7 +923,6 @@ a { text-decoration: none; color: inherit; }
     justify-content: center;
 }
 
-/* Category page two-column layout (table + add form) */
 .cat-layout-grid {
     display: grid;
     grid-template-columns: 1fr 360px;
@@ -1003,7 +936,6 @@ a { text-decoration: none; color: inherit; }
     }
 }
 
-/* Responsive adjustments for category pages */
 @media (max-width: 600px) {
     .page-toolbar { flex-direction: column; align-items: flex-start; }
     .content-card-header { flex-direction: column; align-items: flex-start; }
@@ -1013,11 +945,6 @@ a { text-decoration: none; color: inherit; }
     .form-card-body { padding: 1.1rem 1rem; }
 }
 
-/* ============================================================
-   Menu Item Management
-   ============================================================ */
-
-/* --- Availability badge ----------------------------------- */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -1032,7 +959,6 @@ a { text-decoration: none; color: inherit; }
 .badge-unavailable { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 .badge svg { width: 10px; height: 10px; fill: currentColor; }
 
-/* --- Filter bar above the table --------------------------- */
 .filter-bar {
     display: flex;
     align-items: center;
@@ -1056,7 +982,6 @@ a { text-decoration: none; color: inherit; }
 .filter-bar select:focus,
 .filter-bar input[type="text"]:focus { border-color: var(--brand-blue); }
 
-/* --- Menu item card grid ---------------------------------- */
 .items-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1145,7 +1070,6 @@ a { text-decoration: none; color: inherit; }
     gap: .4rem;
 }
 
-/* --- Image upload preview --------------------------------- */
 .upload-area {
     border: 2px dashed var(--border);
     border-radius: 10px;
@@ -1182,7 +1106,6 @@ a { text-decoration: none; color: inherit; }
     object-fit: cover;
 }
 
-/* current image on edit page */
 .current-image-wrap { margin-bottom: .75rem; }
 .current-image-wrap img {
     max-height: 140px;
@@ -1197,13 +1120,11 @@ a { text-decoration: none; color: inherit; }
     display: block;
 }
 
-/* --- Toggle availability button --------------------------- */
 .toggle-form { display: inline; }
 .btn-toggle-on  { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
 .btn-toggle-off { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
 .btn-toggle-on:hover, .btn-toggle-off:hover { opacity: .8; transform: none; }
 
-/* --- Price input prefix ----------------------------------- */
 .input-prefix-wrap {
     display: flex;
     align-items: stretch;
@@ -1226,7 +1147,6 @@ a { text-decoration: none; color: inherit; }
     flex: 1;
 }
 
-/* Responsive */
 @media (max-width: 600px) {
     .items-grid { grid-template-columns: 1fr 1fr; }
     .filter-bar { flex-direction: column; align-items: stretch; }
@@ -1235,7 +1155,6 @@ a { text-decoration: none; color: inherit; }
     .items-grid { grid-template-columns: 1fr; }
 }
 
-/* ===== Smooth theme transitions (exclude flash-prone elements) ===== */
 *, *::before, *::after {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
 }
@@ -1244,56 +1163,6 @@ a { text-decoration: none; color: inherit; }
   transition: none !important;
 }
 
-/* ============================================================
-   ============================================================ */
-
-/* -- Core palette overrides -------------------------------- */
-
-/* -- Page body --------------------------------------------- */
-
-/* -- Topbar ------------------------------------------------- */
-
-/* -- Sidebar nav label ------------------------------------- */
-
-/* -- Stat cards -------------------------------------------- */
-
-/* -- Content cards ----------------------------------------- */
-
-/* -- Data tables ------------------------------------------- */
-
-/* -- Badges ------------------------------------------------ */
-
-/* -- Dashboard panels -------------------------------------- */
-
-/* -- Form cards -------------------------------------------- */
-
-/* -- Price input prefix ------------------------------------ */
-
-/* -- Select dropdowns (category etc.) ---------------------- */
-
-/* -- Menu item cards (admin list) -------------------------- */
-
-/* -- Flash messages ---------------------------------------- */
-
-/* -- Modals ------------------------------------------------ */
-
-/* -- Buttons ----------------------------------------------- */
-
-/* -- Page heading ------------------------------------------ */
-
-/* -- Empty states ------------------------------------------ */
-
-/* -- Filter bar -------------------------------------------- */
-
-/* -- Upload area ------------------------------------------- */
-
-/* -- QR code page ------------------------------------------ */
-
-/* -- Generic input fallback -------------------------------- */
-
-/* Admin topbar button adapts to light/dark */
-
-/* Admin customization management styles */
 .cust-admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 .cust-admin-table th, .cust-admin-table td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color, #dee2e6); }
 .cust-admin-table th { background: var(--table-header-bg, #f8f9fa); font-weight: 600; }
@@ -1302,11 +1171,6 @@ a { text-decoration: none; color: inherit; }
 .cust-form-section { background: var(--card-bg, #fff); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
 .cust-form-section h3 { margin-top: 0; font-size: 1.1rem; color: var(--text-color, #333); border-bottom: 1px solid var(--border-color, #dee2e6); padding-bottom: 0.5rem; margin-bottom: 1rem; }
 
-/* ============================================================
-   Sales Dashboard
-   ============================================================ */
-
-/* Period filter tabs */
 .period-tabs {
     display: flex;
     gap: .4rem;
@@ -1328,7 +1192,6 @@ a { text-decoration: none; color: inherit; }
 .period-tab:hover  { border-color: var(--brand-accent); color: var(--brand-accent); }
 .period-tab.active { background: var(--brand-accent); border-color: var(--brand-accent); color: #fff; }
 
-/* KPI cards — 5-column grid */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -1389,7 +1252,6 @@ a { text-decoration: none; color: inherit; }
     fill: var(--text-primary);
 }
 
-/* Two-column chart + table layout */
 .sales-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1403,7 +1265,6 @@ a { text-decoration: none; color: inherit; }
     margin-bottom: 1.5rem;
 }
 
-/* Sales card wrapper (chart/table container) */
 .sales-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -1433,14 +1294,12 @@ a { text-decoration: none; color: inherit; }
 }
 .sales-card-body { padding: 1.25rem 1.4rem; }
 
-/* Revenue trend chart canvas */
 #revenueChart {
     width: 100% !important;
     height: 220px !important;
     display: block;
 }
 
-/* Bar chart (best sellers / category) */
 .bar-list { display: flex; flex-direction: column; gap: .7rem; }
 .bar-row   { display: flex; flex-direction: column; gap: .25rem; }
 .bar-meta  { display: flex; justify-content: space-between; align-items: baseline; }
@@ -1452,7 +1311,6 @@ a { text-decoration: none; color: inherit; }
 .bar-fill.bf-green  { background: #22c55e; }
 .bar-fill.bf-purple { background: #a855f7; }
 
-/* Status donut legend */
 .status-list { display: flex; flex-direction: column; gap: .55rem; }
 .status-row  { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .82rem; }
 .status-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
@@ -1460,7 +1318,6 @@ a { text-decoration: none; color: inherit; }
 .status-count { font-weight: 700; color: var(--text-primary); }
 .status-pct   { color: var(--text-muted); font-size: .75rem; min-width: 36px; text-align: right; }
 
-/* Recent orders mini table */
 .mini-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
 .mini-table th {
     padding: .5rem .75rem;
@@ -1482,7 +1339,6 @@ a { text-decoration: none; color: inherit; }
 .mini-table tr:last-child td { border-bottom: none; }
 .mini-table tbody tr:hover td { background: var(--bg-page); }
 
-/* No-data placeholder */
 .no-data {
     text-align: center;
     padding: 2rem 1rem;
@@ -1490,7 +1346,6 @@ a { text-decoration: none; color: inherit; }
     font-size: .875rem;
 }
 
-/* Responsive */
 @media (max-width: 1200px) {
     .kpi-grid       { grid-template-columns: repeat(3, 1fr); }
     .sales-grid-3   { grid-template-columns: 1fr 1fr; }
@@ -1505,9 +1360,6 @@ a { text-decoration: none; color: inherit; }
     .kpi-value { font-size: 1.4rem; }
 }
 
-/* Dark mode */
-
-/* Clickable dashboard stat cards */
 a.stat-card-link {
     cursor: pointer;
     text-decoration: none;
@@ -1524,7 +1376,6 @@ a.stat-card-link:focus-visible {
     outline-offset: 2px;
 }
 
-/* Clickable admin profile badge in topbar */
 a.topbar-admin {
     text-decoration: none;
     transition: border-color var(--transition), background var(--transition);
