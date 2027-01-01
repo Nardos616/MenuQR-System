@@ -1,8 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Delete Review — POST only
-// Privacy: verifies user_id = session ID before deletion.
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -29,7 +25,7 @@ $userId   = (int)$_SESSION['user_id'];
 $reviewId = (int)($_POST['review_id'] ?? 0);
 
 if ($reviewId > 0) {
-    // WHERE includes user_id — prevents deleting another user's review
+
     $stmt = $pdo->prepare("DELETE FROM reviews WHERE id = ? AND user_id = ?");
     $stmt->execute([$reviewId, $userId]);
 }
