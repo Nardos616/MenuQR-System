@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Favorites Toggle (AJAX POST handler)
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -25,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// CSRF check
 $submittedToken = $_POST['csrf_token'] ?? '';
 $storedToken    = $_SESSION['csrf_token'] ?? '';
 if (!$submittedToken || !hash_equals($storedToken, $submittedToken)) {
@@ -43,7 +39,6 @@ if ($menuItemId <= 0) {
     exit;
 }
 
-// Verify item exists
 $chk = $pdo->prepare("SELECT id FROM menu_items WHERE id = ? LIMIT 1");
 $chk->execute([$menuItemId]);
 if (!$chk->fetch()) {
@@ -58,7 +53,7 @@ try {
     echo json_encode(['status' => 'added']);
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {
-        // Duplicate — remove instead
+
         $del = $pdo->prepare("DELETE FROM favorites WHERE user_id = ? AND menu_item_id = ?");
         $del->execute([$userId, $menuItemId]);
         echo json_encode(['status' => 'removed']);
