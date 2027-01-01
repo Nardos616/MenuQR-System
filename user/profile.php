@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Customer Profile
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -19,7 +16,6 @@ if (empty($_SESSION['user_id'])) {
 
 $userId  = (int)$_SESSION['user_id'];
 
-// Fetch current user record
 $userStmt = $pdo->prepare("SELECT id, full_name, email, phone, created_at FROM users WHERE id = ?");
 $userStmt->execute([$userId]);
 $user = $userStmt->fetch();
@@ -72,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['user_name'] = $fullName;
 
-            // Refresh user record
             $userStmt->execute([$userId]);
             $user = $userStmt->fetch();
 
@@ -154,7 +149,7 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
     <?php endif; ?>
 
     <div class="profile-layout">
-        <!-- Sidebar -->
+
         <div class="profile-sidebar">
             <div class="profile-avatar-box">
                 <div class="profile-avatar-circle"><?= e($initial) ?></div>
@@ -181,7 +176,6 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
             </nav>
         </div>
 
-        <!-- Compact Account Summary (no scrolling needed) -->
         <div class="profile-panel">
             <h3>Account Overview</h3>
 
@@ -212,7 +206,6 @@ $initial   = mb_strtoupper(mb_substr($user['full_name'], 0, 1));
     </div>
 </div>
 
-<!-- Large Independent Edit Profile & Password Popup Card -->
 <?php
 $autoOpenPane = '';
 if (!empty($profileErrors)) $autoOpenPane = 'edit';
@@ -240,7 +233,6 @@ elseif (!empty($passwordErrors)) $autoOpenPane = 'password';
                         id="tabPasswordBtn" onclick="switchProfilePane('password')">Change Password</button>
             </div>
 
-            <!-- Edit Profile pane -->
             <div class="profile-modal-pane" id="paneEdit" <?= $autoOpenPane === 'password' ? 'hidden' : '' ?>>
                 <?php if (!empty($profileErrors)): ?>
                     <div class="alert alert-error">
@@ -289,7 +281,6 @@ elseif (!empty($passwordErrors)) $autoOpenPane = 'password';
                 </form>
             </div>
 
-            <!-- Change Password pane -->
             <div class="profile-modal-pane" id="panePassword" <?= $autoOpenPane === 'password' ? '' : 'hidden' ?>>
                 <?php if (!empty($passwordErrors)): ?>
                     <div class="alert alert-error">
