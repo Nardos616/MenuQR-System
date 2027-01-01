@@ -1,10 +1,3 @@
-/* ============================================================
-   MenuQR – Customer-Facing CSS
-   Color palette: primary #f5a30a, dark #1a1a2e, accent #0f3460,
-                  bg #f8fafc, white #ffffff
-   ============================================================ */
-
-/* --- Reset & base ----------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -43,9 +36,6 @@ body {
 a { text-decoration: none; color: inherit; }
 img { display: block; max-width: 100%; }
 
-/* ============================================================
-   NAVIGATION BAR
-   ============================================================ */
 .cust-nav {
     position: sticky;
     top: 0;
@@ -107,7 +97,6 @@ img { display: block; max-width: 100%; }
     flex-shrink: 0;
 }
 
-/* Cart icon */
 .cart-btn {
     position: relative;
     display: flex;
@@ -141,7 +130,6 @@ img { display: block; max-width: 100%; }
     border: 2px solid #ffffff;
 }
 
-/* Guest buttons */
 .nav-btn {
     display: inline-flex;
     align-items: center;
@@ -175,7 +163,6 @@ img { display: block; max-width: 100%; }
     color: var(--primary-dark);
 }
 
-/* Profile dropdown */
 .profile-dropdown {
     position: relative;
 }
@@ -248,7 +235,6 @@ img { display: block; max-width: 100%; }
 .dropdown-item.danger svg { fill: var(--primary); }
 .dropdown-divider { border: none; border-top: 1px solid var(--border); margin: .25rem 0; }
 
-/* Hamburger */
 .nav-hamburger {
     display: none;
     flex-direction: column;
@@ -270,7 +256,6 @@ img { display: block; max-width: 100%; }
 .nav-hamburger.open span:nth-child(2) { opacity: 0; }
 .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-/* Mobile nav */
 .nav-mobile {
     display: none;
     flex-direction: column;
@@ -293,9 +278,6 @@ img { display: block; max-width: 100%; }
     flex-wrap: wrap;
 }
 
-/* ============================================================
-   FOOTER
-   ============================================================ */
 .cust-footer {
     background: #fafafa;
     color: var(--text-sec);
@@ -367,9 +349,6 @@ img { display: block; max-width: 100%; }
     color: var(--text-muted);
 }
 
-/* ============================================================
-   HERO SECTION (homepage)
-   ============================================================ */
 .hero-section {
     background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 60%, var(--accent) 100%);
     color: var(--white);
@@ -464,7 +443,6 @@ img { display: block; max-width: 100%; }
     font-size: .82rem;
 }
 
-/* Search bar in hero */
 .hero-search {
     max-width: 480px;
     margin: 0 auto;
@@ -500,9 +478,6 @@ img { display: block; max-width: 100%; }
 .hero-search button:hover { opacity: .88; }
 .hero-search button svg { width: 16px; height: 16px; fill: currentColor; }
 
-/* ============================================================
-   SECTION LAYOUT
-   ============================================================ */
 .section {
     max-width: 1200px;
     margin: 0 auto;
@@ -538,9 +513,6 @@ img { display: block; max-width: 100%; }
 }
 .section-link:hover { text-decoration: underline; }
 
-/* ============================================================
-   CATEGORY QUICK LINKS
-   ============================================================ */
 .cat-quick {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -579,9 +551,6 @@ img { display: block; max-width: 100%; }
     margin-top: .2rem;
 }
 
-/* ============================================================
-   FOOD CARDS
-   ============================================================ */
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -626,19 +595,11 @@ img { display: block; max-width: 100%; }
 }
 .food-card-placeholder svg { width: 48px; height: 48px; fill: var(--text-muted); opacity: .35; }
 
-/* ── 3D tilt card effect ────────────────────────────────────
-   The card itself is the perspective container.
-   food-card-img-wrap gets the 3D transform.
-   A specular highlight overlay moves with the cursor.
-   ─────────────────────────────────────────────────────────── */
-
-/* Perspective on each card — isolates 3D context per card */
 .food-card {
     perspective: 800px;
     perspective-origin: 50% 50%;
 }
 
-/* The image wrapper is what actually tilts */
 .food-card-img-wrap {
     transform-style: preserve-3d;
     transition: transform .08s ease-out, box-shadow .2s ease;
@@ -646,18 +607,15 @@ img { display: block; max-width: 100%; }
     transform: rotateX(0deg) rotateY(0deg) scale(1);
 }
 
-/* During tilt — applied by JS */
 .food-card-img-wrap.tilting {
-    transition: none;   /* instant follow while moving */
+    transition: none;
     box-shadow: 0 20px 50px rgba(0,0,0,.18), 0 8px 16px rgba(0,0,0,.1);
 }
 
-/* Reset spring — applied on mouseleave */
 .food-card-img-wrap.resetting {
     transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
 }
 
-/* Specular highlight overlay — moves opposite to tilt direction */
 .food-card-img-wrap::after {
     content: '';
     position: absolute;
@@ -674,7 +632,6 @@ img { display: block; max-width: 100%; }
 }
 .food-card-img-wrap.tilting::after { opacity: 1; }
 
-/* Modal image — same 3D tilt treatment */
 .modal-img-wrap {
     transform-style: preserve-3d;
     perspective: 900px;
@@ -691,7 +648,6 @@ img { display: block; max-width: 100%; }
     transition: transform .5s cubic-bezier(.34,1.56,.64,1);
 }
 
-/* -- Card rating (average stars under price) --------------- */
 .card-rating {
     display: flex;
     align-items: center;
@@ -707,7 +663,6 @@ img { display: block; max-width: 100%; }
     font-weight: 600;
 }
 
-/* -- Modal review section ---------------------------------- */
 .modal-review-section {
     margin-top: 1.25rem;
     padding-top: 1.1rem;
@@ -722,7 +677,6 @@ img { display: block; max-width: 100%; }
     letter-spacing: .4px;
 }
 
-/* Recommendation reason badge (shown on personalised cards) */
 .rec-reason-badge {
     position: absolute;
     bottom: .5rem; left: .5rem;
@@ -839,9 +793,6 @@ img { display: block; max-width: 100%; }
 }
 .btn-add-cart svg { width: 14px; height: 14px; fill: currentColor; }
 
-/* ============================================================
-   CLEAN WHITE DISH CAROUSEL & CARDS (Popular Dishes Style)
-   ============================================================ */
 .dish-section {
     background: #ffffff;
     padding: 3.5rem 0;
@@ -880,7 +831,6 @@ img { display: block; max-width: 100%; }
 .dish-carousel::-webkit-scrollbar { display: none; }
 .dish-carousel .dish-card { scroll-snap-align: start; }
 
-/* Clean edge-to-edge card anatomy */
 .dish-card {
     background: #ffffff;
     border: 1px solid #e5e7eb;
@@ -966,7 +916,6 @@ img { display: block; max-width: 100%; }
     font-variant-numeric: tabular-nums;
 }
 
-/* Circular golden-amber carousel arrow controls */
 .carousel-arrow {
     position: absolute;
     top: calc(50% - 14px);
@@ -994,7 +943,6 @@ img { display: block; max-width: 100%; }
 .carousel-arrow-next { right: 10px; }
 .carousel-arrow svg { width: 26px; height: 26px; fill: currentColor; }
 
-/* Centered golden-amber "View Menu" pill CTA */
 .dish-section-cta {
     text-align: center;
     margin-top: 1.5rem;
@@ -1046,7 +994,6 @@ img { display: block; max-width: 100%; }
     .dish-card-price { font-size: 0.9rem; }
 }
 
-/* Status badges */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -1066,9 +1013,6 @@ img { display: block; max-width: 100%; }
 .badge-completed   { background: #f8fafc; color: #64748b; border: 1px solid #cbd5e1; }
 .badge-cancelled   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
-/* ============================================================
-   MODAL OVERLAY
-   ============================================================ */
 .modal-backdrop {
     display: none;
     position: fixed;
@@ -1157,7 +1101,6 @@ img { display: block; max-width: 100%; }
     flex-wrap: wrap;
 }
 
-/* Small confirmation modal */
 .modal-sm { max-width: 360px; padding: 2rem 1.75rem; text-align: center; }
 .modal-icon {
     width: 52px; height: 52px;
@@ -1171,9 +1114,6 @@ img { display: block; max-width: 100%; }
 .modal-sm p  { font-size: .875rem; color: var(--text-sec); margin-bottom: 1.4rem; line-height: 1.6; }
 .modal-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
 
-/* ============================================================
-   CATEGORY FILTER TABS (menu page)
-   ============================================================ */
 .filter-bar {
     position: sticky;
     top: 64px;
@@ -1253,9 +1193,6 @@ img { display: block; max-width: 100%; }
 }
 .cat-tab.active .tab-count { display: inline; }
 
-/* ============================================================
-   RESULTS META
-   ============================================================ */
 .results-meta {
     font-size: .82rem;
     color: var(--text-muted);
@@ -1264,9 +1201,6 @@ img { display: block; max-width: 100%; }
 }
 .results-meta strong { color: var(--text-sec); }
 
-/* ============================================================
-   EMPTY STATE
-   ============================================================ */
 .empty-state {
     text-align: center;
     padding: 4rem 1.5rem;
@@ -1277,9 +1211,6 @@ img { display: block; max-width: 100%; }
 .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-sec); margin-bottom: .4rem; }
 .empty-state p { font-size: .875rem; color: var(--text-muted); }
 
-/* ============================================================
-   CART PAGE
-   ============================================================ */
 .cart-layout {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -1380,7 +1311,6 @@ img { display: block; max-width: 100%; }
     padding-top: .1rem;
 }
 
-/* Cart summary */
 .cart-summary {
     background: var(--white);
     border: 1px solid var(--border);
@@ -1416,9 +1346,6 @@ img { display: block; max-width: 100%; }
     color: var(--dark);
 }
 
-/* ============================================================
-   CHECKOUT
-   ============================================================ */
 .checkout-layout {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -1483,9 +1410,6 @@ img { display: block; max-width: 100%; }
     color: var(--primary);
 }
 
-/* ============================================================
-   FORM STYLES
-   ============================================================ */
 .form-group {
     margin-bottom: 1.1rem;
 }
@@ -1536,9 +1460,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 .alert-info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
-/* ============================================================
-   ORDER TRACKING — PROGRESS STEPPER
-   ============================================================ */
 .order-stepper {
     display: flex;
     align-items: flex-start;
@@ -1610,7 +1531,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     color: var(--primary);
 }
 
-/* Cancelled banner */
 .cancelled-banner {
     background: #fef2f2;
     border: 1.5px solid #fecaca;
@@ -1625,9 +1545,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .cancelled-banner h4 { font-size: .95rem; font-weight: 700; color: #dc2626; margin-bottom: .2rem; }
 .cancelled-banner p { font-size: .85rem; color: #9f1239; }
 
-/* ============================================================
-   DASHBOARD — STATS CARDS
-   ============================================================ */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -1670,9 +1587,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     font-weight: 500;
 }
 
-/* ============================================================
-   QUICK ACTIONS
-   ============================================================ */
 .quick-actions {
     display: flex;
     gap: .75rem;
@@ -1680,9 +1594,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     margin-bottom: 2rem;
 }
 
-/* ============================================================
-   TABLES
-   ============================================================ */
 .data-table-wrap {
     background: var(--white);
     border: 1px solid var(--border);
@@ -1716,9 +1627,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .data-table tr:last-child td { border-bottom: none; }
 .data-table tbody tr:hover td { background: #fbfcfd; }
 
-/* ============================================================
-   ORDER CONFIRMATION
-   ============================================================ */
 .confirmation-banner {
     text-align: center;
     padding: 2.5rem 1.5rem;
@@ -1766,9 +1674,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     color: var(--text);
 }
 
-/* ============================================================
-   PAGE HEADER (inner pages)
-   ============================================================ */
 .page-header {
     background: #ffffff;
     color: var(--dark);
@@ -1785,7 +1690,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 .page-header p { color: var(--text-sec); font-size: .95rem; }
 
-/* Breadcrumb */
 .breadcrumb {
     display: flex;
     align-items: center;
@@ -1799,9 +1703,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .breadcrumb a:hover { text-decoration: underline; }
 .breadcrumb-sep { color: var(--text-muted); }
 
-/* ============================================================
-   PROFILE PAGE
-   ============================================================ */
 .profile-layout {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -1876,9 +1777,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     border-bottom: 2px solid var(--border);
 }
 
-/* ============================================================
-   ABOUT & CONTACT
-   ============================================================ */
 .about-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1928,9 +1826,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .contact-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
 .contact-value { font-weight: 600; color: var(--text); }
 
-/* ============================================================
-   FAVORITES PAGE
-   ============================================================ */
 .fav-card-actions {
     display: flex;
     gap: .5rem;
@@ -1954,9 +1849,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .btn-remove-fav:hover { background: #fee2e2; }
 .btn-remove-fav svg { width: 14px; height: 14px; fill: currentColor; }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 1200px) {
     .footer-inner { grid-template-columns: 1fr 1fr; }
     .footer-brand { grid-column: span 2; }
@@ -2005,7 +1897,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     .cards-grid { grid-template-columns: 1fr; }
 }
 
-/* Customization modal and form styles */
 .customize-modal { padding: 1rem; }
 .cust-group { margin-bottom: 1.2rem; border-bottom: 1px solid var(--border-color, #eee); padding-bottom: 0.8rem; }
 .cust-group:last-child { border-bottom: none; }
@@ -2024,13 +1915,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .cart-customizations li { list-style: none; padding: 0; }
 .order-customizations { font-size: 0.82rem; color: var(--text-muted, #666); margin-top: 0.2rem; }
 
-/* ============================================================
-   Interactive 3D Dining Table Showcase
-   Photorealistic Belgian dark linen, oiled solid walnut lazy-susan,
-   artisanal stoneware plates, scalable 8-seat category/page sets,
-   and origin-aware 3D lifted plate detail stage.
-   ============================================================ */
-
 .ts-showcase {
     --ts-bg: #ffffff;
     --ts-ink: #111111;
@@ -2044,7 +1928,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     --ts-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Tactile organic SVG noise textures (pure data URIs, zero external files) */
     --ts-linen-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
     --ts-walnut-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.135' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.34 0 0 0 0.22  0.20 0 0 0 0.10  0.10 0 0 0 0.04  0 0 0 0.58 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
     --ts-stoneware-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.2 0 0 0 0.2  0.18 0 0 0 0.17  0.15 0 0 0 0.14  0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
@@ -2066,7 +1949,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     box-shadow: inset 0 0 0 2px rgba(245, 163, 10, 0.45);
 }
 
-/* ── Clean white studio backdrop ── */
 .ts-backdrop {
     position: absolute;
     inset: -6%;
@@ -2087,7 +1969,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     filter: blur(2px);
 }
 
-/* Soft white readability wash on the left column */
 .ts-vignette {
     position: absolute;
     inset: 0;
@@ -2102,7 +1983,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transition: opacity 0.55s var(--ts-ease);
 }
 
-/* ── Left Editorial Column (Overview mode) ── */
 .ts-left {
     position: relative;
     z-index: 4;
@@ -2130,7 +2010,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     pointer-events: none;
 }
 
-/* Compact scrollable category rail for hundreds of foods & drinks */
 .ts-cat-rail {
     display: flex;
     align-items: center;
@@ -2182,7 +2061,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     font-variant-numeric: tabular-nums;
 }
 
-/* Course counter + clickable dash segments */
 .ts-course-row {
     display: flex;
     align-items: center;
@@ -2230,7 +2108,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-seg.active { width: 28px; }
 .ts-seg.active::after { height: 2.5px; background: var(--ts-accent); }
 
-/* Table set pager (shown automatically when items > 8) */
 .ts-set-pager {
     display: inline-flex;
     align-items: center;
@@ -2273,7 +2150,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-pager-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .ts-pager-btn svg { width: 15px; height: 15px; fill: currentColor; }
 
-/* Editorial serif dish copy with blur crossfade */
 .ts-dish-copy {
     width: 100%;
     transition: opacity 0.24s ease, transform 0.28s var(--ts-ease), filter 0.24s ease;
@@ -2334,7 +2210,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     -webkit-line-clamp: 5;
 }
 
-/* Primary action row */
 .ts-overview-actions {
     display: flex;
     align-items: center;
@@ -2479,7 +2354,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 .ts-full-menu-link:hover { color: var(--ts-ink); }
 
-/* ── 3D Rotating Walnut Turntable Stage ── */
 .ts-stage {
     position: absolute;
     inset: 0;
@@ -2494,7 +2368,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .ts-showcase.is-dragging .ts-stage { cursor: grabbing; }
 
-/* Shallow depth-of-field daylight recession when dish plate lifts into 3D Detail mode */
 .ts-showcase.is-detail-open .ts-stage {
     filter: blur(7px) opacity(0.45);
     transform: scale(0.955) translate3d(2%, 0, 0);
@@ -2533,7 +2406,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     pointer-events: auto;
 }
 
-/* Grounded soft studio shadow resting on crisp white backdrop */
 .ts-table-shadow {
     position: absolute;
     inset: -2.4%;
@@ -2544,7 +2416,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         0 34px 72px rgba(15, 10, 5, 0.14);
 }
 
-/* Chamfered solid oiled-walnut outer edge bevel catching upper-left light */
 .ts-table-bevel {
     position: absolute;
     inset: -1.6%;
@@ -2572,7 +2443,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     will-change: transform;
 }
 
-/* Oiled walnut wood disc with organic SVG grain + non-uniform joined planks */
 .ts-wood-disc {
     position: absolute;
     inset: 0;
@@ -2591,7 +2461,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
         inset 0 0 80px rgba(0, 0, 0, 0.56);
 }
 
-/* Realistic non-uniform joined walnut planks */
 .ts-wood-planks {
     position: absolute;
     inset: 0;
@@ -2618,7 +2487,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     opacity: 0.78;
 }
 
-/* Organic SVG fractalNoise walnut wood grain (zero synthetic stripe look) */
 .ts-wood-grain {
     position: absolute;
     inset: -6%;
@@ -2632,7 +2500,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     opacity: 0.96;
 }
 
-/* Recessed perimeter inlay groove */
 .ts-wood-grooves {
     position: absolute;
     inset: 3.1%;
@@ -2641,7 +2508,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.44);
 }
 
-/* Recessed center walnut socket with antique brushed brass ring */
 .ts-center-inlay {
     position: absolute;
     top: 50%;
@@ -2672,7 +2538,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
-/* Stationary overhead tungsten directional lighting over revolving wood */
 .ts-lighting {
     position: absolute;
     inset: 0;
@@ -2684,7 +2549,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     box-shadow: inset 18px 18px 48px rgba(255, 216, 170, 0.06), inset -28px -28px 74px rgba(0, 0, 0, 0.52);
 }
 
-/* ── Dish Plates on Turntable ── */
 .ts-items {
     position: absolute;
     inset: 0;
@@ -2719,7 +2583,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     will-change: transform;
 }
 
-/* Soft directional cast shadow */
 .ts-plate-shadow {
     position: absolute;
     inset: 2%;
@@ -2732,7 +2595,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transition: transform 0.38s var(--ts-ease), filter 0.38s ease;
 }
 
-/* Tight ambient occlusion ring grounding the ceramic foot on walnut */
 .ts-plate-ao {
     position: absolute;
     inset: 1%;
@@ -2746,7 +2608,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     filter: blur(15px);
 }
 
-/* Artisanal speckled matte stoneware plate */
 .ts-plate {
     position: relative;
     z-index: 1;
@@ -2796,7 +2657,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     background: radial-gradient(ellipse 68% 42% at 30% 18%, rgba(255, 250, 240, 0.20) 0%, transparent 68%);
 }
 
-/* Engraved fine-dining SVG emblem on plates without photos */
 .ts-emblem {
     position: relative;
     width: 100%;
@@ -2876,7 +2736,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transform: translate(-50%, 0);
 }
 
-/* ── Dedicated 3D Lifted Plate Detail Stage (aside description) ── */
 .ts-detail-layer {
     position: absolute;
     inset: 0;
@@ -3008,7 +2867,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     font-variant-numeric: tabular-nums;
 }
 
-/* Customizations */
 .ts-cust-area { width: 100%; margin-bottom: 0.9rem; }
 .ts-cust-group { margin-bottom: 0.85rem; }
 .ts-cust-group-name {
@@ -3039,7 +2897,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-opt.checked { background: var(--ts-accent); border-color: var(--ts-accent); color: #ffffff; }
 .ts-opt-price { font-size: 0.72rem; opacity: 0.85; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
 
-/* Order row */
 .ts-order-row {
     display: flex;
     align-items: center;
@@ -3128,7 +2985,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .ts-detail-link:hover { color: var(--ts-ink); }
 .ts-login-note { font-size: 0.76rem; color: var(--ts-ink-muted); }
 
-/* Elevated 3D Ceramic Hero Pedestal */
 .ts-hero-stage {
     position: relative;
     pointer-events: auto;
@@ -3181,7 +3037,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     will-change: transform;
 }
 
-/* Genuine 3D underside ceramic thickness rim */
 .ts-hero-rim-depth {
     position: absolute;
     inset: 0.5%;
@@ -3237,7 +3092,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .ts-hero-caption svg { width: 13px; height: 13px; fill: currentColor; opacity: 0.7; }
 
-/* ── Tablet & Mobile Responsive Layout ── */
 @media (max-width: 900px) {
     .ts-showcase {
         height: auto;
@@ -3360,7 +3214,6 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     }
 }
 
-/* Clickable customer dashboard stat cards */
 a.stat-card-link {
     cursor: pointer;
     text-decoration: none;
@@ -3377,7 +3230,6 @@ a.stat-card-link:focus-visible {
     outline-offset: 2px;
 }
 
-/* Today's Special Showcase (Landing page & User dashboard) */
 .specials-band {
     background: linear-gradient(180deg, #fffaf0 0%, #ffffff 100%);
     border-bottom: 1px solid #f1f5f9;
@@ -3568,7 +3420,6 @@ a.stat-card-link:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
-/* Standalone Logout button in customer navbar */
 .nav-btn-logout {
     background: #ffffff;
     color: #dc2626;
@@ -3580,7 +3431,6 @@ a.stat-card-link:focus-visible {
     color: #b91c1c;
 }
 
-/* Profile summary + large independent Edit Profile / Password popup card */
 .profile-summary-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
