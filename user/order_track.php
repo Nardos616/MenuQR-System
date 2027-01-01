@@ -1,7 +1,4 @@
 <?php
-// ============================================================
-// MenuQR - Order Tracking
-// ============================================================
 
 if (!defined('MENUQR_AUTH_LOADED')) {
     require_once __DIR__ . '/../config/auth.php';
@@ -25,7 +22,6 @@ if ($orderId <= 0) {
     exit;
 }
 
-// Ownership check
 $orderStmt = $pdo->prepare(
     "SELECT * FROM orders WHERE id = ? AND user_id = ? LIMIT 1"
 );
@@ -37,11 +33,10 @@ if (!$order) {
     exit;
 }
 
-// Order items with customizations
 $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ?");
 $itemsStmt->execute([$orderId]);
 $orderItems = $itemsStmt->fetchAll();
-// Fetch customizations for each item
+
 $custStmt = $pdo->prepare(
     "SELECT group_name, option_name, extra_price FROM order_item_customizations WHERE order_item_id = ?"
 );
@@ -51,7 +46,6 @@ foreach ($orderItems as &$oi) {
 }
 unset($oi);
 
-// Status progression
 $statusSteps = ['pending', 'confirmed', 'preparing', 'ready', 'completed'];
 $stepLabels  = ['Order Placed', 'Confirmed', 'Preparing', 'Ready', 'Completed'];
 
@@ -94,7 +88,7 @@ if ($currentIndex === false) $currentIndex = -1;
         </div>
     </div>
     <?php else: ?>
-    <!-- Progress stepper -->
+
     <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1.5rem;overflow:hidden;">
         <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);">
             <strong style="font-size:.9rem;">Order Progress</strong>
@@ -121,7 +115,6 @@ if ($currentIndex === false) $currentIndex = -1;
     </div>
     <?php endif; ?>
 
-    <!-- Order details -->
     <div class="order-info-grid" style="margin-bottom:1.5rem;">
         <div class="order-info-card">
             <div class="label">Order Number</div>
@@ -156,7 +149,6 @@ if ($currentIndex === false) $currentIndex = -1;
         </div>
     </div>
 
-    <!-- Items -->
     <h3 style="font-size:1rem;font-weight:800;color:var(--dark);margin-bottom:.75rem;">Items</h3>
     <div class="data-table-wrap" style="margin-bottom:1.5rem;">
         <table class="data-table">
